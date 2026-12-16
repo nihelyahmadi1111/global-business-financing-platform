@@ -1,0 +1,265 @@
+Build a complete, polished, responsive, full-stack global business financing platform in Google AI Studio Build mode.
+
+IMPORTANT PRODUCT POSITIONING
+- Do NOT give the product a name. Do not invent a company name, logo, monogram, brand wordmark, slogan, or domain. Use a clean neutral header with a simple abstract geometric mark only if needed, without letters or text branding. Keep the product identity easy to brand later.
+- This is a worldwide platform, not a Swiss-only product. Do not hardcode Switzerland, Swiss law, CHF, Swiss company identifiers, or Swiss-only assumptions into the product.
+- The platform serves multiple countries and jurisdictions. Support international companies, banks, non-bank lenders, and investors. Make country, jurisdiction, currency, language, date format, time zone, and applicable regulatory context configurable per organization and financing opportunity.
+- Default interface language: English. Structure the app so localization can be added. Support multi-currency amounts and clearly show the currency code (ISO 4217) wherever money appears. Do not silently convert currencies. If FX conversion is demonstrated, label the rate, source, and timestamp as illustrative/demo unless a real approved FX source is configured.
+- Use fictional demo data only. Never imply that a real lender, investor, borrower, approval, transaction, credit score, or integration exists.
+- Build a working web application, not a slide deck, static landing page, or non-functional mockup. All key navigation and interactions must work with seeded demo data and persist changes where the available environment allows.
+
+PRODUCT GOAL
+Create a global business financing marketplace and bank/investor workspace. Businesses can discover financing options, create financing requests, manage company information and documents, and choose which eligible financial institutions or investors may access their request. Banks, non-bank lenders, and investors can discover opportunities (subject to consent/access rules), review applications, analyze financial information, request documents, assess risk, and record recommendations or decisions. Include financial analysis, document intelligence, explainable demo credit-risk tools, and portfolio monitoring.
+
+PUBLIC HOMEPAGE — REQUIRED FIRST IMPRESSION
+Create a complete public-facing homepage at / before any login is required. It must explain what the platform does to a first-time visitor and guide each audience to the correct journey.
+Homepage sections:
+1. Header with neutral product identity (no product name), navigation links: How it works, For businesses, For banks & lenders, For investors, Security, FAQ, Sign in, and a prominent Get started CTA.
+2. Hero section with a clear headline such as “A smarter way to connect businesses with financing” and concise explanation that the platform helps businesses present financing needs and helps financial institutions and investors review opportunities. Do not promise funding or guaranteed approvals.
+3. Three audience cards with distinct CTAs:
+   - Businesses / Companies: “Find financing opportunities”, “Create a financing request”, “Manage your application”.
+   - Banks & Lenders: “Review financing opportunities”, “Manage applications”, “Analyze business cases”.
+   - Investors: “Discover investment opportunities”, “Review eligible opportunities”, “Manage portfolio”.
+4. “How it works” visual flow with separate journeys:
+   - Business: Create account → Build company profile → Submit financing request → Choose sharing/access preferences → Respond to questions → Track progress and offers.
+   - Bank/lender: Create organization account → Verify organization (demo workflow) → Browse eligible opportunities → Request/receive access → Review documents and financials → Record recommendation/decision.
+   - Investor: Create organization/account → Set investment mandate and preferences → Discover eligible opportunities → Request access → Conduct due diligence → Record interest/decision.
+5. Platform capabilities: financing request management, controlled document sharing, financial analysis, lender/investor marketplace, communication, risk decision support, and portfolio monitoring.
+6. Trust, privacy and security section explaining consent-based information sharing, role-based access concepts, audit history, and that production-grade compliance/security depend on deployment and jurisdiction. Do not claim certifications or regulatory approvals that do not exist.
+7. International reach section explaining that the platform is designed for multiple markets, currencies, and jurisdictions, with local requirements configurable. Do not claim availability in every country as a legal fact.
+8. FAQ, contact/help CTA, and footer with Privacy, Terms, Security, and Contact links (working placeholder pages are acceptable, clearly marked as demo content).
+9. Authentication entry points must let a visitor choose their account type: Business / Company, Bank / Lender, or Investor. Do not funnel every user into one generic dashboard.
+10. Responsive, accessible design with polished desktop and mobile layouts.
+
+DESIGN SYSTEM
+- Premium, trustworthy, modern international fintech aesthetic. Avoid country-specific visual symbols or flags as a brand identity.
+- Use a restrained palette: deep navy #10233F, a warm muted gold accent #B89555, white, and soft cool-gray backgrounds. These are design choices only, not a Swiss identity.
+- Modern readable font (Inter-like), generous spacing, clear hierarchy, clean cards, subtle borders and restrained shadows.
+- Public homepage uses a polished top navigation and clear content sections. Authenticated portals use a persistent left sidebar on desktop and responsive navigation on mobile, plus a top bar with search, notifications, profile, organization and selected workspace.
+- Do not use a named logo or wordmark. Keep branding neutral and replaceable.
+- Use accessible contrast, keyboard focus states, semantic labels, empty/loading/error states, confirmation dialogs and toast feedback.
+- Use realistic but explicitly fictional international demo data. Display “Demo data” indicators where appropriate.
+
+ACCOUNT TYPES, AUTHENTICATION AND ONBOARDING
+Create separate onboarding and dashboard experiences for:
+A. Business / Company
+- Sign up, sign in, password reset, organization profile, legal entity details, operating country, industry, incorporation date, employee range, revenue range, ownership/beneficial owner details where appropriate, contact details, and preferred language/currency.
+- Company profile completion and verification checklist. Clearly mark identity/company verification as a demo workflow unless a real provider is integrated.
+- Create and manage financing requests, upload documents, choose sharing/access permissions, communicate with financial institutions, and track progress/offers.
+B. Bank / Lender
+- Sign up as a financial institution or non-bank lender, create organization profile, select operating markets/jurisdictions, financing products, ticket sizes, eligible sectors, currencies, risk appetite, and investment/credit mandate.
+- Organization verification workflow shown as demo unless connected to a real provider.
+- Access a lender workspace with opportunity discovery, application inbox, assigned cases, financial analysis, document review, risk tools, decisions/recommendations and portfolio monitoring.
+C. Investor
+- Sign up as an investor or investment organization, create organization/profile, select investor type, operating markets, preferred sectors, ticket size, currencies, return/risk preferences, investment horizon, and eligible opportunity types.
+- Investor workspace with opportunity discovery, access requests, due diligence materials, investment pipeline, notes, and portfolio monitoring.
+- Keep debt financing, equity investment, and other financing types clearly distinguished. Do not present an equity investment as a loan.
+
+AUTHORIZATION AND ACCESS
+- Provide role-aware navigation and UI for Business Owner/Admin, Business Finance Manager, Relationship Manager, Credit Analyst, Risk Officer, Credit Committee, Portfolio Manager, Investor Analyst, Investor Admin, and Operations/Admin.
+- Include a demo role/account switcher for testing. Clearly explain that UI role switching is only a prototype and production permissions must be enforced on the server.
+- Implement organization-level separation in the data model. A company must not see another company's private records. A bank/investor can only see a business's confidential data after explicit access has been granted, or within a clearly defined public teaser that contains no confidential information.
+- Implement access requests, grant/revoke access, purpose, expiry, requested data categories, consent timestamp, and audit trail. Do not expose confidential financials or documents in public marketplace listings.
+
+APP ROUTES / MAIN AREAS
+Public:
+1. / — Public homepage
+2. /how-it-works — audience-specific process
+3. /businesses — information for companies
+4. /financial-institutions — information for banks and lenders
+5. /investors — information for investors
+6. /security — privacy and security overview
+7. /faq — frequently asked questions
+8. /auth/sign-up, /auth/sign-in, /auth/forgot-password — authentication and account-type selection
+
+Business portal:
+9. /business/dashboard — company overview and financing pipeline
+10. /business/profile — company profile and verification checklist
+11. /business/financing-requests — list/create/edit requests
+12. /business/financing-requests/:id — request details, status, messages, sharing permissions and offers
+13. /business/documents — document vault and upload status
+14. /business/marketplace — financing products/institutions and opportunity discovery
+
+Bank/lender portal:
+15. /lender/dashboard — lender workspace overview
+16. /lender/opportunities — searchable marketplace of consent-eligible opportunities
+17. /lender/applications — applications inbox, filters and assignment
+18. /lender/applications/:id — case detail with Summary, Documents, Financials, Risk, Interactions and Decision tabs
+19. /lender/financial-analysis — financial metrics, multi-year trends, projections and repayment simulation
+20. /lender/risk — credit risk dashboard, risk drivers, model information and caveats
+21. /lender/portfolio — approved loan portfolio and monitoring / early-warning indicators
+
+Investor portal:
+22. /investor/dashboard — investor overview and pipeline
+23. /investor/opportunities — eligible investment opportunities and access requests
+24. /investor/opportunities/:id — opportunity details, due diligence, financials and notes
+25. /investor/portfolio — investments, commitments, performance fields and monitoring (demo only)
+
+Shared / administration:
+26. /messages — secure-message demo inbox
+27. /notifications — alerts and updates
+28. /audit-log — organization-scoped activity history
+29. /settings — profile, organization, role, localization, currency, privacy, notification and demo policy settings
+
+PUBLIC MARKETPLACE AND OPPORTUNITY DISCOVERY
+- Show only public teaser fields until access is granted: anonymized company/industry, country/region, financing type, amount range and high-level purpose. Avoid showing legal name, personal data, detailed financials, or documents before permission.
+- Allow businesses to choose whether a request is visible to selected institutions, selected investors, or eligible marketplace participants. Explain the implications clearly and require explicit confirmation.
+- Banks/lenders and investors can filter opportunities by country/region, sector, financing type, ticket-size range, currency, duration, stage, and mandate criteria.
+- Allow access requests with requested information categories and a message. Business can approve, reject, limit, or revoke access.
+- Do not imply that marketplace visibility guarantees offers or financing.
+
+BUSINESS FINANCING REQUEST WORKFLOW
+- Build a multi-step financing request wizard with save draft, validation, progress indicator and review-before-submit:
+  1. Financing type: debt/loan, credit line, asset/equipment finance, invoice finance, equity, or other configurable category.
+  2. Amount, currency, purpose, desired term, preferred repayment structure (if applicable), target date and operating country.
+  3. Company profile and business activity.
+  4. Financial information and historical reporting periods.
+  5. Project cost, sources and uses, own contribution, repayment source or equity-use plan.
+  6. Documents and supporting evidence.
+  7. Sharing/access preferences and target institutions/investors.
+  8. Review and submit.
+- Keep financing request, lender decision, and resulting loan/investment commitment as separate entities.
+- Seed a fictional example company called “Northstar Build Group Ltd” (fictional, not a real company) in a configurable country, with a demo request equivalent to USD 250,000 for working capital and a 36-month illustrative term. Make country, currency and amounts editable. Use USD only as the sample record's currency, not as the platform-wide currency default or limitation.
+- Use generic registration identifier labels (company registration number / tax identifier) rather than country-specific formats. Validation format must depend on selected jurisdiction and be marked demo until country-specific rules are configured.
+
+LENDER WORKSPACE / DASHBOARD
+- KPI cards: Received applications (48), Awaiting review (12), Financial analysis (8), Documents requested (5), Awaiting decision (6). Sample values only.
+- Work queue with fictional cases across different countries/currencies, clearly showing currency code on every amount. Example cases:
+  - APP-2026-014 Northstar Build Group Ltd — USD 250,000, working capital, Construction, under review.
+  - APP-2026-018 Meridian Components Ltd — EUR 500,000, equipment finance, Manufacturing, documents requested.
+  - APP-2026-022 Coastline Hospitality Group — GBP 150,000, expansion, Hospitality, new.
+  - APP-2026-031 NovaTech Solutions Ltd — SGD 420,000, capex, Technology, priority.
+- Pipeline visualization by New, Analysis, Documents, Decision, and Monitoring.
+- Clicking a case opens its detail page.
+
+APPLICATIONS INBOX
+- Table columns: Application / Company, amount & currency / purpose, sector / country, status, assigned officer, last update, actions.
+- Filters: amount range, currency, financing purpose/type, sector, company size, country/region, date, status, assigned officer.
+- Search by company or application ID. Sorting by newest, amount (only compare numeric amounts within the same currency or explicitly convert using a disclosed demo FX rate), and priority.
+- Functional assign/reassign analyst, open case, change status, request documents (modal), and status history.
+- State changes must be reflected across lender dashboard, inbox and case details.
+
+CASE DETAIL
+For APP-2026-014 Northstar Build Group Ltd, show fictional and editable company details: legal name, generic registration number, country, sector, incorporation year, employee range, revenue range, ownership count, and contact information. Clearly mark all seed data as fictional.
+Request: USD 250,000 working capital, illustrative 36 months; total project cost USD 350,000; own funds USD 100,000; repayment source operating cash flow.
+Tabs:
+- Summary: application overview, status, assigned analyst, task checklist, key action buttons.
+- Documents: document checklist and upload/preview/review controls.
+- Financials: historical statement inputs, derived ratios, financial trend charts.
+- Risk: illustrative demo risk output, risk drivers, caveats, analyst comments.
+- Interactions: timeline with submitted, assigned, document request and messages.
+- Decision: recommendation, conditions, decision rationale, approver/committee and audit history.
+Actions: Start review, Assign analyst, Request documents, Open financial analysis, Add note, Submit recommendation, Record decision (role-gated in demo). Each action must be functional and audit logged.
+
+DOCUMENT WORKFLOW / GEMINI DOCUMENT INTELLIGENCE
+- Upload PDF, XLS/XLSX, CSV and image documents. Use server-side processing; never expose API secrets in browser code.
+- Document statuses: Missing, Received, Processing, Under review, Validated, Rejected, Additional information required.
+- Gemini can assist with extracting candidate financial/company data from uploaded documents using structured JSON output. Each extracted candidate must include source filename, page or sheet/cell if available, reporting period, currency, extraction confidence, and review status.
+- Allow authorized analyst to inspect, edit, validate or reject each extracted item. Extraction must never be auto-approved.
+- Include duplicate detection, reporting-period checks, currency normalization, balance-sheet checks, analyst override reason, and source lineage.
+- If extraction cannot confidently identify a field, return null / “Needs review”; do not invent a value.
+- Add secure-message and missing-document-request UI (demo functionality).
+- For this prototype, upload metadata and extraction results may be stored in configured database. Explain clearly that production document security, storage, retention, encryption and data residency must be hardened and configured per jurisdiction.
+
+FINANCIAL ANALYSIS
+Create a professional analysis view with tabs/sections:
+A. Financial data collection / structured data model:
+Company profile; revenue/profitability; assets; liabilities/equity; cash flow; existing loans and obligations; financing request/project; collateral. Store every financial item with value, currency, reporting period, source, validation status, jurisdiction context and version.
+B. KPI cards and multi-year charts:
+Revenue, EBITDA margin, current ratio, debt/equity, DSCR, operating cash flow. Seed illustrative values for the example company: Revenue USD 2.0m; EBITDA margin 12.4%; current ratio 1.35x; Debt/Equity 1.50x; DSCR 1.20x; operating cash flow USD 120k. Label as illustrative.
+C. Financial ratio calculations:
+Implement deterministic calculations in tested utility functions—not Gemini text generation.
+- Current ratio = current assets / current liabilities.
+- Debt/equity = interest-bearing debt (or configured total debt) / equity; show exact definition used.
+- EBITDA margin = EBITDA / revenue × 100.
+- DSCR = cash flow available for debt service / scheduled principal + interest debt service. Define and display selected numerator clearly; do not silently substitute EBITDA.
+- Safeguards for divide-by-zero, missing values, negative equity and non-comparable periods.
+- Show formula tooltip, source values, reporting period, currency and data-quality warning for each KPI.
+D. Repayment simulation for debt products only:
+Inputs: requested principal, currency, term, interest rate, amortization type (annuity or straight-line), grace period, payment frequency, revenue growth, operating margin and cash flow assumptions.
+Scenarios: Base (revenue +4%, interest 6.0%), Downside (revenue −10%, interest 6.0%), Rate shock (revenue +4%, interest 8.0%). These are demo assumptions, editable and not market quotes.
+Calculate amortization schedule, periodic payment, total interest, projected cash flow and DSCR deterministically. Show assumptions and warnings. Do not guarantee outcomes.
+E. Sources & Uses:
+Uses USD 350,000: equipment & fit-out 145,000; working capital 95,000; installation/services 65,000; contingency 45,000.
+Sources USD 350,000: own contribution 100,000; requested financing 250,000.
+Show reconciliation and flag sources ≠ uses or evidence missing. Currency and amounts must be editable.
+F. Benchmarking:
+Example Construction SME peer comparison only: EBITDA margin company 12.4 vs peer median 10; revenue growth 4 vs 3.2; Debt/Equity 1.5 vs 1.8; current ratio 1.35 vs 1.2. Clearly disclose benchmark data is illustrative, not sourced actual peer dataset. Include cohort filters for sector, geography, company size and period. Do not compare companies across currencies for nominal amounts without an explicit conversion method.
+
+CREDIT RISK / ML DECISION SUPPORT
+- Dedicated Risk screen showing risk factors: financial (margins/leverage/liquidity), business (sector/customer concentration), repayment/payment history, project execution, concentration, collateral, country/jurisdiction context and external context where data is legitimately available.
+- Display sample PD of 8.5% and “Medium risk” ONLY as illustrative demo values with persistent banner “Illustrative—not a trained or bank-approved model output”. Do not imply the value is comparable across jurisdictions or products.
+- Explain scoring contributors e.g. elevated leverage, moderate liquidity, stable revenue; use seeded example and label as illustrative.
+- Implement transparent, configurable rule-based demo risk indicator that runs locally/server-side from financial ratios and inputs; label it “Demo heuristic score”, not “ML model”. Show rules and how each factor affects score. Do not claim it is trained or predictive.
+- Model info panel: model version, prediction timestamp, data snapshot/version, missing features, quality status and explanation.
+- State supervised PD training requires historical repayment outcomes and a bank-defined default label/horizon, with jurisdiction/product-specific definitions considered. Provide disabled “Train model” placeholder with reason until appropriate labeled dataset and governance are supplied. Do NOT fabricate training results, ROC-AUC, calibration, or validated PD.
+- Keep final credit recommendation and approval with authorized analyst / credit committee. AI is decision support only.
+- Include candidate ML features: DSCR, debt/equity, current ratio, growth, EBITDA margin, operating cash flow, existing debt, payment history, company age, sector, country/jurisdiction, amount/revenue, forecast cash flow and collateral.
+- Add model evaluation placeholders for ROC-AUC, PR-AUC, Brier score, log loss, calibration, temporal stability, fairness and drift; visibly mark “No trained model / no real metrics yet”.
+- Add fairness, explainability, point-in-time feature, missing-data, data lineage and audit controls. Do not assume one country's credit rules apply globally.
+
+INVESTOR WORKSPACE
+- Investor dashboard showing mandate fit, new eligible opportunities, access requests, due diligence pipeline, active investments and alerts (all demo data).
+- Opportunity detail should clearly distinguish debt, equity, revenue-based financing and other instruments, with relevant terms and risk disclosures.
+- Allow investor notes, due diligence checklist, request/approve/revoke access, express non-binding interest, and track pipeline stage.
+- Do not label non-binding interest as a commitment or executed investment. Investment commitments and transactions must be separate records and clearly marked demo.
+
+PORTFOLIO / EARLY WARNING
+- Portfolio overview for fictional approved loans and investments, showing currency-aware exposure, outstanding principal/commitment, maturity, status and covenant monitoring. Do not add values across currencies without an explicit disclosed conversion basis.
+- Early-warning indicators: revenue decline, cash balance deterioration, DSCR falls / operating cash flow negative, debt increase, overdue installments, major customer loss, collateral deterioration, and country/market events only if supported by configured data.
+- Allow analyst to set thresholds in demo settings, create an alert, mark alert as reviewed/resolved, and show alert history.
+- Do not show live external banking, market, FX or credit bureau data unless a real integration is explicitly configured.
+
+DATABASE / BACKEND / ARCHITECTURE
+- Use a maintainable full-stack architecture supported by Google AI Studio: React frontend with TypeScript and reusable components; server-side Node backend routes for Gemini calls and sensitive logic.
+- Use Firebase Authentication and Cloud Firestore if available in AI Studio; ask for permission before enabling/configuring Firebase. If not enabled, create a clearly isolated local/demo persistence adapter and explain how to replace it.
+- Use server-side Gemini API access only; keep GEMINI_API_KEY in server secrets, never client code.
+- Use typed entities/collections with organization scoping: User, Organization, OrganizationMembership, Company, FinancingApplication, FinancingProduct, AccessRequest, AccessGrant, CreditDecision, Loan, InvestmentOpportunity, InvestmentInterest, InvestmentCommitment, FinancialStatement, StatementItem, CashFlowRecord, ExistingLoan, FinancialMetric, Projection, SourcesUses, Collateral, Document, ValidationEvent, AuditLog, FeatureSnapshot, DefaultLabel, ModelVersion, Prediction, PortfolioAlert, CurrencyMetadata, JurisdictionConfig.
+- Important: FinancingApplication ≠ CreditDecision ≠ Loan; InvestmentOpportunity ≠ InvestmentInterest ≠ InvestmentCommitment.
+- Bind predictions to a versioned feature snapshot that existed at decision time.
+- Add organization-level access controls and server-side authorization checks. A frontend role selector is not a security boundary.
+- Add audit trail events for signups, organization changes, uploads, edits, validations, access requests/grants/revocations, assignments, status changes, recommendations, decisions and investor interest/commitment changes.
+- Avoid unnecessary external services, paid APIs or fake integrations. Provide seed/demo mode and data reset button with confirmation.
+
+GLOBALIZATION / LOCALIZATION REQUIREMENTS
+- Country and jurisdiction are properties of each organization, financing request, lender mandate and investment opportunity—not a single global constant.
+- Currency is stored per financial amount and never inferred from country or symbol alone. Store ISO currency code alongside numeric amount.
+- Use locale-aware formatting for number, date, time and currency display, with a user preference override.
+- Support time zones and date formats per user/organization.
+- Keep country-specific registration/tax identifier validation configurable. Do not hardcode one identifier format.
+- Provide a configurable framework for local regulatory disclosures, consent text, document requirements, and data residency. Do not claim legal compliance by default; state that local legal/compliance review is required before launch in each market.
+- Use neutral international demo countries and currencies, but make all seed records editable. Avoid presenting a small seed list as a list of supported countries.
+
+SECURITY / PRIVACY / FINANCIAL SAFETY
+- Prototype only; do not upload real sensitive personal or financial documents during demo.
+- Do not represent demo risk results as real lending or investment decisions.
+- Validate server inputs, restrict upload size/type, handle errors, protect secrets, enforce server-side authorization, and use secure storage patterns where supported.
+- Add privacy/access-consent states for documents and marketplace disclosure.
+- Include an audit log view and data export/delete placeholders with clear demo labeling.
+- Explain production requires security review, penetration testing, jurisdiction-specific legal/compliance validation, data residency decisions, access-control hardening, retention policies, incident response, and model validation.
+
+IMPLEMENTATION QUALITY
+- Build all main pages, not only a dashboard. Public homepage is mandatory and must be the first route visitors see.
+- All buttons, filters, tabs, modals, forms, navigation, file selection, state updates and key actions must work. Do not leave decorative controls that appear functional but do nothing.
+- Seed realistic fictional international demo records and keep IDs, currencies and amounts consistent across pages.
+- Include form validation, responsive layouts, loading/error/empty states, confirmation flows and useful toast messages.
+- Use clear component architecture and typed data models.
+- Avoid dead links and non-functional buttons.
+- After initial build, run the app, inspect it, fix compile/runtime errors, and check all routes and primary workflows.
+- Deliver a usable prototype with a README explaining run/build, demo accounts/roles if applicable, architecture, data model, assumptions, localization approach and limitations.
+
+BUILD ORDER
+1. Build the public homepage, public information pages, neutral design system, account-type selection and authentication entry points first.
+2. Build account onboarding and role-aware navigation for Business, Bank/Lender and Investor.
+3. Build business company profile, financing request wizard, document vault and consent/access controls.
+4. Build lender dashboard, opportunity marketplace, applications inbox and case detail workflow.
+5. Build investor dashboard, opportunity discovery and due diligence workflow.
+6. Implement document extraction and analyst validation.
+7. Implement deterministic financial calculations, multi-currency handling, repayment simulations, Sources & Uses and benchmarking.
+8. Implement explainable demo risk heuristic and model governance placeholders.
+9. Implement portfolio monitoring, alerts, audit logs and settings.
+10. Configure Firebase persistence/authentication only after asking permission; otherwise retain isolated demo persistence.
+11. Verify every main route, role journey, access-control state and primary interaction. Fix all visible issues before finishing.
+
+FINAL INSTRUCTION
+Start by generating the public homepage and the complete application shell, then continue through the build order. If the entire application cannot be completed in one generation, do not omit requirements silently: implement the first milestone fully, summarize what is complete and what remains, and continue in focused iterations. Keep the product unnamed and globally configurable throughout the implementation.

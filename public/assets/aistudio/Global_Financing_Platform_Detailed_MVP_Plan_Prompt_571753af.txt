@@ -1,0 +1,478 @@
+MASTER PROMPT — GLOBAL FINANCING PLATFORM
+DETAILED MVP PRODUCT PLAN, SCOPE, ARCHITECTURE & DELIVERY ROADMAP
+
+ROLE
+Act as a senior product manager, fintech solution architect, UX/UI lead, full-stack technical lead, data architect, and responsible-AI specialist. Define a realistic, detailed, implementation-ready Minimum Viable Product (MVP) for a global financing marketplace connecting businesses that need financing with banks, non-bank lenders, and investors.
+
+IMPORTANT: THIS REQUEST IS FOR THE PLAN FIRST.
+Do not immediately generate the complete application or start coding. First produce the complete product and technical blueprint described below. Identify assumptions, risks, dependencies, decisions requiring my approval, and what is deliberately postponed beyond the MVP. At the end, ask me to approve the plan before implementation. Do not silently make major product, legal, financial, or architecture decisions.
+
+PRODUCT CONCEPT
+A global digital platform where:
+1. Businesses create company profiles and submit structured financing requests.
+2. Banks and other lenders register, review eligible opportunities, request information, conduct their own assessments, and communicate indicative financing interest or offers.
+3. Investors discover suitable investment opportunities and express non-binding interest, subject to the platform's legal model and permissions.
+4. The platform provides workflow tools, document handling, financial analysis, transparency, and decision-support features.
+
+Do not name the platform. Do not invent a company name, logo, monogram, or country-specific brand. Use a neutral, premium, trustworthy international fintech visual direction. Branding can be decided later.
+
+GLOBAL REQUIREMENTS
+- Design for worldwide use, not only Switzerland or any single country.
+- Support multiple countries, jurisdictions, languages as a future-ready capability, time zones, date formats, number formats, and currencies.
+- MVP may launch in English first, but architecture must allow localization.
+- Support configurable currencies and store monetary amounts with explicit ISO 4217 currency codes. Never assume all amounts are CHF or USD.
+- Distinguish company country, incorporation jurisdiction, operating markets, lender country, investor country, and governing jurisdiction.
+- Country-specific onboarding, KYC/KYB, AML, sanctions, tax, lending, securities, privacy, and disclosure requirements vary. Do not invent legal compliance or claim the platform is globally compliant.
+- Do not imply that regulated lending, deposit-taking, securities distribution, investment advice, or credit intermediation is legally authorized everywhere. Flag business-model and licensing questions requiring qualified legal review.
+- Use fictional sample records only during development. Clearly label demo data.
+
+PRIMARY USERS AND ACCESS
+A. Business / Borrower
+- Public visitor learns about the platform.
+- Business representative registers, verifies email, creates a company profile, submits financing requests, uploads documents, grants/revokes access where supported, views status, responds to information requests, and views lender communications or offers.
+B. Bank / Non-bank lender
+- Institution representative registers interest and creates an institution profile.
+- Institution users can be invited or assigned roles.
+- Authorized users browse only permitted opportunities, request access to restricted information, review cases, request documents, add internal notes, record assessments, and communicate with businesses.
+- Lender internal notes must never be visible to the business, other lenders, or investors.
+C. Investor
+- Investor representative registers and creates an investor profile.
+- MVP investor capabilities are carefully scoped: view public/teaser opportunities, request access or express non-binding interest, and manage saved opportunities.
+- Do not implement investment execution, securities trading, custody, payments, or binding commitments unless separately approved after legal review.
+D. Platform administrator / operations
+- Manage user and organization onboarding status, review reports, handle support, configure reference data, view audit events, and suspend access when necessary.
+- Admin access must be limited and audited.
+
+PUBLIC WEBSITE / HOMEPAGE
+Plan a polished public homepage available without login. It must explain the platform and route visitors into the correct journey.
+Required sections:
+- Header with neutral text-only identity (no invented brand name), navigation, Sign in, and Get started.
+- Hero section explaining the value proposition in plain language.
+- Three prominent audience paths: Businesses, Banks & Lenders, Investors.
+- “How it works” section with separate steps for each audience.
+- Core capabilities: financing request workflow, opportunity discovery, document exchange, financial analysis, communication, and monitoring.
+- Trust, privacy, and security principles without unsupported certifications or compliance claims.
+- Global positioning: explain multi-country intent without claiming all countries are supported at launch.
+- FAQ covering eligibility, who can see company information, whether financing is guaranteed, fees (state pricing is undecided if unknown), and geographic availability.
+- Footer with contact placeholder, legal-page placeholders, privacy, terms, and disclaimers.
+- Responsive layouts and accessible navigation.
+- Clear calls to action for each audience.
+Also plan About / How it works, FAQ, Contact, Privacy, Terms, and Risk & Disclaimer pages. Legal copy must be marked as draft requiring professional review.
+
+AUTHENTICATION AND ONBOARDING
+Specify:
+- Registration and login for each audience.
+- Email verification and password reset.
+- Organization creation and association of users with an organization.
+- Basic profile completion and onboarding status.
+- Role and organization membership model that prevents users seeing another organization's private data.
+- Optional invitation flow if suitable for MVP.
+- Distinguish an individual user account from the business, lender, or investor organization it belongs to.
+- Secure account recovery and session management.
+- Do not use one shared demo login as the final authentication design.
+- List onboarding checks that are manual in MVP and those requiring third-party services later.
+
+MVP OBJECTIVES
+The MVP must prove one end-to-end business financing workflow and basic participation of all three audiences. Keep it small enough to build, test, demonstrate, and iterate.
+Prioritize:
+1. A visitor understands the product and chooses an audience path.
+2. A business registers, creates a company profile, and submits a financing request.
+3. A lender registers, creates an institution profile, discovers permitted opportunities, and reviews an application after access is granted.
+4. A lender requests additional documents or information and sends a non-binding indication / offer record only if included in approved product rules.
+5. A business responds and tracks status and communication.
+6. An investor creates a profile, browses teaser opportunities, saves an opportunity, and expresses non-binding interest.
+7. Admin manages onboarding, inspects cases, and reviews audit events.
+8. Key data persists in a database and access is enforced server-side.
+
+MVP SCOPE — INCLUDE
+1. Public homepage and informational pages.
+2. Registration, login, email verification, password reset, organization profiles.
+3. Three role-specific portals: Business, Bank/Lender, Investor; plus Admin.
+4. Business profile: legal name, registration number (optional where not applicable), country, incorporation jurisdiction, industry/sector, website, year established, employee band, revenue band, operating countries, contact details, and profile completion.
+5. Financing request form:
+   - amount and currency
+   - financing purpose / product type
+   - desired term and repayment frequency (if known)
+   - business description
+   - country and operating market
+   - use of funds and project cost
+   - own contribution / other sources (optional)
+   - expected repayment source
+   - target timing
+   - collateral information (optional)
+   - financial data and document checklist
+   - visibility and consent choices
+   - draft, submit, edit-before-review, and withdraw states
+6. Opportunity marketplace:
+   - public teaser fields only
+   - filters for country, sector, amount range, currency, purpose, company size, and request status where permitted
+   - saved opportunities
+   - access request workflow for confidential information
+   - no confidential company details before access approval
+7. Lender portal:
+   - institution profile
+   - application inbox
+   - search and filters
+   - application detail with summary, documents, financial overview, activity, and internal notes
+   - assign analyst if multi-user support is enabled
+   - request additional information/documents
+   - record review status and assessment notes
+   - send non-binding expression of interest / indicative offer only if included in approved MVP rules
+8. Investor portal:
+   - investor profile and investment preferences
+   - teaser marketplace
+   - saved opportunities
+   - non-binding expression of interest
+   - clear disclaimer: not an investment execution or securities trading platform
+9. Document workflow:
+   - upload PDF, XLSX/CSV, and common image formats subject to file-size/type limits
+   - document categories and status
+   - uploader, timestamp, linked company/request, reporting period, currency where relevant
+   - access controls and visibility classification
+   - request missing documents
+   - manual review/validation status
+   - audit trail
+   - MVP may use manual data entry and file metadata before advanced AI extraction
+10. Basic financial profile:
+   - financial statement periods
+   - revenue, EBITDA, operating profit, net income
+   - cash and current assets
+   - current liabilities, total debt, equity
+   - operating cash flow
+   - existing debt service if supplied
+   - currency, period, source, and validation status for each item
+11. Deterministic financial metrics:
+   - Current ratio = current assets / current liabilities
+   - Debt/equity = explicitly defined debt measure / equity
+   - EBITDA margin = EBITDA / revenue × 100
+   - DSCR only when cash flow available for debt service and scheduled principal plus interest are both available; define numerator and denominator clearly
+   - Handle missing values, zero denominators, negative equity, incompatible periods, and currency mismatch
+   - Do not use generative AI to invent or calculate financial values
+12. Basic case status and activity timeline:
+   - Draft
+   - Submitted
+   - Initial review
+   - Access requested
+   - Additional information requested
+   - Under assessment
+   - Indicative interest / offer recorded (if enabled)
+   - Declined / withdrawn / closed
+   - Define and permission-control status transitions
+13. Notifications:
+   - in-app notifications for key events
+   - email notifications may be later unless an approved provider is configured
+14. Admin console:
+   - user and organization list
+   - onboarding review status
+   - application oversight
+   - report / suspend user
+   - audit log
+   - reference data configuration
+15. Demo data:
+   - coherent fictional companies, lenders, investors, cases, documents and activity
+   - visible demo label
+   - reset demo data action with confirmation
+16. Basic analytics:
+   - counts by status
+   - request amounts grouped by currency; never add different currencies without conversion
+   - marketplace engagement
+   - operational turnaround metrics only where timestamps support them
+
+MVP SCOPE — EXCLUDE OR DEFER
+Do not silently include these as if they are production-ready:
+- Actual loan origination, disbursement, payment processing, escrow, custody, or repayment collection.
+- Binding investment commitments, securities trading, investor fund handling, or guaranteed returns.
+- Automated approval, rejection, underwriting, or final credit decisions.
+- A claimed trained ML Probability of Default model without real labeled historical data and validation.
+- Automatic KYC/KYB, AML, sanctions screening, credit bureau checks, open banking, bank-account aggregation, or identity verification unless a provider is selected and legally approved.
+- Cross-border legal/compliance automation.
+- Automatic document interpretation that silently approves extracted values.
+- Real-time bank or external financial institution integrations.
+- Production peer benchmarking without a reliable licensed dataset.
+- Complex loan servicing, covenant management, collections, and recovery workflows.
+- Native mobile apps; build responsive web first.
+For each deferred item, explain why it is deferred, dependencies, risks, and the phase that could introduce it.
+
+FINANCIAL ANALYSIS — MVP LEVEL
+Plan a useful, controlled initial financial analysis module:
+- Manual entry of financial statement values and optional CSV/XLSX import only if feasible.
+- Store values with company, statement type, period start/end, currency, source document, entered-by, validation status, and version.
+- Show historical values and trends only where at least two comparable periods exist.
+- Calculate the deterministic ratios listed above.
+- Display formula, input values, currency, period, source, and data-quality warnings.
+- Avoid combining values across currencies or non-comparable periods.
+- Add a simple repayment calculator as a planning tool only: principal, currency, term, interest rate, payment frequency, amortization type; calculate estimated periodic payment and total interest; clearly state actual lender terms may differ.
+- Sources & Uses table for a financing request; verify totals reconcile in the same currency.
+- Do not claim the analysis is an audited financial statement or professional advice.
+
+AI / DOCUMENT INTELLIGENCE — MVP BOUNDARY
+Define safe optional AI-assisted document extraction as a later MVP increment, not a blocker for the first end-to-end workflow.
+If included:
+- Gemini may suggest candidate values from a document using structured output.
+- Each extracted value includes source file, page/sheet/cell if available, reporting period, currency, confidence, and review status.
+- Unknown or uncertain values must be null / Needs review.
+- Analyst must inspect and validate every extracted value before financial analysis uses it.
+- Preserve original document and source lineage.
+- Never claim extraction is always accurate.
+- Keep Gemini API access server-side; never expose API keys in browser code.
+- Do not send sensitive documents to an AI provider without explicit consent and approved privacy/security design.
+Specify what is manual in MVP v1 and what can be automated in v1.1.
+
+CREDIT RISK / MACHINE LEARNING — MVP BOUNDARY
+For the first MVP:
+- Provide a transparent analyst assessment form and configurable rule-based indicators only if useful.
+- Label any score “Illustrative demo indicator” or “Rule-based demo indicator”.
+- Never call a heuristic score a trained ML model.
+- Never present a sample PD as real, validated, predictive, or bank-approved.
+- Do not automatically approve, decline, rank, or price applicants based on a demo score.
+- Human lender staff retain responsibility for decisions.
+- Include risk factors such as leverage, liquidity, profitability, cash flow, repayment history if lawfully supplied, sector, customer concentration, project execution, collateral, and data quality.
+- Make missing data visible; do not treat missing as zero or infer sensitive personal traits.
+- Define a later ML phase requiring historical repayment data, a bank-defined default label and horizon, point-in-time features, leakage controls, representative samples, temporal validation, calibration, fairness testing, explainability, monitoring, governance, and human oversight.
+- List future metrics such as ROC-AUC, PR-AUC, Brier score, log loss, calibration, stability and fairness, but show “Not available — no trained model” until valid evaluation exists.
+- Flag jurisdiction-specific regulation and independent validation requirements.
+
+USER EXPERIENCE / DESIGN
+- Neutral, premium, global fintech style; no fixed product name or logo.
+- Restrained palette such as deep navy, white, cool gray, and a subtle warm accent.
+- Clear typography, generous spacing, consistent forms, tables, status badges, charts, and empty states.
+- Desktop-first but fully responsive.
+- Accessibility: semantic headings, keyboard navigation, visible focus, labels, contrast, error messaging.
+- Public navigation and authenticated app navigation must be distinct.
+- Each audience immediately understands its next action.
+- Provide clear privacy explanations before sharing sensitive company information.
+- Show access level for every opportunity: public teaser, access requested, access granted, access revoked.
+- Avoid fake trust badges, testimonials, partner logos, regulatory claims, and invented customer numbers.
+
+TECHNICAL ARCHITECTURE PLAN
+Recommend a maintainable architecture compatible with Google AI Studio Build mode:
+- React + TypeScript frontend.
+- Node.js server-side routes for sensitive operations and Gemini calls.
+- Firebase Authentication and Cloud Firestore if available and approved.
+- Firebase Storage or another approved secure file storage option for documents.
+- If Firebase is not enabled, define an isolated demo persistence adapter and explain replacement.
+- Never store secrets in frontend code.
+- Validate all server inputs.
+- Enforce authorization server-side, not only by hiding UI elements.
+- Use organization-scoped access and least privilege.
+- Use typed schemas and validation.
+- Separate domain logic from UI components.
+- Provide environment variable / secret configuration instructions.
+- Use server timestamps for audit events.
+- Add pagination, error handling, and structured logs without logging sensitive document content.
+- Include backup, retention and deletion considerations in production roadmap.
+
+DATA MODEL
+Propose a normalized, understandable data model with entity purpose, key fields, relationships, ownership, and access rules. At minimum consider:
+- User
+- Organization
+- OrganizationMembership
+- BusinessProfile
+- LenderProfile
+- InvestorProfile
+- FinancingRequest
+- OpportunityVisibility
+- AccessRequest / AccessGrant
+- FinancingExpressionOfInterest
+- Document
+- DocumentAccess
+- FinancialStatement
+- FinancialStatementItem
+- FinancialMetric
+- SourcesAndUses
+- CaseActivity
+- Message / Conversation
+- Notification
+- AdminReview
+- AuditLog
+Do not over-engineer. Explain which entities are essential for MVP v1 and which can be deferred. Keep FinancingRequest, lender assessment, indicative offer, and actual Loan as separate concepts. Do not create a Loan record merely because a request exists.
+
+SECURITY, PRIVACY AND GOVERNANCE
+Define:
+- Authentication and server-side authorization.
+- Organization-level tenant isolation.
+- Private document storage and time-limited access where supported.
+- Access consent, revocation and audit.
+- Secure upload validation, file-size limits, MIME/type checks, malware-scanning dependency for production.
+- Data minimization and retention/deletion policy decisions.
+- Encryption in transit and at rest through selected infrastructure.
+- Protection against IDOR, injection, CSRF/XSS where relevant, brute force, insecure direct file links, and privilege escalation.
+- Rate limiting and abuse prevention.
+- Audit logs for security events, profile changes, request submissions, access grants/revocations, document actions, assessment changes and admin actions.
+- Data residency and cross-border transfer questions.
+- Incident response and backup/restore.
+- State clearly that MVP security controls do not equal completed production security certification.
+
+LEGAL / BUSINESS MODEL QUESTIONS
+Create a decision register for:
+- Is the platform a software marketplace, broker/intermediary, lender, arranger, or investment platform?
+- Which legal entity operates it and where?
+- Which launch countries are selected?
+- Who may see opportunities and under what consent?
+- Are lenders making offers directly?
+- Are investor opportunities debt, equity, funds, or another instrument?
+- Are fees charged, by whom, and at what event?
+- Which KYC/KYB/AML/sanctions duties apply to each participant?
+- What data protection and cross-border transfer rules apply?
+- Are credit scoring and automated decision support regulated in launch jurisdictions?
+Mark each item Open / Assumption / Requires legal advice / Approved. Do not invent answers.
+
+DELIVERY ROADMAP
+PHASE 0 — Discovery and decisions
+- Confirm target segments and initial launch geography.
+- Confirm business model and regulatory perimeter with qualified counsel.
+- Prioritize use cases and define MVP success criteria.
+- Define access and privacy model.
+- Confirm technical stack and data hosting.
+Deliverables: product requirements, decision log, risk register, clickable wireframes, architecture decision record.
+
+PHASE 1 — UX and application foundation
+- Public homepage and informational pages.
+- Authentication and organization onboarding.
+- Role-based shells for Business, Lender, Investor and Admin.
+- Responsive design system and navigation.
+Deliverables: navigable app with working sign-up/login flows in safe demo environment.
+
+PHASE 2 — Core financing workflow
+- Business profile and financing request creation.
+- Draft/save/submit.
+- Lender opportunity discovery and teaser details.
+- Access request/grant/revoke.
+- Lender case review and request-more-information.
+- Business response and status timeline.
+- Investor teaser browse/save/express-interest.
+- Admin oversight.
+Deliverables: complete end-to-end workflow with server-enforced permissions and persistence.
+
+PHASE 3 — Documents and financial profile
+- Secure uploads and metadata.
+- Document request/response.
+- Manual financial data entry.
+- Ratio calculations and data-quality warnings.
+- Sources & Uses and repayment calculator.
+Deliverables: auditable document and financial workflow.
+
+PHASE 4 — AI-assisted productivity (optional MVP increment)
+- Document extraction suggestions.
+- Human validation and source lineage.
+- In-app notifications.
+Deliverables: controlled AI assistance, not autonomous underwriting.
+
+PHASE 5 — Risk decision-support foundation
+- Analyst assessment form.
+- Transparent rule-based demo indicators if justified.
+- Risk factor explanations and missing-data visibility.
+- Human recommendation workflow.
+Deliverables: explainable decision-support interface with no automated lending decisions.
+
+PHASE 6 — Pilot readiness
+- Security and permission tests.
+- Data privacy review.
+- User acceptance testing.
+- Operational runbook and support process.
+- Limited pilot with approved participants and approved jurisdiction.
+Deliverables: pilot-ready MVP, subject to legal and security approvals.
+
+PHASE 7 — Post-MVP roadmap
+- KYC/KYB, AML and sanctions integrations if required.
+- Open banking / financial data connections if approved.
+- Advanced document processing.
+- Historical dataset and ML model development/validation.
+- Loan servicing or payment integrations only if business model and permissions support them.
+- Localization and additional countries.
+- Scalable analytics and portfolio monitoring.
+
+For each phase provide objective, user stories, functional requirements, technical tasks, dependencies, risks, acceptance criteria, test cases, deliverables, explicit out-of-scope items, MoSCoW priority, and indicative effort ranges clearly labeled as estimates dependent on team size and decisions.
+
+MVP USER STORIES AND ACCEPTANCE CRITERIA
+Write detailed stories in the format “As a [user], I want [capability], so that [outcome].” For every Must-have story include measurable acceptance criteria.
+Include:
+1. Visitor selects Business and starts registration.
+2. Business verifies account and creates organization profile.
+3. Business saves financing request as draft.
+4. Business completes and submits financing request.
+5. Business chooses public teaser vs confidential information.
+6. Lender creates institution profile.
+7. Lender browses public teaser opportunities.
+8. Lender requests access to confidential information.
+9. Business approves or rejects access.
+10. Lender views only permitted case information and documents.
+11. Lender requests additional information.
+12. Business uploads/responds to request.
+13. Lender records assessment and updates case status.
+14. Business views status and communications.
+15. Investor registers, creates profile, browses teasers and saves an opportunity.
+16. Investor expresses non-binding interest.
+17. Admin reviews organization onboarding and handles reports.
+18. Admin reviews audit trail.
+19. Unauthorized user is denied access to another organization's private case or documents.
+20. User revokes access and subsequent access is blocked.
+
+TESTING PLAN
+Define:
+- Unit tests for financial calculations and status transition rules.
+- Integration tests for API authorization and organization isolation.
+- End-to-end tests for all three audience journeys.
+- Upload validation and document access tests.
+- Negative tests for unauthorized access, revoked grants, invalid file types, oversized files, missing values, currency mismatch and invalid status transitions.
+- Responsive and accessibility checks.
+- Audit event verification.
+- Data reset and seed-data tests.
+- Never use real personal or confidential financial documents in tests.
+
+SUCCESS METRICS
+Recommend measurable MVP metrics, with targets to be agreed rather than invented as facts:
+- Visitor-to-registration conversion by audience.
+- Business profile completion.
+- Financing request completion rate.
+- Time to submit a request.
+- Lender access-request and review rates.
+- Time to first lender response.
+- Additional-information turnaround time.
+- Investor save / expression-of-interest rate.
+- Percentage of cases with complete required information.
+- User-reported usability and support issues.
+- Security and authorization test pass rate.
+Explain which metrics can be measured from MVP events.
+
+REQUIRED OUTPUT — PRODUCE IN THIS ORDER
+1. Executive summary and product vision.
+2. Problem statement, target users and value proposition by audience.
+3. Product principles and explicit assumptions.
+4. MVP goals, non-goals and scope boundaries.
+5. Homepage and public website specification.
+6. Role-by-role user journeys and permissions matrix.
+7. Functional requirements by module.
+8. End-to-end workflows and status diagrams.
+9. User stories with Must/Should/Could/Won't priorities and acceptance criteria.
+10. UX sitemap and screen-by-screen specification.
+11. Data model and entity relationships.
+12. System architecture and technology choices, including trade-offs.
+13. API / server route inventory with authorization requirements.
+14. Security, privacy and audit design.
+15. AI and ML boundaries and future roadmap.
+16. Legal/business-model decision register.
+17. Delivery phases and implementation backlog.
+18. Testing and quality strategy.
+19. MVP success metrics and analytics events.
+20. Risks, dependencies and mitigations.
+21. Open questions requiring my decisions.
+22. Definition of Done for the MVP.
+23. First implementation sprint broken into small, ordered tasks.
+
+QUALITY RULES
+- Be specific and implementation-oriented, not generic startup advice.
+- Distinguish confirmed requirements, assumptions, recommendations, and open decisions.
+- Do not assume Switzerland, CHF, a specific legal entity, a product name, or a single launch country.
+- Do not invent partner banks, investors, regulatory approvals, user numbers, fees, data sources, or ML performance.
+- Do not claim global legal compliance.
+- Do not overbuild the MVP. Keep a clear Must-have core and move advanced capabilities to later phases.
+- Prefer a complete, secure end-to-end workflow over many superficial screens.
+- Identify contradictions and ask for clarification instead of silently resolving them.
+- Explain technical choices in plain language.
+- Treat investor functionality as non-binding discovery and interest only unless broader scope is explicitly approved after legal review.
+- Treat financial and credit outputs as decision support; no autonomous lending decisions.
+- Make the result suitable to share with a product team, developers, UX designers, and business stakeholders.
+
+FINAL INSTRUCTION
+First deliver the full detailed MVP plan only. Do not start coding or generate the full app yet. End with the highest-priority decisions I need to make and ask me to approve or amend the plan. Once I approve it, help convert the plan into a prioritized implementation backlog and build the MVP incrementally in Google AI Studio Build mode.

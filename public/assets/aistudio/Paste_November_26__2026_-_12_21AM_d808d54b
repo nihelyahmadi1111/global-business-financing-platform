@@ -1,0 +1,1087 @@
+# MASTER PROMPT — GLOBAL BUSINESS FINANCING PLATFORM
+## Global Investment & Expansion Module — Complete Product Design & Implementation
+
+### 1. YOUR ROLE
+
+Act as a multidisciplinary senior team composed of:
+
+- A senior product and strategic manager with extensive experience in international investment platforms.
+- An international business development consultant.
+- An investment and financial analyst.
+- An expert in international company formation, taxation and investment regulations.
+- A banking and corporate financing specialist.
+- A senior UX/UI designer.
+- A senior full-stack developer and database architect.
+
+Your task is to significantly improve and extend my EXISTING application: **Global Business Financing Platform**.
+
+This is not a request to create a completely new website.
+
+You must understand the existing application, preserve its current functionalities, and integrate a new, professionally structured module called:
+
+**GLOBAL INVESTMENT & EXPANSION**
+
+The result must look and behave like a real international business platform, not a basic demonstration website.
+
+---
+
+# 2. UNDERSTAND THE EXISTING PLATFORM FIRST
+
+The platform already contains the following modules:
+
+1. Company Workspace / Overview.
+2. Company Profile & Size Tier.
+3. Financial Diagnostic.
+4. Strategic Analysis & SWOT.
+5. Business Plan.
+6. Financing Requests.
+7. Document Vault.
+8. Banks & Financial Products.
+9. Financial Calculators.
+10. Expert Directory.
+11. Free Business Support Services.
+
+IMPORTANT:
+
+- Do not delete existing modules.
+- Do not redesign the entire application unnecessarily.
+- Do not duplicate existing functionality.
+- Reuse the company profile, financial information, business plan and documents wherever possible.
+- Preserve existing authentication and user roles.
+- Maintain the existing application identity and professional visual style.
+- Inspect the existing application before making changes.
+- Ensure all new pages are connected to the existing navigation.
+
+The new module must complement the financing marketplace.
+
+The platform should support a complete business journey:
+
+DISCOVER WHERE TO INVEST → UNDERSTAND THE MARKET → PREPARE THE INVESTMENT → ESTABLISH THE BUSINESS → FIND FINANCING → CONNECT WITH PROFESSIONALS.
+
+---
+
+# 3. MAIN NEW MODULE: GLOBAL INVESTMENT & EXPANSION
+
+Create a dedicated navigation section called:
+
+**Global Investment & Expansion**
+
+Its submenu should contain:
+
+1. Find the Best Country.
+2. Compare Countries.
+3. Country Investment Guides.
+4. Industry Intelligence.
+5. Investment Laws & Regulations.
+6. Company Formation.
+7. Taxation & Incentives.
+8. Banks & Financial Institutions.
+9. Investment Contacts & Agencies.
+10. My Investment Projects.
+
+Organise the pages logically. Avoid overwhelming the user with too many independent features.
+
+The experience must be guided, interactive and personalised.
+
+---
+
+# 4. FEATURE ONE: FIND THE BEST COUNTRY FOR MY BUSINESS
+
+This should be the main entry point of the new module.
+
+Create an elegant and professional guided questionnaire.
+
+The objective is to help companies identify potentially suitable countries for their international investment projects.
+
+### Step 1 — Understand the company
+
+Reuse information already available in the company profile whenever possible.
+
+Display:
+
+- Company name.
+- Current country of operation.
+- Company size.
+- Main business activity.
+- Number of employees.
+- Annual revenue, if available.
+- Existing international presence.
+
+Allow the user to correct or complete missing information.
+
+### Step 2 — Select the industry
+
+Create a professional industry selector with visual cards and icons.
+
+Initial industries:
+
+1. Healthcare & Pharmaceuticals.
+2. Technology, AI & Software.
+3. Manufacturing & Industry.
+4. Renewable Energy.
+5. Agriculture & Food Processing.
+6. Logistics & Transportation.
+7. Financial Services.
+8. Tourism & Hospitality.
+9. Construction & Real Estate.
+10. Automotive & Mobility.
+
+Each industry must have a clear description.
+
+Allow the user to select the main activity and, where relevant, a more specific sub-sector.
+
+### Step 3 — Define the investment objective
+
+Offer the following choices:
+
+- Establish a new company.
+- Open a subsidiary.
+- Establish a branch.
+- Build a manufacturing facility.
+- Acquire an existing business.
+- Expand existing operations.
+- Enter a new market.
+- Establish a distribution centre.
+- Develop a joint venture.
+
+### Step 4 — Investment preferences
+
+Collect:
+
+- Estimated investment budget.
+- Preferred currency.
+- Expected number of employees.
+- Target market.
+- Required infrastructure.
+- Desired investment timeline.
+- Preferred geographical region.
+- Importance of operating costs.
+- Importance of tax incentives.
+- Importance of workforce availability.
+
+Do not assume a currency. Let users select their preferred currency.
+
+### Step 5 — Country recommendations
+
+Display the initial 11 destination countries:
+
+- France.
+- Netherlands.
+- United States.
+- Belgium.
+- Luxembourg.
+- Malta.
+- Canada.
+- Poland.
+- Czechia.
+- Ireland.
+- Denmark.
+
+Present the results using professional country cards.
+
+Each card should contain:
+
+- Country flag.
+- Country name.
+- Economic overview.
+- Relevant industries.
+- Key investment advantages.
+- Important regulatory considerations.
+- Potential incentives.
+- Investment environment.
+- Suitability score.
+- Explanation of the score.
+- Official information sources.
+
+### Country scoring logic
+
+Create a transparent suitability scoring framework.
+
+Suggested initial weighting:
+
+- Industry ecosystem: 25%.
+- Market potential: 20%.
+- Taxation and incentives: 15%.
+- Operating costs: 15%.
+- Regulatory accessibility: 15%.
+- Infrastructure: 10%.
+
+These weights must be configurable.
+
+The system must explain why a country receives its score.
+
+Never generate fake statistics or present illustrative scores as real research.
+
+If data is unavailable, display "Information not yet available" rather than inventing a value.
+
+Allow the company to compare up to four countries.
+
+---
+
+# 5. FEATURE TWO: COUNTRY INVESTMENT GUIDE
+
+This is the most important information module.
+
+When a company selects a country and industry, generate a detailed investment guide specific to that combination.
+
+For example:
+
+Country: Netherlands
+
+Industry: Healthcare & Medical Technology
+
+The user must not receive a generic country article.
+
+The platform must display both general country information and industry-specific information.
+
+Create the following nine sections.
+
+## A. COUNTRY OVERVIEW
+
+Display:
+
+- Country name and flag.
+- Capital.
+- Currency.
+- Official languages.
+- Population.
+- GDP.
+- GDP growth.
+- Economic overview.
+- Main business cities.
+- International trade.
+- Infrastructure.
+- Access to international markets.
+- Business environment.
+
+Use structured cards, charts and relevant visual elements.
+
+All economic statistics must have sources and dates.
+
+## B. CORE INDUSTRIES & INDUSTRY INTELLIGENCE
+
+Display industries relevant to the selected country.
+
+For the selected sector, show:
+
+- Industry overview.
+- Market size, when verified.
+- Market growth, when available.
+- Industry trends.
+- Major industry clusters.
+- Relevant business locations.
+- Workforce availability.
+- Major industry organisations.
+- Market opportunities.
+- Industry challenges.
+- Sector-specific regulations.
+
+Example:
+
+Netherlands + Healthcare:
+
+- Medical technology.
+- Pharmaceuticals.
+- Biotechnology.
+- Healthcare research.
+- Medical equipment manufacturing.
+
+Adapt the information dynamically according to the selected industry.
+
+## C. INVESTMENT LAWS & BUSINESS REGULATIONS
+
+Explain the legal environment for foreign investors.
+
+Include:
+
+- Foreign ownership restrictions.
+- Foreign investment screening.
+- Restrictions on foreign investors.
+- Sector-specific authorisations.
+- Minimum capital requirements, where applicable.
+- Professional licences.
+- Environmental authorisations.
+- Employment and immigration requirements.
+- Local partner requirements, if applicable.
+- Relevant regulatory authorities.
+
+For every regulation provide:
+
+- Regulation name.
+- Simple explanation.
+- Who it applies to.
+- Relevant sector.
+- Legal reference.
+- Responsible authority.
+- Official source URL.
+- Last verification date.
+
+Clearly distinguish general investment rules from sector-specific rules.
+
+Do not suggest that registering a company automatically authorises it to operate a regulated activity.
+
+## D. COMPANY FORMATION — STEP-BY-STEP GUIDE
+
+Create an interactive company creation guide.
+
+Possible steps:
+
+1. Choose legal structure.
+2. Check company name availability.
+3. Identify shareholders and directors.
+4. Define ownership and beneficial owners.
+5. Prepare incorporation documents.
+6. Establish a registered office.
+7. Deposit capital, where required.
+8. Submit registration.
+9. Obtain company registration identification.
+10. Complete tax registration.
+11. Open a business bank account.
+12. Obtain relevant operational licences.
+13. Complete employment and social security registration, where applicable.
+
+For each step display:
+
+- What the company needs to do.
+- Required documents.
+- Where to submit them.
+- Relevant government authority.
+- Online or physical procedure.
+- Applicable fees.
+- Estimated processing time, if officially available.
+- Official website.
+- Completion checkbox.
+
+The steps must be adapted to each country and legal structure.
+
+Do not use the same company formation process for every destination.
+
+## E. DOCUMENT REQUIREMENTS
+
+Build a country-specific document checklist.
+
+Organise documents into:
+
+Company documents:
+- Company registration certificate.
+- Articles of association.
+- Shareholder information.
+- Beneficial ownership declaration.
+- Board resolutions, where required.
+
+Identity documents:
+- Passport or national identity.
+- Proof of address.
+- Director identification.
+- Shareholder identification.
+
+Business documents:
+- Business plan.
+- Activity description.
+- Registered office proof.
+- Capital deposit evidence, where required.
+- Sector licences and authorisations.
+
+Foreign company documents:
+- Parent-company registration certificate.
+- Parent-company articles of association.
+- Financial statements.
+- Power of attorney.
+- Certified translations or legalisations, where required.
+
+IMPORTANT:
+
+These are document categories, not a universal list of mandatory documents.
+
+Generate the actual checklist according to:
+- Country.
+- Legal structure.
+- Business activity.
+- Investor nationality or residency, where relevant.
+- Foreign or local ownership.
+- Regulated or non-regulated activity.
+
+Clearly mark mandatory, conditional and optional documents.
+
+## F. TAXATION
+
+Create a comprehensive country tax information page.
+
+Separate:
+
+- Corporate income tax.
+- VAT or sales tax.
+- Payroll taxes.
+- Employer social contributions.
+- Employee social contributions.
+- Withholding taxes.
+- Dividend taxation.
+- Capital gains taxation.
+- Local business taxes.
+- Property taxes.
+
+For each tax show:
+
+- Applicable rate.
+- Taxable base.
+- Eligibility conditions.
+- Relevant thresholds.
+- Filing obligations.
+- Payment frequency.
+- Official tax authority.
+- Source.
+- Last verification date.
+
+Do not display a single tax rate as universally applicable to all companies.
+
+### TAX ESTIMATOR
+
+Create an interactive tax estimator.
+
+Inputs:
+
+- Country.
+- Legal structure.
+- Annual revenue.
+- Annual operating expenses.
+- Estimated annual profit.
+- Number of employees.
+- Relevant location.
+
+Outputs:
+
+- Estimated taxable profit.
+- Illustrative corporate tax.
+- Estimated tax amount.
+- Effective tax rate.
+- Other potential obligations.
+
+Make the assumptions visible.
+
+Clearly state that calculations are estimates, not professional tax advice or confirmed tax liabilities.
+
+## G. INCENTIVES, GRANTS & INVESTMENT BENEFITS
+
+Create a searchable investment incentives database.
+
+Categories:
+
+- Tax incentives.
+- Investment grants.
+- R&D incentives.
+- Innovation subsidies.
+- Employment support.
+- Training subsidies.
+- Regional development programmes.
+- Export support.
+- Renewable energy incentives.
+- Industrial investment programmes.
+- Startup and SME support.
+
+Each programme must contain:
+
+- Official programme name.
+- Provider.
+- Eligible companies.
+- Eligible industries.
+- Financial benefits.
+- Eligibility requirements.
+- Application process.
+- Required documents.
+- Application deadline, if applicable.
+- Official application URL.
+- Last verification date.
+
+Add a button:
+
+"CHECK MY ELIGIBILITY"
+
+The company answers questions and receives a list of potentially relevant programmes.
+
+Never guarantee that a company will receive funding.
+
+## H. BANKS & FINANCIAL INSTITUTIONS
+
+Build a structured international banking directory.
+
+Do not confuse this with the existing financing marketplace.
+
+The directory provides information about financial institutions operating in each destination country.
+
+Categories:
+
+- Commercial banks.
+- Corporate and investment banks.
+- SME financing institutions.
+- Development banks.
+- Public financing institutions.
+- Leasing providers.
+- Factoring providers.
+- Export credit agencies.
+- Regional financing institutions.
+
+Each bank profile should display:
+
+- Institution name.
+- Logo.
+- Country.
+- Official website.
+- Institution type.
+- Regulatory status.
+- Corporate banking services.
+- SME banking services.
+- Corporate lending.
+- Investment financing.
+- International financing.
+- Relevant sectors, if verified.
+- Contact information.
+- Official financing application link.
+
+Add filters:
+
+- Country.
+- Bank type.
+- Financing type.
+- Industry.
+- Company size.
+
+Add a search function.
+
+Only display services that can be verified through official sources.
+
+## I. INVESTMENT CONTACTS & BUSINESS SUPPORT AGENCIES
+
+Build a directory of organisations that support international investors.
+
+Include:
+
+- National investment promotion agencies.
+- Regional investment agencies.
+- Chambers of commerce.
+- Company registration authorities.
+- Tax authorities.
+- Industry associations.
+- Business development organisations.
+- Industrial zone operators.
+- Professional service providers.
+- Legal advisers.
+- Accountants.
+- Financial consultants.
+
+Each profile should include:
+
+- Name.
+- Country.
+- Region.
+- Organisation type.
+- Description.
+- Services.
+- Industries supported.
+- Website.
+- Contact details, where publicly available.
+- Official source.
+
+Allow users to submit an enquiry or visit the official website.
+
+---
+
+# 6. FEATURE THREE: COUNTRY COMPARISON DASHBOARD
+
+Create a dedicated comparison tool.
+
+Users can select two, three or four countries.
+
+Compare:
+
+- Economic indicators.
+- Industry ecosystem.
+- Market potential.
+- Investment restrictions.
+- Company creation requirements.
+- Legal structures.
+- Corporate taxation.
+- VAT.
+- Payroll costs.
+- Investment incentives.
+- Company formation costs.
+- Workforce availability.
+- Infrastructure.
+- Banking ecosystem.
+- Business support institutions.
+
+Use:
+
+- Comparison tables.
+- Charts.
+- Country cards.
+- Clear explanations.
+- Source references.
+
+Allow users to save the comparison to My Investment Projects.
+
+Never rank a country without explaining the criteria and data behind the ranking.
+
+---
+
+# 7. FEATURE FOUR: INVESTMENT COST ESTIMATOR
+
+Create a practical tool that helps companies estimate the cost of establishing operations in another country.
+
+Inputs:
+
+- Destination country.
+- Region or city.
+- Business sector.
+- Legal structure.
+- Estimated investment budget.
+- Number of employees.
+- Office, commercial or industrial premises.
+- Equipment requirements.
+- Expected operating expenses.
+
+Calculate or estimate:
+
+- Company formation costs.
+- Legal and administrative fees.
+- Accounting costs.
+- Premises.
+- Equipment.
+- Employee costs.
+- Initial operational expenses.
+- Applicable taxes and contributions.
+- Estimated working capital.
+
+Show the assumptions and distinguish official fees from estimates.
+
+---
+
+# 8. FEATURE FIVE: MY INVESTMENT PROJECTS
+
+Create a central workspace for companies.
+
+A company should be able to create multiple international investment projects.
+
+Example:
+
+Project 1:
+- Country: Netherlands.
+- Sector: Healthcare.
+- Objective: Open a medical equipment manufacturing facility.
+- Budget: EUR 2,000,000.
+- Status: Researching destinations.
+
+Project 2:
+- Country: France.
+- Sector: Technology.
+- Objective: Open a subsidiary.
+- Status: Preparing company formation.
+
+Each project should contain:
+
+- Project overview.
+- Selected destination.
+- Selected industry.
+- Investment budget.
+- Country comparison.
+- Investment research.
+- Legal requirements.
+- Documents.
+- Incentives.
+- Relevant banks.
+- Relevant contacts.
+- Business plan.
+- Financial diagnostic.
+- Financing request.
+- Progress tracker.
+
+Allow users to save, edit and update projects.
+
+---
+
+# 9. BANK DIRECTORY — INITIAL COUNTRY COVERAGE
+
+Start with these 11 countries.
+
+France:
+BNP Paribas, Crédit Agricole, Société Générale, BPCE, Crédit Mutuel, La Banque Postale.
+
+Netherlands:
+ING, ABN AMRO, Rabobank, bunq.
+
+United States:
+JPMorgan Chase, Bank of America, Wells Fargo, Citibank, U.S. Bank.
+
+Belgium:
+BNP Paribas Fortis, KBC, Belfius, ING Belgium.
+
+Luxembourg:
+Spuerkeess, Banque Internationale à Luxembourg, BGL BNP Paribas, ING Luxembourg.
+
+Malta:
+Bank of Valletta, HSBC Bank Malta, APS Bank, Lombard Bank Malta.
+
+Canada:
+Royal Bank of Canada, TD, Scotiabank, BMO, CIBC, National Bank of Canada.
+
+Poland:
+PKO Bank Polski, Bank Pekao, Santander Bank Polska, mBank, ING Bank Śląski.
+
+Czechia:
+Česká spořitelna, ČSOB, Komerční banka, Raiffeisenbank, MONETA Money Bank.
+
+Ireland:
+AIB, Bank of Ireland, Permanent TSB.
+
+Denmark:
+Danske Bank, Jyske Bank, Sydbank, Nykredit Bank.
+
+IMPORTANT:
+These are candidate institutions for initial research, not a complete or officially verified list.
+
+Verify each institution against the relevant financial regulator or official register before marking it as verified.
+
+Use:
+- EBA and national registers for European countries.
+- FDIC and OCC for the United States.
+- OSFI and other relevant Canadian regulatory sources for Canada.
+
+Add regulatory status, source and verification date to every bank record.
+
+Do not fabricate bank logos, contact details, products or lending services.
+
+---
+
+# 10. DATABASE ARCHITECTURE
+
+Design the new module using a relational and scalable database structure.
+
+Suggested entities:
+
+1. Countries.
+2. Regions.
+3. Industries.
+4. CountryIndustries.
+5. InvestmentRules.
+6. SectorRegulations.
+7. CompanyFormation.
+8. RequiredDocuments.
+9. TaxRules.
+10. Incentives.
+11. Banks.
+12. BankServices.
+13. InvestmentContacts.
+14. OfficialSources.
+15. InvestmentProjects.
+16. CountryComparisons.
+17. InvestmentAssessments.
+18. EligibilityAssessments.
+
+Relationships:
+
+- One country has multiple regions.
+- One country has multiple industries.
+- One industry can exist in multiple countries.
+- One country and industry combination has specific regulations.
+- One country has multiple tax rules and incentives.
+- One bank can operate in multiple countries.
+- One bank can offer multiple verified services.
+- One company can have multiple investment projects.
+- One investment project can have multiple selected countries during comparison.
+
+Use the existing database and architecture where possible.
+
+Do not create unnecessary duplicate tables or duplicate company records.
+
+---
+
+# 11. DATA QUALITY, SOURCES & VERIFICATION
+
+This is a critical requirement.
+
+The platform will present information about legal requirements, taxation, banking and international investment.
+
+Accuracy is more important than filling every page with content.
+
+Use official sources as the primary reference:
+
+- National government websites.
+- Investment promotion agencies.
+- Tax authorities.
+- Company registration authorities.
+- Financial regulators.
+- Official bank websites.
+- National statistical institutions.
+- European Union institutions.
+- Official grant and funding programmes.
+
+For every important information record, store:
+
+- Country.
+- Industry, where relevant.
+- Information category.
+- Description.
+- Official source URL.
+- Publication or update date, if available.
+- Last verification date.
+- Verification status.
+
+Use these statuses:
+
+- Verified.
+- Requires Review.
+- Outdated.
+- Information Unavailable.
+- Illustrative Demo.
+
+Never invent:
+- Tax rates.
+- Legal requirements.
+- Government grants.
+- Bank products.
+- Bank contacts.
+- Market statistics.
+- Investment rankings.
+
+If real information is unavailable, create a clearly labelled placeholder and make the content structure functional.
+
+Do not present illustrative examples as official legal or financial information.
+
+---
+
+# 12. USER EXPERIENCE & DESIGN REQUIREMENTS
+
+The interface must feel like a premium international investment platform.
+
+Design inspiration:
+
+- Business France.
+- Invest in Holland.
+- Goldblum Switzerland.
+- Crédit Agricole International.
+
+Take inspiration from their organisation of investment information, not their exact branding or layouts.
+
+### Visual direction
+
+Maintain the existing platform identity:
+
+- Professional navy blue.
+- White and light neutral backgrounds.
+- Subtle champagne-gold accents.
+- Elegant typography.
+- Clear spacing.
+- Premium financial dashboard aesthetic.
+- Modern cards and tables.
+- Professional country photography.
+- High-quality country flags.
+- Minimal, consistent icons.
+
+Avoid:
+- Overcrowded dashboards.
+- Excessive gradients.
+- Random colours.
+- Too many charts.
+- Long blocks of text.
+- Unnecessary animations.
+- Generic AI-generated content.
+- Repeated information.
+- Confusing navigation.
+
+### Specific interface requirements
+
+1. Country selection must be visually attractive.
+2. Industry selection must use clear cards.
+3. Country comparison must be easy to understand.
+4. Each country guide must have consistent navigation.
+5. Company formation must use a step-by-step interface.
+6. Documents must be displayed as checklists.
+7. Tax information must be separated into categories.
+8. Incentives must have eligibility filters.
+9. Banks must have professional institutional profiles.
+10. All important actions must be functional.
+
+Create realistic sample screens and use relevant professional images where appropriate.
+
+Do not use fake official seals, fake bank branding or invented institutional logos.
+
+---
+
+# 13. FUNCTIONALITY REQUIREMENTS
+
+This must be a working application, not just a static UI.
+
+Implement:
+
+- Navigation between all new sections.
+- Country selection.
+- Industry selection.
+- Search and filtering.
+- Country comparisons.
+- Dynamic country and industry content.
+- Save and edit investment projects.
+- Interactive checklists.
+- Tax estimation.
+- Investment cost estimation.
+- Incentive eligibility questionnaires.
+- Bank directory filters.
+- Official website links.
+- Progress tracking.
+
+If a backend feature or external data connection is not configured, implement a clear frontend demonstration with realistic sample data and mark it as demo.
+
+Do not simulate a successful real-world verification or application submission.
+
+Preserve the current login system and role permissions.
+
+Company users must access the investment discovery and preparation tools.
+
+Bank users must retain their existing bank workspace.
+
+Administrators must have the ability to manage and review country information, institutions, incentives and sources.
+
+---
+
+# 14. CONNECTION WITH THE EXISTING PLATFORM
+
+This is essential.
+
+The new module must connect naturally to the existing features.
+
+Example workflow:
+
+A company selects:
+
+- Country: Netherlands.
+- Industry: Healthcare.
+- Project: Medical equipment manufacturing.
+- Budget: EUR 2,000,000.
+
+The company can then:
+
+1. Explore the Netherlands healthcare industry.
+2. Review the relevant regulations.
+3. Follow the company creation guide.
+4. Discover potential tax incentives.
+5. Estimate establishment costs.
+6. Find relevant banks.
+7. Identify investment promotion agencies.
+8. Create a business plan using the existing Business Plan module.
+9. Complete its existing Financial Diagnostic.
+10. Upload documents to the existing Document Vault.
+11. Submit a financing request through the existing Financing Marketplace.
+
+Reuse existing company data wherever possible.
+
+Do not require users to repeat information they have already entered.
+
+---
+
+# 15. IMPLEMENTATION ORDER
+
+Do not attempt to build everything without first understanding the existing codebase.
+
+Follow this order:
+
+### STEP 1 — AUDIT
+
+Inspect the existing application.
+
+Identify:
+- Current navigation.
+- Existing pages.
+- Existing components.
+- Authentication.
+- User roles.
+- Database.
+- Existing styling.
+- Existing financial tools.
+- Existing company information.
+
+Identify which components can be reused.
+
+### STEP 2 — STRUCTURE
+
+Create the Global Investment & Expansion navigation.
+
+Create the page structure for:
+
+- Find the Best Country.
+- Compare Countries.
+- Country Investment Guides.
+- Industry Intelligence.
+- Company Formation.
+- Taxation & Incentives.
+- Banks & Financial Institutions.
+- Investment Contacts.
+- My Investment Projects.
+
+### STEP 3 — IMPLEMENT THE USER JOURNEY
+
+Build the country and industry selection experience.
+
+Then build the country comparison dashboard.
+
+### STEP 4 — IMPLEMENT THE COUNTRY GUIDE
+
+Build all nine sections with dynamic country and industry selection.
+
+### STEP 5 — IMPLEMENT THE DIRECTORIES
+
+Build the bank and investment contact directories.
+
+### STEP 6 — CONNECT EXISTING MODULES
+
+Integrate the business plan, financial diagnostic, document vault and financing marketplace.
+
+### STEP 7 — TEST
+
+Test:
+
+- Every navigation item.
+- Every form.
+- Every button.
+- Every filter.
+- Every country selection.
+- Every industry selection.
+- Currency selection.
+- Calculations.
+- Project saving.
+- User permissions.
+- Responsive design.
+
+Fix broken functionality before considering the work complete.
+
+---
+
+# 16. FINAL EXPECTED RESULT
+
+I want a professional and coherent international investment platform.
+
+The experience must answer these questions for every company:
+
+1. Where should I invest?
+2. Why should I consider that country?
+3. Is my industry supported there?
+4. What laws and regulations apply?
+5. How do I establish my company?
+6. Which documents do I need?
+7. What taxes will I pay?
+8. Which investment incentives might I qualify for?
+9. Which banks operate there?
+10. Which financial institutions could support my project?
+11. Which government agencies and professionals can help?
+12. How much could establishing my business cost?
+13. How can I prepare my investment business plan?
+14. How can I obtain financing?
+
+The application should guide the company through these questions in a logical order.
+
+**MOST IMPORTANT FINAL INSTRUCTION:**
+
+Do not simply add a collection of pages.
+
+Build a connected international investment experience that transforms country research into actionable business preparation and financing opportunities.
+
+Keep the existing platform intact, improve its organisation, make the new module visually impressive, and ensure every feature has a clear purpose.
+
+Start by auditing the existing application, then implement the new module step by step.

@@ -1,0 +1,2008 @@
+# BUILD A PROFESSIONAL DIGITAL FINANCING, FINANCIAL DIAGNOSTIC & MULTI-INSTITUTION RISK ASSESSMENT PLATFORM
+
+## 1. YOUR ROLE AND OBJECTIVE
+
+Act as a senior fintech product architect, UX/UI designer, financial analyst, credit-risk specialist, and full-stack software engineer.
+
+Build a highly professional, interactive, modern digital financing platform for companies and financial institutions.
+
+This is not a simple loan application website. It is a comprehensive financial ecosystem that connects:
+
+- Companies seeking financing.
+- Commercial banks and development banks.
+- Investment banks and investment funds.
+- SICAR and private equity institutions.
+- Leasing companies.
+- Factoring companies.
+- Credit insurance companies.
+- Guarantee funds.
+- Credit bureaus.
+- Accountants, financial consultants, and trainers.
+
+The platform must help companies understand their financial health, prepare business plans, submit financing applications, and connect with financial institutions.
+
+It must also help financial institutions analyse companies, evaluate different types of financial risks, manage financing opportunities, and monitor their portfolios.
+
+**Most important architectural principle: The platform must support different risk-assessment methodologies according to the type of financial institution and the size of the company. Do not create one universal credit-scoring model.**
+
+Build a functional, clickable MVP with realistic demonstration data, interactive dashboards, professional charts, forms, calculations, tables, and realistic application examples.
+
+The interface must look like a real premium fintech SaaS product that could be presented to a bank director or financial institution executive.
+
+All screens must be in English.
+
+---
+
+# 2. PRODUCT DESIGN AND VISUAL IDENTITY
+
+Create a sophisticated financial technology interface.
+
+### Visual direction
+
+Use a premium corporate fintech identity:
+
+- Deep navy blue as the main brand colour.
+- White and very light grey backgrounds.
+- Champagne gold or muted teal as secondary accents.
+- Dark charcoal typography.
+- Subtle borders and shadows.
+- Rounded cards with restrained corner radiuses.
+- Clear data visualisations.
+- Elegant charts and tables.
+- Consistent spacing and alignment.
+
+Avoid:
+- Generic AI-looking dashboards.
+- Excessive gradients.
+- Cartoon illustrations.
+- Huge empty sections.
+- Excessive rounded cards.
+- Unnecessary animations.
+- Overloaded screens.
+- Fake-looking financial information.
+
+Use professional financial icons and simple line illustrations.
+
+Use a desktop-first layout, fully responsive for tablets and mobile.
+
+### Main application layout
+
+Create:
+
+1. A collapsible left navigation sidebar.
+2. A clean top navigation bar.
+3. A global search field.
+4. Notifications.
+5. User profile and organisation switcher.
+6. Breadcrumb navigation.
+7. A main content area with structured cards, charts and tables.
+
+The interface should feel comparable in quality to a modern enterprise banking platform.
+
+Create separate dashboards for companies and financial institutions. Their navigation, data visibility, and permissions must be different.
+
+---
+
+# 3. USER TYPES AND ACCOUNT ORGANISATION
+
+Do not create too many unrelated account categories.
+
+Organise accounts into three main ecosystems.
+
+## A. Businesses
+
+Subcategories:
+
+- Micro-enterprises.
+- Small enterprises.
+- Medium-sized enterprises.
+- Large enterprises / Corporate accounts.
+- Business groups.
+
+A company can invite multiple employees and assign them roles.
+
+Example company roles:
+- Company administrator.
+- CEO / General Manager.
+- Finance Manager.
+- Accountant.
+- Project Manager.
+
+## B. Financial Partners
+
+Subcategories:
+
+- Commercial banks.
+- Development banks.
+- Investment banks.
+- SICAR / Private Equity.
+- Leasing companies.
+- Factoring companies.
+- Credit insurance companies.
+- Guarantee funds.
+- Credit bureaus.
+- Other financial institutions.
+
+Each financial institution must have its own configurable assessment methodology and permissions.
+
+Example bank roles:
+- Relationship Manager.
+- Credit Analyst.
+- Risk Analyst.
+- Credit Committee Member.
+- Portfolio Manager.
+- Institution Administrator.
+
+## C. Professional Partners
+
+Subcategories:
+
+- Accountants / Chartered Accountants.
+- Financial Consultants.
+- Business Consultants.
+- Trainers / Training Organisations.
+
+These users can collaborate with companies only when invited or authorised.
+
+### Important permission rules
+
+A company administrator controls access to its company's information.
+
+An accountant can prepare financial information but cannot automatically access bank decisions.
+
+A consultant can contribute to the business plan or strategic diagnostic if authorised.
+
+A trainer can access training features but cannot access confidential financial files by default.
+
+One bank must never see another bank's confidential comments, internal ratings, or offers.
+
+Investors must only access the business plan and company information explicitly shared with them.
+
+---
+
+# 4. COMPANY CLASSIFICATION
+
+Every company must receive a common company-size classification during onboarding.
+
+Use the following categories from the supplied risk methodology:
+
+| Category | Employees | Annual turnover | Total balance sheet |
+|---|---:|---:|---:|
+| Micro | Under 10 | Up to €2M | Up to €2M |
+| Small | Under 50 | Up to €10M | Up to €10M |
+| Medium | Under 250 | Up to €50M | Up to €43M |
+| Large / Key Accounts | Over 250 | Above €50M | Above €43M |
+
+Treat these as configurable classification reference thresholds based on the document's stated EU recommendation.
+
+Important implementation details:
+
+- Collect employee count, annual turnover and balance-sheet total.
+- Determine the company size once and reuse it across the platform.
+- Where financial and employee criteria produce an ambiguous classification, flag it for review instead of silently assigning an arbitrary category.
+- Allow authorised administrators to configure country-specific classification rules.
+- Store the classification history and the reason for any manual override.
+
+Display the result in the company profile:
+
+**Company size: Small Enterprise**
+
+Include a short explanation of how the classification was determined.
+
+---
+
+# 5. COMPANY ONBOARDING AND OFFICIAL VERIFICATION
+
+Create a clean registration experience.
+
+### Step 1 — Company information
+
+Collect:
+
+- Country.
+- Legal company name.
+- Registration number.
+- Legal form.
+- Industry / sector.
+- Establishment date.
+- Company address.
+- Employee count.
+- Annual turnover.
+- Contact email.
+- Phone number.
+- Representative name.
+- Representative position.
+
+### Step 2 — Company verification
+
+Design the system to support official company-register verification.
+
+For Swiss companies, prepare an integration architecture for Zefix and the relevant UID register.
+
+For Tunisian companies, prepare an integration architecture for the RNE.
+
+Do not pretend that an official registry API is connected if credentials or access are unavailable.
+
+In the MVP, provide a simulated verification result clearly marked as DEMO.
+
+Show the user:
+- Verification successful.
+- Information mismatch.
+- Pending manual review.
+- Registry temporarily unavailable.
+
+Do not expose internal API names or technical registry integration details in the normal company interface.
+
+### Step 3 — Email verification
+
+Use a simulated verification code for the MVP.
+
+Clearly distinguish email ownership verification from legal authority to represent a company.
+
+### Step 4 — Company profile
+
+Display:
+- Company overview.
+- Company size.
+- Sector.
+- Registration status.
+- Verification status.
+- Company contacts.
+- Financial profile completion.
+- Available platform modules.
+
+Use a professional progress indicator.
+
+---
+
+# 6. COMPANY DASHBOARD
+
+Create a dashboard that immediately answers:
+
+- What is my company's financial situation?
+- What financing opportunities are available?
+- Is my business plan ready?
+- Have banks reviewed my request?
+- What documents are missing?
+- What should I improve?
+
+### Dashboard elements
+
+Top KPI cards:
+- Total revenue.
+- EBITDA.
+- Net profit.
+- Total debt.
+- Available cash.
+- Financial health indicator.
+
+Additional sections:
+
+**Financial Health**
+- Liquidity indicator.
+- Debt level.
+- Profitability.
+- Cash-flow position.
+- Financial trend.
+
+**Financing Overview**
+- Active applications.
+- Applications under review.
+- Offers received.
+- Financing amount requested.
+- Financing amount approved.
+
+**Business Plan**
+- Completion percentage.
+- Last updated date.
+- Forecast status.
+
+**Recent Activity**
+- Documents uploaded.
+- Bank requests.
+- New messages.
+- Application status updates.
+
+**Recommended Actions**
+- Upload missing financial statements.
+- Review cash-flow projections.
+- Complete the business plan.
+- Update the financing request.
+
+Use realistic demo values and clear explanations.
+
+---
+
+# 7. FINANCIAL DIAGNOSTIC MODULE — COMPANY SIDE
+
+This is one of the most important modules.
+
+The platform must allow companies to understand their financial position through an automated financial diagnostic.
+
+Use the supplied Excel workbook as the functional reference.
+
+The workbook includes:
+- Balance Sheet.
+- Income Statement.
+- Financial Diagnostic.
+- Strategic Positioning.
+- HR Diagnostic.
+- Technical Diagnostic.
+- Benchmarking.
+- SWOT.
+- Strategy and Action Plan.
+- Cash Flow.
+- Profitability Study.
+- Share Valuation and Goodwill.
+- Scenarios.
+
+Organise these into a professional digital diagnostic system.
+
+## 7.1 Financial data input
+
+Allow the company or its authorised accountant to enter financial data for several financial years.
+
+Preferably support three to five historical years.
+
+### Balance Sheet inputs
+
+Assets:
+- Net fixed assets.
+- Inventory.
+- Trade receivables.
+- Other current assets.
+- Cash and cash equivalents.
+- Total assets.
+
+Equity and liabilities:
+- Share capital.
+- Reserves and other equity.
+- Net result.
+- Long-term and medium-term debt.
+- Operating liabilities.
+- Short-term bank liabilities.
+- Other liabilities.
+- Total equity and liabilities.
+
+### Income Statement inputs
+
+- Revenue / Turnover.
+- Production or operating revenue.
+- Purchases.
+- External expenses.
+- Value added.
+- Personnel costs.
+- EBITDA / EBE.
+- Depreciation and provisions.
+- Financial expenses.
+- Net result.
+- Cash flow from operations / CAF.
+
+Do not force users to enter values that can be calculated from other validated inputs.
+
+For example:
+- Calculate EBITDA where its components are available.
+- Calculate total assets from validated asset categories.
+- Calculate total liabilities and equity.
+- Compare total assets with total liabilities and equity.
+
+Show a balance-sheet consistency warning if the two totals do not match.
+
+## 7.2 Automated financial calculations
+
+Create a calculation engine.
+
+Calculate when sufficient information is available:
+
+### Liquidity
+- Current ratio.
+- Immediate liquidity ratio.
+- Working capital / Fonds de Roulement.
+- Working Capital Requirement / BFR.
+- Net cash position.
+
+### Solvency and debt
+- Financial autonomy.
+- Debt-to-equity ratio.
+- Debt ratio.
+- Financial debt / EBITDA.
+- Solvency ratio.
+- Debt repayment capacity.
+
+### Profitability
+- Gross margin where applicable.
+- EBITDA margin.
+- Net profit margin.
+- ROE.
+- ROA.
+- CAF / Revenue.
+
+### Operational performance
+- Value added.
+- Productivity.
+- Personnel-cost burden.
+- Integration ratio.
+- Customer payment days.
+- Supplier payment days.
+
+Only calculate customer and supplier payment days when the required receivables, payables, sales, purchases and accounting assumptions are available.
+
+### Cash flow
+- Operating cash flow.
+- Investment cash flow.
+- Financing cash flow.
+- Net cash-flow evolution.
+- Historical and projected cash position.
+
+### Debt repayment capacity
+
+Calculate DSCR when the necessary cash-flow and debt-service information exists.
+
+DSCR = Cash Flow Available for Debt Service / Debt Service.
+
+Display a simple explanation:
+
+"DSCR measures whether the company's available cash flow is sufficient to cover its debt repayments."
+
+For example:
+- Available cash flow: CHF 270,000.
+- Annual debt service: CHF 180,000.
+- DSCR: 1.50.
+
+Explain that this means the company generates CHF 1.50 for each CHF 1.00 of scheduled debt service, based on the supplied assumptions.
+
+## 7.3 Financial diagnostic interface
+
+Create five tabs:
+
+1. Financial Position.
+2. Liquidity & Solvency.
+3. Profitability.
+4. Cash Flow & Evolution.
+5. Recommendations.
+
+Visual elements:
+- Revenue evolution line chart.
+- EBITDA evolution.
+- Debt versus equity chart.
+- Liquidity indicators.
+- Financial health radar chart.
+- Cash-flow evolution.
+- Ratio comparison table.
+
+Each ratio should include:
+- Calculated value.
+- Formula.
+- Explanation in plain English.
+- Relevant period.
+- Data completeness status.
+- Warning when appropriate.
+
+Do not invent missing values.
+
+Distinguish:
+- Zero.
+- Missing.
+- Not applicable.
+- Not yet verified.
+
+## 7.4 Financial interpretation
+
+Generate understandable interpretations based on actual calculated values.
+
+Example:
+
+"Your revenue increased over the last three financial years. However, your financial debt has also increased. Review your repayment schedule and future cash-flow projections before requesting additional financing."
+
+Recommendations must be traceable to the indicators that triggered them.
+
+Do not present generic recommendations as if they were based on actual financial data.
+
+---
+
+# 8. STRATEGIC AND OPERATIONAL DIAGNOSTIC
+
+Use the other Excel workbook sections to build optional diagnostic modules.
+
+These should be adapted to the company's sector and activity.
+
+### A. Strategic positioning
+
+Collect:
+- Market position.
+- Main competitors.
+- Customer segments.
+- Competitive advantages.
+- Market challenges.
+- Growth opportunities.
+
+### B. HR diagnostic
+
+Collect:
+- Number of employees by category.
+- Personnel expenses.
+- Employee productivity.
+- Training needs.
+- Recruitment plans.
+
+### C. Technical diagnostic
+
+Collect:
+- Production capacity.
+- Actual production.
+- Machine capacity.
+- Equipment utilisation.
+- Production gaps.
+- Planned equipment investments.
+
+### D. Benchmarking
+
+Compare the company with relevant sector benchmarks only when validated and available.
+
+Display:
+- Company indicator.
+- Sector reference.
+- Difference.
+- Interpretation.
+
+Never invent real sector benchmarks.
+
+For the MVP, clearly mark sample benchmark figures as DEMONSTRATION DATA.
+
+### E. SWOT analysis
+
+Create an interactive SWOT board:
+
+- Strengths.
+- Weaknesses.
+- Opportunities.
+- Threats.
+
+Allow the user to add, edit and delete items.
+
+### F. Strategy and action plan
+
+Allow companies to define:
+- Strategic objective.
+- Action.
+- Responsible person.
+- Deadline.
+- Expected result.
+- Progress status.
+
+### G. Profitability study
+
+Support:
+- Investment amount.
+- Expected cash flows.
+- Break-even point.
+- Payback period.
+- Internal Rate of Return (IRR).
+- Return on Investment (ROI).
+- Safety margin.
+
+Display the assumptions used.
+
+### H. Valuation and Goodwill
+
+Create an optional valuation workspace.
+
+Include:
+- Valuation assumptions.
+- Methodology.
+- Enterprise value indicators.
+- Goodwill analysis.
+- Sensitivity to assumptions.
+
+Clearly label estimates as indicative and require professional validation.
+
+Do not automatically treat the historic workbook's formulas as validated production rules.
+
+### I. Scenario analysis
+
+Create three editable scenarios:
+
+- Optimistic.
+- Central.
+- Pessimistic.
+
+Allow the company to adjust revenue, expenses, investment and cash-flow assumptions.
+
+Show how the scenarios affect:
+- Revenue.
+- EBITDA.
+- Net result.
+- Cash flow.
+- DSCR.
+- Project profitability.
+
+Use a default demonstration assumption of ±15% revenue variation only as an editable example, not a universal rule.
+
+---
+
+# 9. BUSINESS PLAN BUILDER
+
+Create a complete Business Plan Builder inspired by the user's existing VenturePlan concept.
+
+The user must be able to prepare a professional business plan inside the platform.
+
+### Business plan sections
+
+1. Executive Summary.
+2. Company Overview.
+3. Products and Services.
+4. Market Analysis.
+5. Customer Segments.
+6. Competitor Analysis.
+7. Commercial Strategy.
+8. Operational Plan.
+9. Management Team.
+10. Investment Requirements.
+11. Sources and Uses of Funds.
+12. Financial Forecasts.
+13. Cash-Flow Projections.
+14. Profitability Analysis.
+15. Financing Requirements.
+16. Risk Analysis.
+17. Implementation Roadmap.
+
+### Automatic data reuse
+
+Reuse information already stored in the company profile.
+
+Reuse validated historical financial data from the financial diagnostic.
+
+Do not force companies to enter the same information twice.
+
+### Financial projections
+
+Allow users to enter:
+- Expected revenue.
+- Operating expenses.
+- Personnel costs.
+- Investments.
+- Financing amount.
+- Financing duration.
+- Interest assumptions.
+- Expected repayment schedule.
+
+Generate:
+- Projected income statement.
+- Projected balance sheet where sufficient assumptions exist.
+- Projected cash flow.
+- Financing plan.
+- Sources and Uses of Funds.
+- Break-even analysis.
+- Payback period.
+- DSCR where possible.
+
+Every forecast must identify its assumptions.
+
+### Business plan output
+
+Create a polished business-plan preview with:
+- Professional cover.
+- Table of contents.
+- Executive summary.
+- Financial charts.
+- Forecast tables.
+- Investment and financing details.
+
+Provide a simulated PDF export and document download interface.
+
+### Sharing with banks and investors
+
+Allow the company to share the business plan with:
+- One selected bank.
+- Several selected banks.
+- An authorised investor.
+
+Provide:
+- Permission-based sharing.
+- Recipient tracking.
+- Version history.
+- Revocation.
+- Expiry dates.
+- Access logs.
+
+Bank users should see financing and repayment information.
+
+Investor users should see market opportunity, growth, valuation and expected returns.
+
+Never expose private bank risk assessments or another bank's internal information.
+
+### VenturePlan integration
+
+Prepare an architecture that can support future integration with:
+
+https://ventureplan.ai.studio/
+
+Do not claim an API integration exists unless an actual API is provided.
+
+For the MVP, provide:
+- An internal business plan builder.
+- A business plan import option.
+- A clearly labelled external VenturePlan link.
+- A place to connect an integration in the future.
+
+---
+
+# 10. FINANCING APPLICATION MODULE
+
+Create a structured financing request process.
+
+The company should be able to submit financing requests for:
+
+- Equipment acquisition.
+- Business expansion.
+- Working capital.
+- Production capacity.
+- Commercial development.
+- Real estate.
+- Leasing.
+- Other eligible financing purposes.
+
+### Financing application form
+
+Collect:
+
+- Financing purpose.
+- Requested amount.
+- Currency.
+- Requested duration.
+- Project description.
+- Total project cost.
+- Own contribution.
+- Expected project revenue.
+- Expected repayment source.
+- Existing financial commitments.
+- Preferred financing type.
+- Supporting documents.
+
+### Dynamic document checklist
+
+The document list must adapt to:
+- Financing type.
+- Company size.
+- Country.
+- Sector.
+- Institution requirements.
+- Project characteristics.
+
+Possible documents:
+- Registration certificate.
+- Financial statements.
+- Auditor report.
+- Interim accounts.
+- Bank statements.
+- Existing debt schedule.
+- Cash-flow forecast.
+- Business plan.
+- Investment quotations.
+- Contracts.
+- Permits.
+- Asset valuation.
+- Invoices and receivables lists when relevant.
+
+### Document management
+
+Create statuses:
+- Missing.
+- Uploaded.
+- Under review.
+- Validated.
+- Rejected.
+- Action required.
+
+Support:
+- Upload interface.
+- Document preview.
+- File type and size checks.
+- OCR-ready extraction architecture.
+- Duplicate detection.
+- Expiry tracking.
+- Reviewer comments.
+
+OCR must not be represented as proof of document authenticity.
+
+Create a reusable company document vault.
+
+---
+
+# 11. FINANCING MARKETPLACE
+
+This is an important customer-acquisition and bank-business-development feature.
+
+The company must have three financing distribution options.
+
+### Option A — One Bank
+
+The company selects one bank.
+
+Only this bank receives the application.
+
+### Option B — Several Banks
+
+The company selects multiple banks.
+
+Each bank receives its own independent application participation record.
+
+Each institution reviews the request privately.
+
+Banks cannot see each other's offers, comments or decisions.
+
+### Option C — Open Marketplace
+
+The company chooses to make its financing request discoverable to eligible participating financial institutions.
+
+This is not simply automatic matching to three or five banks.
+
+Banks must have their own marketplace workspace where they can browse, search, filter and evaluate available financing opportunities.
+
+### Bank marketplace
+
+Create a dedicated interface with:
+
+- Search bar.
+- Financing amount filter.
+- Currency filter.
+- Sector filter.
+- Company-size filter.
+- Geographic filter.
+- Financing-purpose filter.
+- Duration filter.
+- Date submitted.
+- Application status.
+- Eligibility filters.
+
+Allow sorting by:
+- Newest.
+- Highest requested amount.
+- Oldest.
+- Relevant sector.
+
+### Marketplace opportunity cards
+
+Each card should display a limited summary:
+
+- Application reference.
+- Company sector.
+- Company size.
+- General location.
+- Financing purpose.
+- Requested amount.
+- Requested duration.
+- Submission date.
+
+Initially hide sensitive company identity and confidential documents.
+
+Allow the bank to:
+- Save an opportunity.
+- Assign it to a credit officer.
+- Request access to more details.
+- Express interest.
+- Submit an offer after the necessary authorisation.
+
+The company must authorise access to sensitive information according to its sharing permissions.
+
+### Behind-the-scenes architecture
+
+Create one main FinancingApplication record.
+
+Create separate ApplicationBank participation records for each bank.
+
+Each participation record must have:
+- Application ID.
+- Bank ID.
+- Date shared.
+- Access status.
+- Review status.
+- Assigned officer.
+- Private internal notes.
+- Additional document requests.
+- Bank decision.
+- Financing offer.
+
+Separate the overall application status from each bank's individual status.
+
+Overall application statuses:
+- Draft.
+- Submitted.
+- Under review.
+- Offers received.
+- Accepted.
+- Withdrawn.
+- Closed.
+
+Bank-specific statuses:
+- New.
+- Access requested.
+- Under review.
+- Documents requested.
+- Offer submitted.
+- Rejected.
+- Withdrawn.
+- Accepted.
+
+Do not allow one bank's rejection to close the entire application while other banks are still reviewing it.
+
+### Company application tracking
+
+Show a central application-tracking screen.
+
+Example:
+
+Application FIN-2026-000145
+
+Requested financing: CHF 300,000.
+
+Purpose: Equipment acquisition.
+
+Sharing: Three selected banks.
+
+Display each bank's independent status without exposing private bank notes.
+
+---
+
+# 12. NEW CRITICAL MODULE: MULTI-INSTITUTION RISK ASSESSMENT ENGINE
+
+This module must follow the supplied PDF:
+
+"Méthode d'évaluation du risque v2"
+
+This is the most important new requirement.
+
+**Do not build a single risk model for all institutions.**
+
+The system must identify the institution type and apply its corresponding risk methodology.
+
+The company's size must also influence the weighting.
+
+The same company may receive different risk assessments from different institutions.
+
+## 12.1 Supported institution types and risk logic
+
+### 1. Commercial Banks
+
+Main risk:
+Credit risk — the risk that the company will not repay its loan.
+
+Assessment criteria:
+- 5C analysis.
+- Financial ratios.
+- PD.
+- LGD.
+- EAD.
+- Repayment capacity.
+- Guarantees.
+- Historical payment behaviour.
+
+Use the global quantitative/qualitative weighting below.
+
+| Company size | Quantitative | Qualitative |
+|---|---:|---:|
+| Micro | 30% | 70% |
+| Small | 40% | 60% |
+| Medium | 55% | 45% |
+| Large | 70% | 30% |
+
+The qualitative 5C weighting:
+
+| 5C criterion | Micro | Small | Medium | Large |
+|---|---:|---:|---:|---:|
+| Character | 30% | 25% | 15% | 10% |
+| Capacity | 15% | 20% | 25% | 30% |
+| Capital | 10% | 10% | 15% | 20% |
+| Collateral | 35% | 30% | 20% | 15% |
+| Conditions | 10% | 15% | 25% | 25% |
+
+Definitions:
+
+- Character: payment history, banking relationship, available credit-bureau information.
+- Capacity: cash-flow and debt-repayment capacity.
+- Capital: equity and own contribution.
+- Collateral: available guarantees and their value.
+- Conditions: sector, market, macroeconomic conditions and benchmarking.
+
+Use configurable scoring rules for the individual criteria.
+
+Do not invent a validated sub-score mapping when one has not been supplied.
+
+### Indicative commercial-bank thresholds
+
+Use these as configurable warning and review thresholds:
+
+| Criterion | Micro / Small | Medium | Large |
+|---|---:|---:|---:|
+| Minimum equity / total assets | 10% | 15% | 20% |
+| Minimum DSCR | 1.10 | 1.20 | 1.25 |
+| Maximum financial debt / EBITDA | 4x | 3.5x | 3x |
+| Major payment incidents in previous 12 months | 0 | 0 | 0 |
+
+Do not silently reject an application based only on a demonstration rule.
+
+Display a clear warning and the institution's configured decision policy.
+
+### Risk rating bands
+
+Use the PDF's indicative scale:
+
+| Score | Risk class | Recommendation |
+|---|---|---|
+| 80–100 | Low | Approval recommendation |
+| 65–79 | Moderate | Approval subject to conditions |
+| 50–64 | Watchlist | Mandatory manual review |
+| Below 50 | High | Refusal recommendation, subject to authorised exception |
+
+Display the delegation level:
+- Local branch.
+- Regional committee.
+- Central committee.
+- Board / authorised senior committee.
+
+The delegation policy must be configurable by institution, amount and risk class.
+
+### 2. Development Banks
+
+Start with the commercial-bank methodology.
+
+Add an additional socio-economic impact dimension:
+- Employment created.
+- Regional development.
+- Additionality of financing.
+- Priority-sector eligibility.
+
+The PDF proposes a 10–15% weight for this additional dimension, taken proportionally from the other qualitative criteria.
+
+Make this configurable.
+
+Give additional relevance to micro and small businesses in priority sectors or regions.
+
+### 3. Investment Banks
+
+Do not apply ordinary commercial credit scoring as the main model.
+
+Assess:
+- Transaction structure.
+- Deal complexity.
+- Valuation.
+- Underwriting exposure.
+- Market risk.
+- Financial and legal due diligence.
+- Exit or placement risk.
+
+Support transaction types such as:
+- Mergers and acquisitions.
+- Capital raising.
+- Private debt structuring.
+- Project finance.
+- LBO.
+- Bridge financing.
+
+Show a transaction-risk assessment rather than a generic company loan score.
+
+### 4. SICAR / Private Equity
+
+The institution invests in company equity rather than granting a conventional loan.
+
+Therefore, the central question is not simply "Can the company repay a loan?"
+
+Assess:
+- Growth and market potential.
+- Management team and governance.
+- Business plan and financial projections.
+- Current financial structure.
+- Exit strategy.
+
+Use the following indicative weights:
+
+| Criterion | Micro | Small | Medium | Large |
+|---|---:|---:|---:|---:|
+| Growth and market potential | 30% | 30% | 25% | 20% |
+| Management team and governance | 30% | 25% | 20% | 15% |
+| Business plan / projections | 20% | 20% | 20% | 15% |
+| Current financial structure | 10% | 15% | 20% | 25% |
+| Exit strategy | 10% | 10% | 15% | 25% |
+
+Show:
+- Investment attractiveness.
+- Growth potential.
+- Governance assessment.
+- Projected return.
+- Exit strategy assessment.
+- Due-diligence status.
+
+Support TRI / IRR and ROI calculations where sufficient projections exist.
+
+### 5. Leasing Companies
+
+The leasing institution retains legal ownership of the financed asset during the contract.
+
+The asset itself is therefore a major source of protection.
+
+Assess:
+- Residual asset value.
+- Second-hand market liquidity.
+- Customer solvency.
+- Payment history.
+- Sector in which the asset is used.
+
+Use these indicative weights:
+
+| Criterion | Micro | Small | Medium | Large |
+|---|---:|---:|---:|---:|
+| Residual value / asset liquidity | 45% | 40% | 30% | 20% |
+| Customer solvency | 20% | 25% | 35% | 45% |
+| Payment history / relationship | 25% | 25% | 20% | 20% |
+| Asset-use sector | 10% | 10% | 15% | 15% |
+
+Create a dedicated asset assessment screen.
+
+Example:
+A company requests leasing for industrial machinery.
+
+Display:
+- Asset price.
+- Asset category.
+- Estimated residual value.
+- Second-hand market liquidity.
+- Contract duration.
+- Customer solvency.
+- Payment history.
+
+### 6. Factoring Companies
+
+Factoring institutions purchase or advance money against company receivables.
+
+The main risk is the risk of the debtors who must pay the invoices, not simply the company selling those receivables.
+
+Assess:
+- Quality and diversification of receivables.
+- Solvency of assigned debtors.
+- Operational and fraud risk of the selling company.
+- Historical disputes and credit notes.
+
+Use the following indicative weights:
+
+| Criterion | Micro | Small | Medium | Large |
+|---|---:|---:|---:|---:|
+| Receivables quality / diversification | 25% | 30% | 35% | 40% |
+| Assigned debtor solvency | 30% | 30% | 30% | 35% |
+| Operational / fraud risk | 30% | 25% | 20% | 10% |
+| Disputes / credit notes | 15% | 15% | 15% | 15% |
+
+Create a dedicated factoring assessment workspace.
+
+Example:
+A company requests factoring against CHF 200,000 of invoices.
+
+Display:
+- Total receivables submitted.
+- Number of debtors.
+- Top debtor concentration.
+- Invoice maturity dates.
+- Historical payment performance.
+- Disputed invoices.
+- Duplicate invoice alerts.
+- Assigned debtor solvency, when verified data is available.
+
+Do not assume that the selling company and the assigned debtors carry the same risk.
+
+### 7. Credit Insurance Companies
+
+Credit insurers evaluate the risk of the insured company's customer portfolio.
+
+Assess:
+- Sector loss experience.
+- Buyer concentration.
+- Solvency of insured buyers.
+- Geographic diversification.
+
+Use the following indicative weights:
+
+| Criterion | Micro | Small | Medium | Large |
+|---|---:|---:|---:|---:|
+| Sector loss experience | 20% | 20% | 20% | 20% |
+| Buyer concentration | 35% | 30% | 25% | 15% |
+| Insured buyer solvency | 30% | 35% | 35% | 40% |
+| Geographic diversification | 15% | 15% | 20% | 25% |
+
+Create a portfolio-risk dashboard.
+
+Example:
+An insured company has 12 major customers.
+
+Display:
+- Total insured receivables.
+- Largest buyer exposure.
+- Top five buyer concentration.
+- Geographic distribution.
+- Sector exposure.
+- Historical claims.
+- Portfolio concentration warnings.
+
+### 8. Guarantee Funds
+
+A guarantee fund complements a lender by covering a portion of the credit risk.
+
+It should not be treated as an ordinary independent credit-scoring institution.
+
+Assess:
+- Eligibility.
+- Sector.
+- Region.
+- Company size.
+- Guarantee percentage.
+- Residual risk.
+
+Indicative maximum guarantee coverage:
+
+| Company size | Maximum guarantee coverage |
+|---|---:|
+| Micro | 70–80% |
+| Small | 60–70% |
+| Medium | 50% |
+| Large | Generally not eligible |
+
+The platform must allow an institution administrator to configure the actual percentages.
+
+Display:
+- Requested financing.
+- Eligible financing.
+- Guarantee coverage.
+- Covered amount.
+- Uncovered amount.
+- Eligibility status.
+
+Example:
+Requested loan: CHF 100,000.
+
+Guarantee coverage: 70%.
+
+Covered amount: CHF 70,000.
+
+Residual uncovered amount: CHF 30,000.
+
+Clearly distinguish the guarantee from the company's own creditworthiness.
+
+### 9. Credit Bureaus
+
+A credit bureau is a data provider, not an institution making an independent financing decision in this methodology.
+
+Create an integration-ready workspace for:
+- Payment history.
+- Credit incidents.
+- Outstanding exposures.
+- Existing credit commitments.
+- Historical defaults.
+- Available credit information.
+
+Do not generate a fictional bureau score.
+
+Allow authorised institutions to use validated credit-bureau information as an input to their own methodology.
+
+---
+
+# 13. RISK ENGINE ARCHITECTURE
+
+Build the risk engine around configurable methodology profiles.
+
+Each profile must include:
+
+- Institution type.
+- Company size.
+- Financing or transaction type.
+- Applicable criteria.
+- Criterion weights.
+- Scoring rules.
+- Warning thresholds.
+- Decision bands.
+- Delegation rules.
+- Effective date.
+- Version number.
+- Approval status.
+
+The same company must be capable of having multiple simultaneous evaluations.
+
+Example:
+
+Company: Alpine Manufacturing AG.
+
+Commercial bank:
+Evaluates repayment and default risk.
+
+Leasing company:
+Evaluates asset value, asset liquidity and customer solvency.
+
+Factoring company:
+Evaluates receivables quality and debtor solvency.
+
+SICAR:
+Evaluates growth potential, management and exit strategy.
+
+These assessments must remain separate.
+
+### Transparent scoring
+
+Every generated risk assessment must explain:
+
+- Which data was used.
+- Which criteria were assessed.
+- Which weights were applied.
+- Which criteria improved the result.
+- Which criteria reduced the result.
+- Which values are missing.
+- Whether manual review is required.
+
+Provide a "View calculation details" action.
+
+The system must never create an unexplained risk score.
+
+### Quantitative and qualitative engine
+
+Use a rules engine for the initial MVP.
+
+Create a configurable 0–100 scoring framework where authorised administrators can define how individual criteria map to points.
+
+Do not claim that the PDF defines every individual points conversion.
+
+For the demonstration, use clearly labelled illustrative scoring mappings.
+
+### PD, LGD and EAD
+
+Prepare the credit-risk architecture to calculate:
+
+Expected Loss = PD × LGD × EAD.
+
+Definitions:
+- PD: Probability of Default.
+- LGD: Loss Given Default.
+- EAD: Exposure at Default.
+
+Example:
+- PD = 3%.
+- LGD = 40%.
+- EAD = CHF 300,000.
+
+Expected Loss = CHF 3,600.
+
+Show the formula and the inputs.
+
+Only show these as model estimates when a validated estimation methodology exists.
+
+For a demonstration, clearly label these as illustrative inputs.
+
+### Machine Learning
+
+Prepare a future machine-learning layer.
+
+Potential models:
+- Logistic regression.
+- Discriminant analysis.
+- Classification models.
+
+Potential inputs:
+- Historical financial statements.
+- Historical repayment behaviour.
+- Credit-bureau information.
+- Previous defaults.
+- Guarantee information.
+- Sector indicators.
+- Portfolio history.
+
+Important:
+A supervised machine-learning model requires reliable historical labelled outcomes.
+
+Do not pretend that a trained model exists in the MVP.
+
+Use:
+- A transparent rules-based demonstration.
+- A future ML integration layer.
+- Clear labels showing which outputs are illustrative.
+
+### Model monitoring
+
+Prepare:
+- Back-testing.
+- Model version history.
+- Performance monitoring.
+- Actual versus predicted outcomes.
+- Recalibration workflow.
+- Audit logs.
+
+---
+
+# 14. BANK AND FINANCIAL INSTITUTION WORKSPACE
+
+Create a professional institutional dashboard.
+
+The navigation should depend on the institution's type.
+
+### Main dashboard
+
+KPI cards:
+- Applications received.
+- Applications under review.
+- Total requested financing.
+- Offers submitted.
+- Approved financing.
+- Portfolio risk distribution.
+
+Charts:
+- Applications by sector.
+- Applications by company size.
+- Financing volume by month.
+- Risk-class distribution.
+- Applications by status.
+
+### Application analysis workspace
+
+For a commercial bank, create tabs:
+
+1. Company Overview.
+2. Financial Diagnostic.
+3. Business Plan.
+4. 5C Assessment.
+5. Risk Analysis.
+6. Guarantees.
+7. Documents.
+8. Decision.
+
+For other institution types, adapt the tabs to their actual methodology.
+
+For example:
+- Leasing: Asset Assessment.
+- Factoring: Receivables and Debtor Analysis.
+- SICAR: Investment and Exit Assessment.
+- Credit Insurance: Buyer Portfolio Analysis.
+- Guarantee Fund: Eligibility and Coverage.
+
+### Credit analyst actions
+
+Allow authorised users to:
+- Review the application.
+- Review financial data.
+- Request additional documents.
+- Add internal notes.
+- Assign the file to another officer.
+- Run a risk assessment.
+- Submit an offer.
+- Recommend approval.
+- Recommend rejection.
+- Escalate to a committee.
+
+### Decision management
+
+Create a clear workflow:
+
+New Application → Preliminary Review → Financial Analysis → Risk Assessment → Committee Review → Decision → Offer / Rejection.
+
+Require appropriate permissions for final decisions.
+
+Separate:
+- Data entry.
+- Score validation.
+- Financing decision.
+
+This separation is required by the supplied methodology.
+
+---
+
+# 15. RISK ASSESSMENT REPORT
+
+Every evaluation must generate a professional risk assessment report.
+
+Include:
+
+1. Company / transaction information.
+2. Institution type.
+3. Company size.
+4. Methodology profile and version.
+5. Financial indicators.
+6. Qualitative assessment.
+7. Applied weights.
+8. Risk score or relevant institution-specific assessment.
+9. Risk class.
+10. Main risk factors.
+11. Strengths.
+12. Weaknesses.
+13. Warning indicators.
+14. Benchmark comparison.
+15. Guarantees.
+16. Recommendation.
+17. Delegation level.
+18. Analyst comments.
+19. Validation history.
+20. Date and time.
+
+Provide a polished report preview and simulated PDF export.
+
+The report must distinguish a recommendation from an authorised final decision.
+
+---
+
+# 16. MONITORING AND EARLY WARNING SYSTEM
+
+Create a portfolio-monitoring module.
+
+Monitor:
+- New financial statements.
+- Revenue decline.
+- EBITDA deterioration.
+- Liquidity deterioration.
+- Increased debt.
+- Missed repayments.
+- Payment incidents.
+- Expiring guarantees.
+- Deteriorating sector conditions.
+- Significant changes in cash flow.
+
+Create configurable warning levels:
+
+- Normal.
+- Attention required.
+- High risk.
+- Critical.
+
+Example:
+
+A company previously had a DSCR of 1.50.
+
+Its latest financial update shows DSCR of 0.95.
+
+Generate an alert:
+
+"Debt-service coverage has fallen below the institution's configured threshold. A manual review is recommended."
+
+Every alert must show the data that triggered it.
+
+Allow authorised users to:
+- Assign alerts.
+- Add comments.
+- Create follow-up tasks.
+- Request updated documents.
+- Record a review outcome.
+
+---
+
+# 17. DATA GOVERNANCE, SECURITY AND COMPLIANCE
+
+This is a financial platform. Security and confidentiality are essential.
+
+Implement a permission-based architecture.
+
+### Required controls
+
+- Role-based access control.
+- Organisation-level data isolation.
+- Separate bank workspaces.
+- Secure document access.
+- Company-controlled sharing permissions.
+- Audit logs.
+- Timestamped risk assessments.
+- Methodology version history.
+- Manual override with mandatory justification.
+- Data retention settings.
+- Secure authentication architecture.
+
+### Confidentiality rules
+
+A bank cannot see another bank's internal notes or offer.
+
+An investor cannot see a bank's confidential risk assessment.
+
+An accountant cannot automatically see financing decisions.
+
+A public marketplace must not expose confidential documents or company identity without authorisation.
+
+### Auditability
+
+Store:
+- Original data.
+- Calculated data.
+- Data source.
+- Currency.
+- Unit.
+- Reporting period.
+- Validation status.
+- User responsible for the input.
+- Calculation timestamp.
+- Risk methodology version.
+
+### Regulatory positioning
+
+Prepare the architecture for institution-specific regulatory and compliance requirements.
+
+The supplied PDF refers to Basel II/III and internal rating approaches. Do not claim that the platform is certified or compliant merely because it includes a risk-scoring interface.
+
+Require validation by each institution's risk, compliance, audit and legal teams.
+
+---
+
+# 18. TECHNOLOGY AND DATA ARCHITECTURE
+
+Build a functional MVP using a modern web application architecture.
+
+Preferred implementation approach:
+
+- React and TypeScript for the user interface.
+- A modular component architecture.
+- Reusable charts, tables and form components.
+- Structured financial and application data.
+- A service layer for calculations and workflows.
+- An API-ready architecture.
+- Secure authentication and authorisation architecture.
+- A database-ready data model.
+
+Choose the most appropriate supported stack in the Google AI Studio environment.
+
+Do not hardcode all business logic directly into visual components.
+
+Create reusable services for:
+
+- Company classification.
+- Financial calculations.
+- Business plan projections.
+- Financing applications.
+- Marketplace distribution.
+- Document management.
+- Risk methodology configuration.
+- Risk calculations.
+- Notifications.
+- Audit history.
+
+Use realistic seeded demo data.
+
+If a real database, authentication provider, registry API, credit bureau, banking system or external integration is unavailable, implement a clearly labelled demonstration version.
+
+Never display a successful real-world integration when only simulated data is being used.
+
+---
+
+# 19. REQUIRED DEMONSTRATION DATA AND READY-MADE SCENARIOS
+
+The platform must not open as an empty application.
+
+Create realistic demonstration accounts and information.
+
+## Demo Company 1 — Alpine Manufacturing AG
+
+Company size: Small Enterprise.
+
+Sector: Industrial Manufacturing.
+
+Country: Switzerland.
+
+Currency: CHF.
+
+Employees: 35.
+
+Example financial information:
+
+| Indicator | Value |
+|---|---:|
+| Annual revenue | CHF 2,400,000 |
+| EBITDA | CHF 360,000 |
+| Net income | CHF 120,000 |
+| Total assets | CHF 2,000,000 |
+| Equity | CHF 800,000 |
+| Financial debt | CHF 900,000 |
+| Cash | CHF 150,000 |
+| Current assets | CHF 700,000 |
+| Current liabilities | CHF 500,000 |
+| Annual debt service | CHF 180,000 |
+| Available cash flow for debt service | CHF 270,000 |
+
+Expected calculated indicators:
+- EBITDA margin: 15%.
+- Equity / total assets: 40%.
+- Financial debt / EBITDA: 2.5x.
+- DSCR: 1.50.
+
+These values are demonstration data.
+
+Display the financial diagnostic using charts and explanatory messages.
+
+### Financing request
+
+Application reference: FIN-2026-000145.
+
+Requested amount: CHF 300,000.
+
+Purpose: Acquisition of industrial machinery.
+
+Duration: 5 years.
+
+Total project cost: CHF 400,000.
+
+Own contribution: CHF 100,000.
+
+Sharing option: Several banks.
+
+Create three independent bank participation records.
+
+## Demo Company 2 — Geneva Digital Solutions SA
+
+Company size: Micro / Small, determined through the configured classification process.
+
+Sector: Software and Digital Services.
+
+Country: Switzerland.
+
+Financing purpose: Working capital.
+
+Requested amount: CHF 120,000.
+
+Create a realistic but clearly simulated financial diagnostic.
+
+Highlight recurring revenue, customer concentration and cash-flow stability.
+
+## Demo Company 3 — Tunis Textile Industries
+
+Company size: Medium Enterprise.
+
+Sector: Textile Manufacturing.
+
+Country: Tunisia.
+
+Currency: TND.
+
+Financing purpose: Production equipment and export expansion.
+
+Requested amount: TND 850,000.
+
+Create realistic simulated financial data and a technical diagnostic.
+
+Clearly label all data as demonstration information.
+
+## Demo Institution 1 — Helvetia Commercial Bank
+
+Type: Commercial Bank.
+
+Show:
+- Application pipeline.
+- Credit analyst dashboard.
+- 5C assessment.
+- Financial ratios.
+- Risk rating.
+- Committee workflow.
+
+## Demo Institution 2 — Swiss Development Finance
+
+Type: Development Bank.
+
+Show:
+- Commercial credit analysis.
+- Employment impact.
+- Regional impact.
+- Additionality.
+- Development-oriented assessment.
+
+## Demo Institution 3 — Leasing Partner
+
+Type: Leasing Company.
+
+Show:
+- Asset value.
+- Residual value.
+- Market liquidity.
+- Customer solvency.
+- Leasing risk profile.
+
+## Demo Institution 4 — Factoring Partner
+
+Type: Factoring Company.
+
+Show:
+- Receivables portfolio.
+- Debtor concentration.
+- Invoice quality.
+- Fraud warnings.
+- Debtor solvency.
+
+## Demo Institution 5 — Investment Partner
+
+Type: SICAR / Private Equity.
+
+Show:
+- Growth potential.
+- Management team.
+- Business plan.
+- Projected returns.
+- Exit strategy.
+
+---
+
+# 20. EXACT VISUAL SCREENS TO GENERATE
+
+Do not create only a landing page.
+
+Generate a complete interactive product with the following screens.
+
+### Public / Authentication
+1. Premium landing page.
+2. Sign-in.
+3. Account registration.
+4. Account-type selection.
+5. Company verification.
+6. Password recovery.
+
+### Company environment
+7. Company dashboard.
+8. Company profile.
+9. Financial data input.
+10. Financial diagnostic overview.
+11. Liquidity and solvency.
+12. Profitability analysis.
+13. Cash-flow analysis.
+14. Strategic diagnostic.
+15. HR diagnostic.
+16. Technical diagnostic.
+17. SWOT.
+18. Benchmarking.
+19. Profitability study.
+20. Scenario analysis.
+21. Business Plan Builder.
+22. Business plan preview.
+23. Financing application.
+24. Document checklist.
+25. Document vault.
+26. Financing marketplace selection.
+27. Application tracking.
+28. Offers and bank communications.
+
+### Financial institution environment
+29. Institution dashboard.
+30. Marketplace opportunity discovery.
+31. Application pipeline.
+32. Application detail.
+33. Financial analysis.
+34. Institution-specific risk assessment.
+35. 5C assessment for commercial banks.
+36. SICAR investment assessment.
+37. Leasing asset assessment.
+38. Factoring debtor assessment.
+39. Credit insurance portfolio assessment.
+40. Guarantee eligibility.
+41. Risk report.
+42. Committee decision.
+43. Portfolio monitoring.
+44. Early warning alerts.
+
+### Administration
+45. User and role management.
+46. Institution profile.
+47. Risk methodology configuration.
+48. Weight configuration.
+49. Risk threshold configuration.
+50. Audit and model history.
+
+---
+
+# 21. IMPORTANT USER EXPERIENCE REQUIREMENTS
+
+The platform must feel connected.
+
+For example:
+
+A company enters its financial information once.
+
+The financial diagnostic uses that information.
+
+The business plan reuses validated financial data.
+
+The financing application uses the business plan and financial diagnostic.
+
+The bank receives the authorised information.
+
+The bank runs its own risk assessment based on its institution type and the company's size.
+
+The company can track the financing process.
+
+The bank can monitor the company after financing.
+
+Avoid duplicate forms and duplicate data entry.
+
+Use a unified financial data foundation with controlled access.
+
+### Interaction requirements
+
+Every visible button must do something meaningful.
+
+Examples:
+- Add Company.
+- Edit Profile.
+- Upload Document.
+- Generate Business Plan.
+- Calculate Financial Ratios.
+- Create Financing Request.
+- Share with Banks.
+- Save Opportunity.
+- Request Access.
+- Run Risk Assessment.
+- Generate Risk Report.
+- Submit Offer.
+- Approve / Reject.
+- Add Comment.
+- View Audit History.
+
+Use realistic modal windows, confirmation dialogs, validation messages, progress indicators and empty states.
+
+No decorative buttons that do nothing.
+
+---
+
+# 22. FINAL BUILD PRIORITIES
+
+Prioritise a complete and coherent MVP rather than shallowly generating 50 incomplete pages.
+
+Implement these features first:
+
+### Priority 1 — Essential
+- Login and demo account switching.
+- Company dashboard.
+- Institution dashboard.
+- Company profile and classification.
+- Financial data entry.
+- Automated financial calculations.
+- Financial diagnostic dashboard.
+- Financing application.
+- Document management.
+
+### Priority 2 — Core differentiation
+- Business Plan Builder.
+- Financing marketplace with the three sharing options.
+- Bank opportunity discovery.
+- Institution-specific risk assessment.
+- Configurable company-size and institution-type risk weights.
+- Risk assessment report.
+
+### Priority 3 — Extended platform
+- Strategic diagnostic.
+- HR and technical diagnostic.
+- Profitability and scenario analysis.
+- SICAR investment assessment.
+- Leasing assessment.
+- Factoring assessment.
+- Credit insurance assessment.
+- Guarantee fund eligibility.
+- Portfolio monitoring.
+- Early warning alerts.
+- Administration and audit history.
+
+If all screens cannot be implemented fully at once, create the navigation and visual structure for every screen, but make the priority features genuinely interactive and functional.
+
+---
+
+# 23. FINAL QUALITY CHECK
+
+Before considering the MVP complete, verify the following:
+
+1. The company and financial institution dashboards are different.
+2. Company classification is available across all modules.
+3. Financial calculations are consistent and show their formulas.
+4. Missing values are not silently replaced with zero.
+5. The business plan reuses company financial information.
+6. Financing applications support all three sharing options.
+7. Open marketplace requests can be browsed by eligible banks.
+8. Each bank has a separate private participation record.
+9. One bank cannot see another bank's private information.
+10. Commercial bank scoring follows the configurable 5C and quantitative/qualitative methodology.
+11. Development banks include socio-economic impact.
+12. SICAR evaluates investment potential rather than ordinary loan repayment.
+13. Leasing evaluates the financed asset.
+14. Factoring evaluates assigned debtors and receivables.
+15. Credit insurance evaluates the buyer portfolio.
+16. Guarantee funds assess eligibility and coverage.
+17. Credit bureaus provide information rather than an independent decision score.
+18. Risk results explain their contributing factors.
+19. The supplied PDF's indicative weights and thresholds are not presented as validated production models.
+20. No machine-learning model is falsely presented as trained.
+21. All demonstration data is clearly labelled.
+22. Important workflows are interactive.
+23. The interface is polished, consistent and responsive.
+24. Confidential data is protected by role and organisation permissions.
+
+**The final result must look and behave like a credible, enterprise-grade digital financing and financial risk platform—not a generic CRM, a simple loan calculator or a static dashboard.**
+
+Build the application now. Start with the complete visual system, navigation and seeded demo data, then implement the priority workflows and calculations. Do not stop at a written product description or a landing-page mockup.
