@@ -94,6 +94,8 @@ export const FirstLoginWelcomeModal: React.FC<{ portalRole: GuideRole }> = ({
               ? tr('Bank / Institution Space', 'Espace Établissement / Banque')
               : portalRole === 'partner'
               ? tr('Advisor / Expert Space', 'Espace Conseil / Expert')
+              : portalRole === 'investor'
+              ? tr('Private Capital / Investor Space', 'Espace Capital & Investisseur')
               : tr('Company Space', 'Espace Entreprise')}
           </div>
           <h2

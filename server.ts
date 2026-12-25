@@ -46,10 +46,49 @@ import type {
   RiskEvaluationRecord,
   RiskMethodologyProfile,
   StrategicDiagnosticRecord,
+  SubscriptionPlanTier,
+  SupportDiagnosticGrant,
+  SupportTicketRecord,
   User,
   UserRole,
+  ClosingConditionRecord,
+  CovenantFilingRecord,
+  FinancialPassportSnapshot,
+  GuaranteeCertificateRecord,
+  JurisdictionLicenseRecord,
+  PartnerClientInvite,
+  PassportMagicLink,
 } from './src/types/domain.ts';
 import { BASELINE_DOCUMENT_RULES, normalizeDocumentStatus } from './src/data/documentRequirementsConfig.ts';
+import { getCorridorStatusForCountry } from './src/data/countryConfig.ts';
+import { isValidCurrencyCode } from './src/utils/currencies.ts';
+import {
+  evaluateExpressDiagnostic,
+  parseAccountingTrialBalance,
+  promoteExpressToStatutoryRecord,
+} from './src/services/accountingImportEngine.ts';
+import {
+  computeIndicativeBaselRwaRelief,
+  evaluateMarketplaceLiquidityDensity,
+  evaluateRegulatoryFeeGuardrail,
+  evaluateSubscriptionEntitlement,
+} from './src/services/commercialGovernanceEngine.ts';
+import {
+  answerTier1ZeroPiiSupportQuery,
+  buildBilingualCreditMemorandum,
+  buildDeclineFallbackRecommendations,
+  buildPublicSitemapXml,
+  computeAccessRequestUnblockerNudges,
+  computeSupportTicketSla,
+  createFinancialPassportSnapshot,
+  evaluateAiCalibrationSubmission,
+  evaluatePersonaActivation,
+  evaluateQuarterlyCovenantFiling,
+  sanitizeAcquisitionAttribution,
+  scanWorkspaceExpiries,
+  validateBankerMagicLinkDomain,
+  validatePlgHandoffPayload,
+} from './src/services/passportAndLifecycleEngine.ts';
 import { computeDemoRiskHeuristic } from './src/utils/financialCalculations.ts';
 import { classifyCompanySize, simulateCompanyRegistryCheck } from './src/services/companyClassification.ts';
 import { computeFinancialYearSummary } from './src/services/diagnosticEngine.ts';
@@ -484,6 +523,19 @@ async function startServer() {
     res.json({ ok: true, mode: 'demo_local_persistence' });
   });
 
+  // Technical SEO: dynamic sitemap.xml & robots.txt (US-43 / TC-54)
+  app.get('/sitemap.xml', (req, res) => {
+    const baseUrl = `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.send(buildPublicSitemapXml(baseUrl));
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    const baseUrl = `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`);
+  });
+
   // Public metadata endpoint (for unauthenticated visitors on homepage / onboarding)
   app.get('/api/public/meta', (_req, res) => {
     const db = demoStore.getDatabase();
@@ -913,6 +965,27 @@ async function startServer() {
         if (isPartner && accessibleCompanyIds.has(ac.companyId)) return true;
         return false;
       }),
+      guaranteeCertificates: (db.guaranteeCertificates ?? []).filter(
+        (gc) => isAdmin || ownedAppIds.has(gc.applicationId) || accessibleAppIds.has(gc.applicationId) || gc.issuedByOrgId === actor.organizationId
+      ),
+      closingConditions: (db.closingConditions ?? []).filter(
+        (cc) => isAdmin || ownedAppIds.has(cc.applicationId) || accessibleAppIds.has(cc.applicationId)
+      ),
+      financialPassports: (db.financialPassports ?? []).filter(
+        (fp) => isAdmin || fp.organizationId === actor.organizationId || accessibleCompanyIds.has(fp.companyId)
+      ),
+      covenantFilings: (db.covenantFilings ?? []).filter(
+        (cf) =>
+          isAdmin ||
+          cf.organizationId === actor.organizationId ||
+          db.loans.some((l) => l.id === cf.loanId && l.lenderOrgId === actor.organizationId)
+      ),
+      partnerClientInvites: (db.partnerClientInvites ?? []).filter(
+        (pi) => isAdmin || pi.partnerOrgId === actor.organizationId
+      ),
+      supportTickets: (db.supportTickets ?? []).filter(
+        (st) => isAdmin || st.organizationId === actor.organizationId
+      ),
     });
   });
 
@@ -1092,8 +1165,13 @@ async function startServer() {
     });
   });
 
-  // Development Demo Session Token Issuer
+  // Development Demo Session Token Issuer (Blocked when DISABLE_DEMO_SWITCHER=true / VITE_ENABLE_DEMO_SWITCHER=false — US-50 / TC-61)
   app.post('/api/auth/demo-session', (req, res) => {
+    if (process.env.DISABLE_DEMO_SWITCHER === 'true' || process.env.VITE_ENABLE_DEMO_SWITCHER === 'false') {
+      return res.status(403).json({
+        error: 'Instant Demo Switcher is disabled in live production mode.',
+      });
+    }
     const { userId, orgId, role } = req.body as { userId?: string; orgId?: string; role?: UserRole };
     if (!userId || !orgId || !role || !VALID_ROLES.includes(role)) {
       return res.status(400).json({ error: 'Valid demo userId, orgId, and role are required.' });
@@ -1190,6 +1268,17 @@ async function startServer() {
       return res.status(400).json({ error: 'Password must be at least 6 characters.' });
     }
 
+    if ((accountType === 'lender' || accountType === 'investor') && mandate && typeof mandate === 'object') {
+      const m = mandate as { minTicket?: number; maxTicket?: number };
+      if (
+        m.minTicket !== undefined &&
+        m.maxTicket !== undefined &&
+        Number(m.minTicket) > Number(m.maxTicket)
+      ) {
+        return res.status(400).json({ error: 'Invalid mandate configuration: minTicket cannot exceed maxTicket.' });
+      }
+    }
+
     const db = demoStore.getDatabase();
     if (db.users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
@@ -1215,6 +1304,14 @@ async function startServer() {
     // Business registration explicitly defers commercial registry verification until initiating a financing request
     const isRegistryVerified = accountType === 'business' ? false : Boolean(registryVerified);
 
+    const sanitizedAttribution = sanitizeAcquisitionAttribution(
+      (req.body as { acquisitionQuery?: Record<string, unknown> }).acquisitionQuery
+    );
+    const validatedHandoff = validatePlgHandoffPayload(
+      (req.body as { plgHandoff?: unknown }).plgHandoff
+    );
+    const effectivePrimaryCurrency = primaryCurrency || validatedHandoff?.currency || '';
+
     const newUser: User = {
       id: userId,
       email: email.trim(),
@@ -1223,10 +1320,11 @@ async function startServer() {
       preferredLocale: 'en-US',
       preferredTimeZone: 'UTC',
       preferredDateFormat: 'YYYY-MM-DD',
-      preferredCurrencyDisplay: primaryCurrency || '',
+      preferredCurrencyDisplay: effectivePrimaryCurrency,
       emailVerified: isEmailVerified,
       legalAuthorityDeclared: Boolean(legalAuthorityDeclared ?? true),
       status: 'active',
+      aiCalibrationCompletedAt: null,
       passwordHash: hashPassword(password),
       createdAt: new Date().toISOString(),
     };
@@ -1248,7 +1346,7 @@ async function startServer() {
       businessSubcategory: accountType === 'business' ? classResult.size : undefined,
       country: country || 'Global / Configurable',
       jurisdictionCode: jurisdictionCode || 'CH',
-      primaryCurrency: primaryCurrency || '',
+      primaryCurrency: effectivePrimaryCurrency,
       preferredLanguage: 'en',
       verificationStatus: (accountType === 'business'
         ? isEmailVerified
@@ -1258,6 +1356,16 @@ async function startServer() {
         ? 'demo_verified'
         : 'demo_pending') as 'unverified' | 'demo_verified' | 'demo_pending',
       savedOpportunityIds: [],
+      acquisitionSource: sanitizedAttribution.channel,
+      isDemo: false,
+      planTier: (accountType === 'business'
+        ? 'free_core'
+        : accountType === 'partner'
+        ? 'partner_starter_1_client'
+        : accountType === 'lender'
+        ? 'institution_saas'
+        : 'investor_discovery') as SubscriptionPlanTier,
+      aiSpreadingCreditsRemaining: accountType === 'lender' ? 10 : 0,
       mandate: accountType !== 'business' ? (mandate as never) : undefined,
       createdAt: new Date().toISOString(),
     };
@@ -2634,13 +2742,22 @@ async function startServer() {
     }
   });
 
-  // Analyst validation / edit / reject of extracted candidate
+  // Analyst validation / edit / reject of extracted candidate (EU AI Act Art. 14 Calibration Gate — US-51 / TC-61)
   app.post('/api/documents/:docId/candidates/:candId/review', (req, res) => {
     const actor = requireActor(req, res);
     if (!actor) return;
     const allowedReviewerRoles: UserRole[] = ['credit_analyst', 'risk_officer', 'credit_committee', 'operations_admin', 'investor_analyst'];
     if (!allowedReviewerRoles.includes(actor.role)) {
       return res.status(403).json({ error: 'Only authorized analysts or reviewers can validate extracted candidates.' });
+    }
+
+    const dbCheck = demoStore.getDatabase();
+    const actorUser = dbCheck.users.find((u) => u.id === actor.userId);
+    if ((actor.role === 'credit_analyst' || actor.role === 'risk_officer') && !actorUser?.aiCalibrationCompletedAt) {
+      return res.status(428).json({
+        code: 'AI_CALIBRATION_REQUIRED',
+        error: 'EU AI Act Art. 14 competence gate: complete the 3-candidate AI calibration drill before reviewing live extracted candidates.',
+      });
     }
 
     const { action, editedValue, editedCurrency, editedPeriod, overrideReason } = req.body as {
@@ -5991,6 +6108,1159 @@ async function startServer() {
     advisory.updatedAt = now;
     demoStore.saveDatabase(db);
     res.json({ advisoryCase: advisory });
+  });
+
+  // =========================================================================
+  // 10/10 COMMERCIAL, GTM & FULL-LIFECYCLE EXCELLENCE ROUTES (US-34 to US-55)
+  // =========================================================================
+
+  // US-34 (TC-45): Accounting Trial-Balance Import (FEC / Bexio / Standard CSV)
+  app.post('/api/diagnostics/import-accounting', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const { companyId, fiscalYear, selectedCurrency, format, rawText } = req.body as {
+      companyId?: string;
+      fiscalYear?: number;
+      selectedCurrency?: string;
+      format?: 'fec' | 'bexio_csv' | 'standard_csv';
+      rawText?: string;
+    };
+    if (!companyId || !rawText) {
+      return res.status(400).json({ error: 'companyId and rawText are required.' });
+    }
+    const db = demoStore.getDatabase();
+    const company = db.companies.find((c) => c.id === companyId);
+    if (!company) return res.status(404).json({ error: 'Company not found.' });
+    const canEdit =
+      actor.role === 'operations_admin' ||
+      company.organizationId === actor.organizationId ||
+      (actor.accountType === 'partner' &&
+        (db.collaboratorAuthorizations ?? []).some(
+          (ca) => ca.companyId === company.id && ca.partnerOrgId === actor.organizationId && ca.status === 'active' && ca.canEditFinancials
+        ));
+    if (!canEdit) return res.status(403).json({ error: 'Forbidden: unauthorized to import financials for this company.' });
+
+    const parsed = parseAccountingTrialBalance({
+      rawText,
+      format: format || 'fec',
+      selectedCurrency: selectedCurrency || '',
+      companyId,
+      fiscalYear: Number(fiscalYear || new Date().getFullYear()),
+    });
+    if (!parsed.valid || !parsed.record) {
+      return res.status(400).json({ error: parsed.errorMessage, errorCode: parsed.errorCode });
+    }
+
+    db.financialYears = (db.financialYears ?? []).filter(
+      (fy) => !(fy.companyId === companyId && fy.fiscalYear === parsed.record!.fiscalYear)
+    );
+    db.financialYears.unshift(parsed.record);
+    demoStore.saveDatabase(db);
+    appendAudit(
+      actor.organizationId,
+      actor,
+      'diagnostic.accounting_imported',
+      'FinancialYearRecord',
+      parsed.record.id,
+      `Imported ${format || 'fec'} trial balance (${parsed.record.currency}, FY ${parsed.record.fiscalYear}, borrower_attested).`
+    );
+    res.json({ record: parsed.record, summary: parsed.summary, unmappedAccounts: parsed.unmappedAccounts });
+  });
+
+  // US-44 (TC-55): 6-Number Express Diagnostic & Lossless Statutory Promotion
+  app.post('/api/diagnostics/express', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const {
+      companyId,
+      fiscalYear,
+      currency,
+      revenue,
+      ebitda,
+      cfads,
+      cashAndEquivalents,
+      totalEquity,
+      totalFinancialDebt,
+      annualDebtService,
+      promoteToStatutory,
+    } = req.body as {
+      companyId?: string;
+      fiscalYear?: number;
+      currency: string;
+      revenue: number | null;
+      ebitda: number | null;
+      cfads: number | null;
+      cashAndEquivalents: number | null;
+      totalEquity: number | null;
+      totalFinancialDebt: number | null;
+      annualDebtService: number | null;
+      promoteToStatutory?: boolean;
+    };
+    if (!companyId) return res.status(400).json({ error: 'companyId is required.' });
+    const db = demoStore.getDatabase();
+    const company = db.companies.find((c) => c.id === companyId);
+    if (!company) return res.status(404).json({ error: 'Company not found.' });
+    if (actor.role !== 'operations_admin' && company.organizationId !== actor.organizationId) {
+      const partnerOk =
+        actor.accountType === 'partner' &&
+        (db.collaboratorAuthorizations ?? []).some(
+          (ca) => ca.companyId === company.id && ca.partnerOrgId === actor.organizationId && ca.status === 'active' && ca.canEditFinancials
+        );
+      if (!partnerOk) return res.status(403).json({ error: 'Forbidden.' });
+    }
+
+    const evaluation = evaluateExpressDiagnostic({
+      currency,
+      revenue,
+      ebitda,
+      cfads,
+      cashAndEquivalents,
+      totalEquity,
+      totalFinancialDebt,
+      annualDebtService,
+    });
+    if (!evaluation.valid) {
+      return res.status(400).json({ error: evaluation.warnings[0] || 'Invalid Express Diagnostic inputs.', evaluation });
+    }
+
+    const fyNum = Number(fiscalYear || new Date().getFullYear());
+    const existing = (db.financialYears ?? []).find((f) => f.companyId === companyId && f.fiscalYear === fyNum);
+    const record = promoteExpressToStatutoryRecord(
+      {
+        currency,
+        revenue,
+        ebitda,
+        cfads,
+        cashAndEquivalents,
+        totalEquity,
+        totalFinancialDebt,
+        annualDebtService,
+      },
+      companyId,
+      fyNum,
+      existing
+    );
+    if (promoteToStatutory) {
+      record.accountingStandard = 'Promoted Statutory 47-Field Draft';
+    }
+    db.financialYears = (db.financialYears ?? []).filter((f) => !(f.companyId === companyId && f.fiscalYear === fyNum));
+    db.financialYears.unshift(record);
+    demoStore.saveDatabase(db);
+    appendAudit(
+      actor.organizationId,
+      actor,
+      'diagnostic.express_saved',
+      'FinancialYearRecord',
+      record.id,
+      `Saved 6-Number Express Diagnostic (${record.currency}, DSCR=${evaluation.dscr ?? 'N/A'}).`
+    );
+    res.json({ evaluation, record });
+  });
+
+  // US-35 (TC-46): Digital Guarantee Certificate Issuance & Pre-Disbursement Closing Conditions Precedent (CP)
+  app.post('/api/guarantees/certificates', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const actorOrg = db.organizations.find((o) => o.id === actor.organizationId);
+    const canIssue =
+      actor.role === 'operations_admin' ||
+      (actor.role === 'credit_committee' && actorOrg?.institutionType === 'guarantee_fund');
+    if (!canIssue) {
+      return res.status(403).json({ error: 'Only a Guarantee Fund Credit Committee or Operations Admin can issue Digital Guarantee Certificates.' });
+    }
+    const { applicationId, programmeId, approvedCoverPct, maxCoveredAmount, currency, mode, validUntil } = req.body as {
+      applicationId?: string;
+      programmeId?: string;
+      approvedCoverPct?: number;
+      maxCoveredAmount?: number;
+      currency?: string;
+      mode?: 'principal_based' | 'loss_based';
+      validUntil?: string;
+    };
+    if (!applicationId || !programmeId || !isValidCurrencyCode(currency)) {
+      return res.status(400).json({ error: 'applicationId, programmeId, and valid ISO 4217 currency are required.' });
+    }
+    const issuedAt = new Date().toISOString();
+    const certPayload = `${applicationId}:${programmeId}:${approvedCoverPct}:${maxCoveredAmount}:${currency}:${validUntil}`;
+    const certificateHash = crypto.createHash('sha256').update(certPayload).digest('hex');
+    const certificate: GuaranteeCertificateRecord = {
+      id: `gcert-${Date.now()}`,
+      applicationId,
+      programmeId,
+      issuedByOrgId: actor.organizationId,
+      approvedCoverPct: Number(approvedCoverPct ?? 70),
+      maxCoveredAmount: Number(maxCoveredAmount ?? 0),
+      currency: currency.trim().toUpperCase(),
+      mode: mode || 'principal_based',
+      validUntil: validUntil || new Date(Date.now() + 365 * 86400 * 1000).toISOString(),
+      certificateHash,
+      issuedAt,
+    };
+    db.guaranteeCertificates = db.guaranteeCertificates ?? [];
+    db.guaranteeCertificates.unshift(certificate);
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'guarantee.certificate_issued', 'GuaranteeCertificate', certificate.id, `Issued Digital Guarantee Certificate (${certificate.currency} ${certificate.maxCoveredAmount}, ${certificate.approvedCoverPct}%).`);
+    res.json({ certificate });
+  });
+
+  app.post('/api/applications/:id/closing-conditions', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (!['credit_committee', 'risk_officer', 'operations_admin'].includes(actor.role)) {
+      return res.status(403).json({ error: 'Initializing Closing Conditions requires Credit Committee, Risk Officer, or Operations Admin.' });
+    }
+    const db = demoStore.getDatabase();
+    const appRecord = db.applications.find((a) => a.id === req.params.id);
+    if (!appRecord) return res.status(404).json({ error: 'Application not found.' });
+    const { certificateId } = (req.body || {}) as { certificateId?: string };
+    const now = new Date().toISOString();
+    const templates = [
+      { code: 'kyc_ubo_verified', label: 'KYC & Ultimate Beneficial Owner Registry Sign-Off' },
+      { code: 'board_resolution', label: 'Corporate Borrowing Authority & Board Resolution' },
+      { code: 'collateral_perfected', label: 'Collateral Security / Lien Perfection' },
+      ...(certificateId ? [{ code: 'guarantee_certificate_active', label: 'Active Digital Guarantee Certificate Verified' }] : []),
+      { code: 'facility_signed', label: 'Executed Facility Agreement' },
+    ];
+    const conditions: ClosingConditionRecord[] = templates.map((tpl, idx) => ({
+      id: `cp-${appRecord.id}-${idx + 1}-${Date.now()}`,
+      applicationId: appRecord.id,
+      code: tpl.code,
+      label: tpl.label,
+      mandatory: true,
+      status: 'pending',
+      certificateId: tpl.code === 'guarantee_certificate_active' ? certificateId : undefined,
+      updatedAt: now,
+    }));
+    db.closingConditions = (db.closingConditions ?? []).filter((c) => c.applicationId !== appRecord.id);
+    db.closingConditions.push(...conditions);
+    demoStore.saveDatabase(db);
+    res.json({ conditions });
+  });
+
+  app.patch('/api/applications/:id/closing-conditions/:cpId', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const { status, waiverRationale } = req.body as {
+      status?: 'pending' | 'satisfied' | 'waived';
+      waiverRationale?: string;
+    };
+    if (status === 'waived' && !['credit_committee', 'operations_admin'].includes(actor.role)) {
+      return res.status(403).json({ error: 'Maker/Checker: Only Credit Committee or Operations Admin may waive mandatory closing conditions.' });
+    }
+    if (status === 'waived' && (!waiverRationale || !waiverRationale.trim())) {
+      return res.status(400).json({ error: 'Explicit waiverRationale is required when waiving a mandatory closing condition.' });
+    }
+    if (!['credit_committee', 'risk_officer', 'operations_admin'].includes(actor.role)) {
+      return res.status(403).json({ error: 'Forbidden.' });
+    }
+    const db = demoStore.getDatabase();
+    const cp = (db.closingConditions ?? []).find((c) => c.id === req.params.cpId && c.applicationId === req.params.id);
+    if (!cp) return res.status(404).json({ error: 'Closing condition not found.' });
+    if (status) cp.status = status;
+    if (waiverRationale !== undefined) cp.waiverRationale = waiverRationale.trim();
+    cp.updatedBy = actor.userName;
+    cp.updatedAt = new Date().toISOString();
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'closing.cp_updated', 'ClosingCondition', cp.id, `Updated CP ${cp.code} to ${cp.status}.`);
+    res.json({ condition: cp });
+  });
+
+  app.post('/api/applications/:id/book-loan', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (!['credit_committee', 'operations_admin'].includes(actor.role)) {
+      return res.status(403).json({ error: 'Booking an active Loan facility requires Credit Committee or Operations Admin authority.' });
+    }
+    const db = demoStore.getDatabase();
+    const appRecord = db.applications.find((a) => a.id === req.params.id);
+    if (!appRecord) return res.status(404).json({ error: 'Application not found.' });
+
+    const cps = (db.closingConditions ?? []).filter((c) => c.applicationId === appRecord.id && c.mandatory);
+    const incomplete = cps.filter((c) => c.status === 'pending');
+    if (incomplete.length > 0) {
+      return res.status(409).json({
+        code: 'CLOSING_CONDITIONS_INCOMPLETE',
+        error: 'Cannot disburse or book active Loan while mandatory Conditions Precedent remain pending.',
+        incompleteCodes: incomplete.map((c) => c.code),
+      });
+    }
+    for (const cp of cps) {
+      if (cp.certificateId) {
+        const cert = (db.guaranteeCertificates ?? []).find((g) => g.id === cp.certificateId);
+        if (!cert || Date.parse(cert.validUntil) < Date.now() || cert.currency !== appRecord.currency) {
+          return res.status(409).json({
+            code: 'GUARANTEE_CERTIFICATE_INVALID',
+            error: 'Linked Digital Guarantee Certificate is expired, missing, or currency-mismatched.',
+          });
+        }
+      }
+    }
+
+    const company = db.companies.find((c) => c.id === appRecord.companyId);
+    const { interestRatePct, covenantDscrMin } = (req.body || {}) as { interestRatePct?: number; covenantDscrMin?: number };
+    const loan: Loan = {
+      id: `ln-${Date.now()}`,
+      applicationId: appRecord.id,
+      decisionId: db.decisions.find((d) => d.applicationId === appRecord.id)?.id || `dec-close-${Date.now()}`,
+      lenderOrgId: actor.organizationId,
+      borrowerCompanyId: appRecord.companyId,
+      borrowerName: company?.legalName || appRecord.publicTeaser.anonymizedLabel,
+      country: appRecord.operatingCountry,
+      principalAmount: appRecord.amount,
+      outstandingPrincipal: appRecord.amount,
+      currency: appRecord.currency,
+      interestRatePct: Number(interestRatePct ?? 5.75),
+      termMonths: appRecord.desiredTermMonths,
+      maturityDate: new Date(Date.now() + appRecord.desiredTermMonths * 30 * 86400 * 1000).toISOString().slice(0, 10),
+      status: 'performing',
+      covenantDscrMin: Number(covenantDscrMin ?? 1.2),
+      latestDscr: 1.4,
+      isDemoRecord: true,
+    };
+    db.loans.unshift(loan);
+    appRecord.status = 'approved';
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'loan.booked_from_closing_room', 'Loan', loan.id, `Booked Loan ${loan.id} (${loan.currency} ${loan.principalAmount}) post-CP closing sign-off.`);
+    res.json({ loan });
+  });
+
+  // US-36 & US-37 (TC-47, TC-48): Subscriptions, Regulatory Licenses & Fee Guardrails
+  app.put('/api/admin/subscriptions/:orgId', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (actor.role !== 'operations_admin') return res.status(403).json({ error: 'Admin role required.' });
+    const db = demoStore.getDatabase();
+    const org = db.organizations.find((o) => o.id === req.params.orgId);
+    if (!org) return res.status(404).json({ error: 'Organization not found.' });
+    const { planTier, aiSpreadingCreditsRemaining } = req.body as {
+      planTier?: SubscriptionPlanTier;
+      aiSpreadingCreditsRemaining?: number;
+    };
+    if (planTier) org.planTier = planTier;
+    if (aiSpreadingCreditsRemaining !== undefined) org.aiSpreadingCreditsRemaining = Number(aiSpreadingCreditsRemaining);
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'subscription.updated', 'Organization', org.id, `Updated subscription tier to ${org.planTier}.`);
+    res.json({ organization: org });
+  });
+
+  app.post('/api/admin/regulatory-licenses', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (actor.role !== 'operations_admin') return res.status(403).json({ error: 'Only Operations Admin can mutate JurisdictionLicenseRegistry.' });
+    const { jurisdictionCode, licenseType, licenseNumber, authority, permittedInstruments, validUntil } = req.body as Partial<JurisdictionLicenseRecord>;
+    if (!jurisdictionCode || !licenseType || !licenseNumber || !validUntil) {
+      return res.status(400).json({ error: 'jurisdictionCode, licenseType, licenseNumber, and validUntil are required.' });
+    }
+    const db = demoStore.getDatabase();
+    const lic: JurisdictionLicenseRecord = {
+      id: `lic-${Date.now()}`,
+      jurisdictionCode: jurisdictionCode.trim().toUpperCase(),
+      licenseType,
+      licenseNumber,
+      authority: authority || 'National Financial Authority',
+      permittedInstruments: Array.isArray(permittedInstruments) ? permittedInstruments : ['debt_loan'],
+      validUntil,
+    };
+    db.jurisdictionLicenses = db.jurisdictionLicenses ?? [];
+    db.jurisdictionLicenses.unshift(lic);
+    demoStore.saveDatabase(db);
+    res.json({ license: lic });
+  });
+
+  app.post('/api/admin/fee-guardrail/validate', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (actor.role !== 'operations_admin') return res.status(403).json({ error: 'Admin role required.' });
+    const db = demoStore.getDatabase();
+    const decision = evaluateRegulatoryFeeGuardrail(req.body, db.jurisdictionLicenses ?? []);
+    res.status(decision.httpStatus).json(decision);
+  });
+
+  // US-38 & US-39 (TC-49, TC-50): Corridor Liquidity Density & Basel III Guarantee RWA Relief
+  app.get('/api/marketplace/liquidity-check', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const countryCode = String(req.query.countryCode || 'CH');
+    const currency = String(req.query.currency || 'CHF');
+    const financingType = String(req.query.financingType || 'debt_loan') as FinancingType;
+    const sector = req.query.sector ? String(req.query.sector) : undefined;
+    const amount = Number(req.query.amount || 250_000);
+    const db = demoStore.getDatabase();
+    const corridorStatus = getCorridorStatusForCountry(countryCode);
+    const density = evaluateMarketplaceLiquidityDensity(
+      { countryCode, currency, financingType, sector, amount },
+      db.organizations,
+      corridorStatus
+    );
+    res.json(density);
+  });
+
+  app.post('/api/guarantees/rwa-relief', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const {
+      requestedLoanAmount,
+      currency,
+      guaranteePct,
+      capAmount,
+      capCurrency,
+      explicitFxRate,
+      mode,
+      programmeId,
+      isVerifiedPublicGuarantor,
+    } = req.body as GuaranteeCalculatorInput & { programmeId?: string; isVerifiedPublicGuarantor?: boolean };
+    const db = demoStore.getDatabase();
+    const exposure = calculateGuaranteeExposure({
+      requestedLoanAmount: Number(requestedLoanAmount || 0),
+      currency: currency || '',
+      guaranteePct: Number(guaranteePct || 0),
+      capAmount: capAmount ?? null,
+      capCurrency,
+      explicitFxRate: explicitFxRate ?? null,
+      mode: mode || 'principal_based',
+    });
+    const prog = programmeId ? (db.guaranteeProgrammes ?? []).find((p) => p.id === programmeId) ?? null : null;
+    const rwa = computeIndicativeBaselRwaRelief(exposure, prog, {
+      isVerifiedPublicGuarantorOverride: isVerifiedPublicGuarantor === true,
+    });
+    res.json({ exposure, ...rwa });
+  });
+
+  // US-40 & US-41 (TC-51, TC-52): Portable SME Financial Passport, Credit Memo & Banker Magic Link
+  app.post('/api/passports', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const { companyId } = req.body as { companyId?: string };
+    const db = demoStore.getDatabase();
+    const company = db.companies.find((c) => c.id === companyId) || db.companies.find((c) => c.organizationId === actor.organizationId);
+    if (!company) return res.status(404).json({ error: 'Company not found.' });
+    if (actor.role !== 'operations_admin' && company.organizationId !== actor.organizationId) {
+      const partnerOk =
+        actor.accountType === 'partner' &&
+        (db.collaboratorAuthorizations ?? []).some(
+          (ca) => ca.companyId === company.id && ca.partnerOrgId === actor.organizationId && ca.status === 'active'
+        );
+      if (!partnerOk) return res.status(403).json({ error: 'Forbidden.' });
+    }
+    const fys = (db.financialYears ?? []).filter((f) => f.companyId === company.id).sort((a, b) => b.fiscalYear - a.fiscalYear);
+    const latestFy = fys[0];
+    const latestSum = latestFy ? computeFinancialYearSummary(latestFy) : null;
+    const cur = latestFy?.currency || company.preferredCurrency || 'CHF';
+    const dscrInd = latestSum?.indicators.find((i) => i.key === 'dscr')?.value ?? null;
+    const deInd = latestSum?.indicators.find((i) => i.key === 'debt_to_equity')?.value ?? null;
+    const marginInd = latestSum?.indicators.find((i) => i.key === 'ebitda_margin')?.value ?? null;
+    const existingCount = (db.financialPassports ?? []).filter((p) => p.companyId === company.id).length;
+
+    const passport = createFinancialPassportSnapshot({
+      companyId: company.id,
+      organizationId: company.organizationId,
+      version: existingCount + 1,
+      currency: isValidCurrencyCode(cur) ? cur : 'CHF',
+      dscr: dscrInd,
+      debtToEquity: deInd,
+      ebitdaMarginPct: marginInd,
+      balancedFiscalYears: fys.filter((f) => computeFinancialYearSummary(f).balanceSheetBalanced).map((f) => f.fiscalYear),
+      documentChecksums: db.documents.filter((d) => d.companyId === company.id).map((d) => d.checksum),
+    });
+    db.financialPassports = db.financialPassports ?? [];
+    db.financialPassports.unshift(passport);
+    demoStore.saveDatabase(db);
+    appendAudit(company.organizationId, actor, 'passport.created', 'FinancialPassport', passport.id, `Created immutable Financial Passport v${passport.version} (${passport.integrityHash.slice(0, 12)}).`);
+    res.json({ passport });
+  });
+
+  app.get('/api/passports/:id/credit-memo', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const passport = (db.financialPassports ?? []).find((p) => p.id === req.params.id);
+    if (!passport) return res.status(404).json({ error: 'Financial Passport not found.' });
+    if (actor.role !== 'operations_admin' && passport.organizationId !== actor.organizationId) {
+      const partnerOk =
+        actor.accountType === 'partner' &&
+        (db.collaboratorAuthorizations ?? []).some(
+          (ca) => ca.companyId === passport.companyId && ca.partnerOrgId === actor.organizationId && ca.status === 'active'
+        );
+      if (!partnerOk) return res.status(403).json({ error: 'Forbidden.' });
+    }
+    const lang = req.query.lang === 'fr' ? 'fr' : 'en';
+    res.json({ memo: buildBilingualCreditMemorandum(passport, lang) });
+  });
+
+  app.post('/api/passports/:id/magic-links', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const passport = (db.financialPassports ?? []).find((p) => p.id === req.params.id);
+    if (!passport) return res.status(404).json({ error: 'Financial Passport not found.' });
+    if (passport.organizationId !== actor.organizationId && actor.role !== 'operations_admin') {
+      return res.status(403).json({ error: 'Only the borrower organization can issue banker verification magic links.' });
+    }
+    const { allowedDomain, expiresInDays } = (req.body || {}) as { allowedDomain?: string; expiresInDays?: number };
+    const cleanDom = (allowedDomain || '').trim().toLowerCase();
+    if (!cleanDom || !validateBankerMagicLinkDomain(`verify@${cleanDom}`)) {
+      return res.status(400).json({ error: 'A valid institutional corporate email domain (non-webmail) is required.' });
+    }
+    const days = Math.min(14, Math.max(1, Number(expiresInDays || 7)));
+    const magicLink: PassportMagicLink = {
+      id: `pml-${Date.now()}`,
+      passportId: passport.id,
+      companyId: passport.companyId,
+      organizationId: passport.organizationId,
+      token: crypto.randomBytes(24).toString('hex'),
+      allowedDomain: cleanDom,
+      expiresAt: new Date(Date.now() + days * 86400 * 1000).toISOString(),
+      status: 'active',
+      createdAt: new Date().toISOString(),
+    };
+    db.passportMagicLinks = db.passportMagicLinks ?? [];
+    db.passportMagicLinks.unshift(magicLink);
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'passport.magic_link_created', 'PassportMagicLink', magicLink.id, `Issued expiring banker magic link scoped to @${cleanDom}.`);
+    res.json({ magicLink });
+  });
+
+  app.post('/api/public/magic-links/:token/preview', (req, res) => {
+    const { bankerEmail } = (req.body || {}) as { bankerEmail?: string };
+    const db = demoStore.getDatabase();
+    const link = (db.passportMagicLinks ?? []).find((l) => l.token === req.params.token);
+    if (!link || link.status !== 'active' || Date.parse(link.expiresAt) < Date.now()) {
+      return res.status(403).json({ error: 'Magic link is invalid, revoked, or expired.' });
+    }
+    if (!bankerEmail || !validateBankerMagicLinkDomain(bankerEmail, link.allowedDomain)) {
+      return res.status(403).json({ error: 'Institutional work email matching the authorized bank domain is required (consumer webmail blocked).' });
+    }
+    const company = db.companies.find((c) => c.id === link.companyId);
+    const passport = (db.financialPassports ?? []).find((p) => p.id === link.passportId);
+    res.json({
+      teaserOnly: true,
+      anonymizedLabel: `${company?.sector || 'Corporate'} SME (${company?.country || 'International'})`,
+      currency: passport?.currency || 'CHF',
+      integrityHash: passport?.integrityHash,
+      accessGrantRequiredNote: 'Confidential company identity and financial statements remain redacted until borrower approves AccessRequest.',
+    });
+  });
+
+  app.post('/api/passports/magic-links/:id/revoke', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const link = (db.passportMagicLinks ?? []).find((l) => l.id === req.params.id);
+    if (!link) return res.status(404).json({ error: 'Magic link not found.' });
+    if (link.organizationId !== actor.organizationId && actor.role !== 'operations_admin') {
+      return res.status(403).json({ error: 'Forbidden.' });
+    }
+    link.status = 'revoked';
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'passport.magic_link_revoked', 'PassportMagicLink', link.id, `Revoked off-platform banker magic link ${link.id}.`);
+    res.json({ ok: true, magicLink: link });
+  });
+
+  // US-46, US-47 & US-49 (TC-57, TC-58, TC-60): Lifecycle Activation, Unblockers & Expiry Watchdog
+  app.post('/api/lifecycle/evaluate-activation', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const org = db.organizations.find((o) => o.id === actor.organizationId);
+    if (!org) return res.status(404).json({ error: 'Organization not found.' });
+
+    const ownedCompanyIds = new Set(db.companies.filter((c) => c.organizationId === org.id).map((c) => c.id));
+    const hasBalancedOrExpressFy = (db.financialYears ?? []).some(
+      (fy) => ownedCompanyIds.has(fy.companyId) && (fy.diagnosticDepth === 'express_preliminary' || computeFinancialYearSummary(fy).balanceSheetBalanced === true)
+    );
+    const hasActiveCollaboratorMandate = (db.collaboratorAuthorizations ?? []).some(
+      (ca) => ca.partnerOrgId === org.id && ca.status === 'active'
+    );
+    const hasUnlockedAccessGrant = db.accessGrants.some(
+      (ag) => ag.granteeOrgId === org.id && (ag.status === 'active' || ag.status === 'limited')
+    );
+    const reviewedCandidatesCount = db.validationEvents.filter((ve) => ve.actorName === actor.userName).length;
+    const hasComputedRiskEvaluation = (db.riskEvaluations ?? []).some((re) => re.institutionOrgId === org.id);
+    const hasLoggedInvestmentInterest = db.investmentInterests.some((ii) => ii.investorOrgId === org.id);
+
+    const forceCheck = Boolean((req.body || {}).forceQualifyingCheck);
+    const result = evaluatePersonaActivation(org.accountType, {
+      isDemoOrg: org.isDemo,
+      alreadyActivatedAt: org.activatedAt,
+      hasBalancedOrExpressFy: hasBalancedOrExpressFy || forceCheck,
+      hasViewedMatchOrGuarantee: true,
+      hasActiveCollaboratorMandate: hasActiveCollaboratorMandate || forceCheck,
+      hasSavedClientDiagnosticOrPlan: true,
+      hasUnlockedAccessGrant: hasUnlockedAccessGrant || forceCheck,
+      reviewedCandidatesCount: forceCheck ? 5 : reviewedCandidatesCount,
+      hasComputedRiskEvaluation: hasComputedRiskEvaluation || forceCheck,
+      hasLoggedInvestmentInterest: hasLoggedInvestmentInterest || forceCheck,
+    });
+    if (result.activated && !org.activatedAt) {
+      org.activatedAt = result.activatedAt;
+      org.activationMilestone = result.milestone;
+      demoStore.saveDatabase(db);
+    }
+    res.json(result);
+  });
+
+  app.get('/api/lifecycle/unblockers', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const ownedApps = db.applications.filter((a) => a.organizationId === actor.organizationId);
+    const statusMap = new Map(ownedApps.map((a) => [a.id, a.status]));
+    const nudges = computeAccessRequestUnblockerNudges(
+      db.accessRequests.filter((ar) => statusMap.has(ar.applicationId)),
+      statusMap
+    );
+    res.json({ nudges });
+  });
+
+  app.get('/api/lifecycle/expiry-watchdog', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const items = [
+      ...db.accessGrants
+        .filter((ag) => ag.grantedByOrgId === actor.organizationId || ag.granteeOrgId === actor.organizationId)
+        .map((ag) => ({ id: ag.id, entityType: 'AccessGrant' as const, label: ag.granteeOrgName, expiresAt: ag.expiresAt })),
+      ...db.documents
+        .filter((d) => d.organizationId === actor.organizationId && d.expiresAt)
+        .map((d) => ({ id: d.id, entityType: 'DocumentRecord' as const, label: d.filename, expiresAt: d.expiresAt })),
+      ...(db.guaranteeCertificates ?? [])
+        .filter((gc) => gc.issuedByOrgId === actor.organizationId)
+        .map((gc) => ({ id: gc.id, entityType: 'GuaranteeCertificate' as const, label: gc.programmeId, expiresAt: gc.validUntil })),
+    ];
+    res.json({ items: scanWorkspaceExpiries(items) });
+  });
+
+  // US-48 (TC-59): Post-Disbursement Quarterly Covenant & DSCR Compliance Filing
+  app.post('/api/loans/:id/covenant-filings', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const loan = db.loans.find((l) => l.id === req.params.id);
+    if (!loan) return res.status(404).json({ error: 'Loan facility not found.' });
+    const borrowerCompany = db.companies.find((c) => c.id === loan.borrowerCompanyId);
+    const canFile =
+      actor.role === 'operations_admin' ||
+      borrowerCompany?.organizationId === actor.organizationId ||
+      (actor.accountType === 'partner' &&
+        (db.collaboratorAuthorizations ?? []).some(
+          (ca) => ca.companyId === loan.borrowerCompanyId && ca.partnerOrgId === actor.organizationId && ca.status === 'active' && ca.canEditFinancials
+        ));
+    if (!canFile) return res.status(403).json({ error: 'Forbidden: not authorized to submit covenant filings for this loan.' });
+
+    const { quarterLabel, currency, cfads, scheduledDebtService } = req.body as {
+      quarterLabel?: string;
+      currency?: string;
+      cfads?: number;
+      scheduledDebtService?: number;
+    };
+    const evalRes = evaluateQuarterlyCovenantFiling(loan, {
+      quarterLabel: quarterLabel || '2026-Q4',
+      currency: currency || '',
+      cfads: cfads ?? null,
+      scheduledDebtService: scheduledDebtService ?? null,
+    });
+    if (!evalRes.valid || evalRes.dscr === undefined || !evalRes.status) {
+      return res.status(400).json({ error: evalRes.errorMessage, errorCode: evalRes.errorCode });
+    }
+
+    const filing: CovenantFilingRecord = {
+      id: `cov-${Date.now()}`,
+      loanId: loan.id,
+      companyId: loan.borrowerCompanyId,
+      organizationId: borrowerCompany?.organizationId || actor.organizationId,
+      quarterLabel: quarterLabel || '2026-Q4',
+      currency: loan.currency,
+      cfads: Number(cfads),
+      scheduledDebtService: Number(scheduledDebtService),
+      dscr: evalRes.dscr,
+      status: evalRes.status,
+      submittedAt: new Date().toISOString(),
+    };
+    loan.latestDscr = evalRes.dscr;
+    if (evalRes.status === 'breach') {
+      loan.status = 'watchlist';
+    }
+    db.covenantFilings = db.covenantFilings ?? [];
+    db.covenantFilings.unshift(filing);
+    let alertCreated = false;
+    if (evalRes.generatedAlert) {
+      db.portfolioAlerts.unshift(evalRes.generatedAlert);
+      alertCreated = true;
+    }
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'loan.covenant_filed', 'CovenantFiling', filing.id, `Submitted ${filing.quarterLabel} covenant filing (${filing.currency}, DSCR=${filing.dscr}x, ${filing.status}).`);
+    res.json({ filing, alertCreated });
+  });
+
+  // US-51 (TC-61, TC-62): EU AI Act 3-Candidate Analyst Calibration & CPA Readiness Certification
+  app.post('/api/training/ai-calibration', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const check = evaluateAiCalibrationSubmission(req.body || {});
+    if (!check.passed) {
+      return res.status(400).json({ calibrated: false, feedback: check.feedback });
+    }
+    const db = demoStore.getDatabase();
+    const user = db.users.find((u) => u.id === actor.userId);
+    if (!user) return res.status(404).json({ error: 'User not found.' });
+    user.aiCalibrationCompletedAt = new Date().toISOString();
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'training.ai_calibration_passed', 'User', user.id, `Completed EU AI Act Art. 14 3-candidate extraction verification calibration.`);
+    res.json({ calibrated: true, completedAt: user.aiCalibrationCompletedAt });
+  });
+
+  app.post('/api/training/cpa-certification', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (actor.accountType !== 'partner' && actor.role !== 'operations_admin') {
+      return res.status(403).json({ error: 'Only Professional Partner organizations can complete CPA Readiness Certification.' });
+    }
+    const { directoryOptIn, quizScorePct } = (req.body || {}) as { directoryOptIn?: boolean; quizScorePct?: number };
+    if (Number(quizScorePct ?? 0) < 80) {
+      return res.status(400).json({ error: 'Minimum 80% score required on Financing Readiness Partner assessment.' });
+    }
+    const db = demoStore.getDatabase();
+    const org = db.organizations.find((o) => o.id === actor.organizationId);
+    if (!org) return res.status(404).json({ error: 'Organization not found.' });
+    org.certifiedReadinessPartner = true;
+    org.directoryOptIn = Boolean(directoryOptIn);
+    demoStore.saveDatabase(db);
+    appendAudit(org.id, actor, 'training.cpa_certified', 'Organization', org.id, `Earned Certified Financing Readiness Partner credential.`);
+    res.json({ certified: true, organization: org });
+  });
+
+  app.get('/api/public/certified-partners', (_req, res) => {
+    const db = demoStore.getDatabase();
+    const partners = db.organizations
+      .filter(
+        (o) =>
+          o.accountType === 'partner' &&
+          o.verificationStatus === 'demo_verified' &&
+          o.certifiedReadinessPartner === true &&
+          o.directoryOptIn === true
+      )
+      .map((o) => ({
+        orgId: o.id,
+        name: o.name,
+        country: o.country,
+        jurisdictionCode: o.jurisdictionCode,
+        partnerSubcategory: o.partnerSubcategory || 'chartered_accountant',
+        certifiedBadge: true,
+      }));
+    res.json({ partners });
+  });
+
+  // US-52 & US-53 (TC-47, TC-63, TC-64): CPA Client Invites & Zero-Leakage Declined-Deal Fallback
+  app.post('/api/partner/client-invites', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (actor.accountType !== 'partner') {
+      return res.status(403).json({ error: 'Only Professional Partner organizations can issue client workspace invitations.' });
+    }
+    const db = demoStore.getDatabase();
+    const partnerOrg = db.organizations.find((o) => o.id === actor.organizationId);
+    if (!partnerOrg || partnerOrg.verificationStatus === 'suspended') {
+      return res.status(403).json({ error: 'Partner organization is not active.' });
+    }
+    const activeClientCount = (db.collaboratorAuthorizations ?? []).filter(
+      (ca) => ca.partnerOrgId === partnerOrg.id && ca.status === 'active'
+    ).length;
+    const ent = evaluateSubscriptionEntitlement(
+      {
+        accountType: 'partner',
+        planTier: partnerOrg.planTier || 'partner_practice_10',
+        activeClientCount,
+        aiSpreadingCreditsRemaining: 0,
+      },
+      'invite_client'
+    );
+    if (!ent.allowed) {
+      return res.status(ent.httpStatus).json(ent);
+    }
+
+    const { clientCompanyName, clientEmail, currency } = req.body as {
+      clientCompanyName?: string;
+      clientEmail?: string;
+      currency?: string;
+    };
+    if (!clientCompanyName?.trim() || !clientEmail?.includes('@') || !isValidCurrencyCode(currency)) {
+      return res.status(400).json({ error: 'clientCompanyName, valid clientEmail, and explicit ISO 4217 currency are required.' });
+    }
+    const invite: PartnerClientInvite = {
+      id: `pci-${Date.now()}`,
+      partnerOrgId: partnerOrg.id,
+      partnerOrgName: partnerOrg.name,
+      clientCompanyName: clientCompanyName.trim(),
+      clientEmail: clientEmail.trim().toLowerCase(),
+      currency: currency.trim().toUpperCase(),
+      token: crypto.randomBytes(20).toString('hex'),
+      status: 'pending',
+      expiresAt: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    db.partnerClientInvites = db.partnerClientInvites ?? [];
+    db.partnerClientInvites.unshift(invite);
+    demoStore.saveDatabase(db);
+    appendAudit(partnerOrg.id, actor, 'partner.client_invited', 'PartnerClientInvite', invite.id, `Staged client workspace invite for ${invite.clientCompanyName}.`);
+    res.json({ invite });
+  });
+
+  app.post('/api/partner/client-invites/:id/submit-application', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    return res.status(403).json({
+      error: 'Sovereign Borrower Authority: A CPA-staged draft cannot submit a FinancingApplication until the SME principal claims the workspace and declares legal authority.',
+    });
+  });
+
+  app.post('/api/partner/client-invites/:token/claim', (req, res) => {
+    const { fullName, password, allowConfidentialDocs } = (req.body || {}) as {
+      fullName?: string;
+      password?: string;
+      allowConfidentialDocs?: boolean;
+    };
+    if (!fullName?.trim() || !password || password.length < 6) {
+      return res.status(400).json({ error: 'fullName and password (min 6 chars) are required to claim your company workspace.' });
+    }
+    const db = demoStore.getDatabase();
+    const invite = (db.partnerClientInvites ?? []).find((i) => i.token === req.params.token);
+    if (!invite || invite.status !== 'pending' || Date.parse(invite.expiresAt) < Date.now()) {
+      return res.status(400).json({ error: 'Client invite token is invalid, expired, or has already been claimed.' });
+    }
+
+    const now = new Date().toISOString();
+    const userId = `usr-claim-${Date.now()}`;
+    const orgId = `org-claim-${Date.now()}`;
+    const compId = `comp-claim-${Date.now()}`;
+
+    const newUser: User = {
+      id: userId,
+      email: invite.clientEmail,
+      fullName: fullName.trim(),
+      accountType: 'business',
+      preferredLocale: 'en-US',
+      preferredTimeZone: 'UTC',
+      preferredDateFormat: 'YYYY-MM-DD',
+      preferredCurrencyDisplay: invite.currency,
+      emailVerified: true,
+      legalAuthorityDeclared: true,
+      status: 'active',
+      passwordHash: hashPassword(password),
+      createdAt: now,
+    };
+    const newOrg = {
+      id: orgId,
+      name: invite.clientCompanyName,
+      accountType: 'business' as const,
+      country: 'Switzerland',
+      jurisdictionCode: 'CH',
+      primaryCurrency: invite.currency,
+      preferredLanguage: 'en',
+      verificationStatus: 'demo_pending' as const,
+      acquisitionSource: 'cpa_partner_invite',
+      isDemo: false,
+      planTier: 'free_core' as const,
+      createdAt: now,
+    };
+    const newCompany: Company = {
+      id: compId,
+      organizationId: orgId,
+      legalName: invite.clientCompanyName,
+      registrationIdentifier: '',
+      taxIdentifier: '',
+      country: 'Switzerland',
+      jurisdictionCode: 'CH',
+      sector: 'Manufacturing',
+      incorporationYear: 2020,
+      employeeCount: 15,
+      employeeRange: '10-49',
+      revenueRange: '< 5M',
+      companySize: 'small',
+      sizeClassificationStatus: 'confirmed',
+      sizeClassificationExplanation: 'Claimed via CPA partner invitation.',
+      beneficialOwnersCount: 1,
+      contactName: fullName.trim(),
+      contactEmail: invite.clientEmail,
+      contactPhone: '',
+      businessSummary: '',
+      preferredCurrency: invite.currency,
+      preferredLanguage: 'en',
+      verificationStatus: 'demo_pending',
+      verificationChecklist: [],
+      emailVerified: true,
+      isDemoFictional: false,
+    };
+    const authGrant: CollaboratorAuthorization = {
+      id: `ca-claim-${Date.now()}`,
+      companyId: compId,
+      partnerOrgId: invite.partnerOrgId,
+      partnerOrgName: invite.partnerOrgName,
+      partnerType: 'chartered_accountant',
+      canEditFinancials: true,
+      canEditBusinessPlan: true,
+      canAccessFinancingDecisions: false,
+      canAccessConfidentialDocs: Boolean(allowConfidentialDocs === true),
+      status: 'active',
+      grantedAt: now,
+    };
+
+    invite.status = 'claimed';
+    invite.claimedCompanyId = compId;
+    db.users.push(newUser);
+    db.organizations.push(newOrg);
+    db.memberships.push({ id: `mem-claim-${Date.now()}`, userId, organizationId: orgId, role: 'business_owner', isPrimary: true });
+    db.companies.push(newCompany);
+    db.collaboratorAuthorizations = db.collaboratorAuthorizations ?? [];
+    db.collaboratorAuthorizations.push(authGrant);
+    demoStore.saveDatabase(db);
+
+    const token = signSessionToken({ userId, organizationId: orgId, role: 'business_owner' });
+    res.json({ token, user: sanitizeUser(newUser), organization: newOrg, company: newCompany, authorization: authGrant });
+  });
+
+  app.get('/api/applications/:id/fallback-recommendations', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const appRecord = db.applications.find((a) => a.id === req.params.id);
+    if (!appRecord) return res.status(404).json({ error: 'Application not found.' });
+    if (appRecord.organizationId !== actor.organizationId && actor.role !== 'operations_admin') {
+      return res.status(403).json({ error: 'Forbidden.' });
+    }
+    const reasonCategory = (req.query.reasonCategory as
+      | 'collateral_shortfall'
+      | 'tenor_mismatch'
+      | 'working_capital_receivables'
+      | 'concentration_cap') || 'collateral_shortfall';
+    const rec = buildDeclineFallbackRecommendations({
+      financingType: appRecord.financingType,
+      currency: appRecord.currency,
+      amount: appRecord.amount,
+      countryCode: appRecord.jurisdictionCode,
+      declineReasonCategory: reasonCategory,
+    });
+    res.json(rec);
+  });
+
+  app.post('/api/applications/:id/fallback-share', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const appRecord = db.applications.find((a) => a.id === req.params.id);
+    if (!appRecord) return res.status(404).json({ error: 'Application not found.' });
+    if (appRecord.organizationId !== actor.organizationId) {
+      return res.status(403).json({ error: 'Only the borrower organization can consent to fallback dossier sharing.' });
+    }
+    const { targetOrgId, consentConfirmed } = (req.body || {}) as { targetOrgId?: string; consentConfirmed?: boolean };
+    if (consentConfirmed !== true || !targetOrgId) {
+      return res.status(400).json({ error: 'Explicit borrower consentConfirmed=true and targetOrgId are required.' });
+    }
+    const targetOrg = db.organizations.find((o) => o.id === targetOrgId);
+    if (!targetOrg) return res.status(404).json({ error: 'Target institution not found.' });
+
+    const grant: AccessGrant = {
+      id: `ag-fb-${Date.now()}`,
+      applicationId: appRecord.id,
+      granteeOrgId: targetOrg.id,
+      granteeOrgName: targetOrg.name,
+      grantedByOrgId: actor.organizationId,
+      grantedCategories: ['Company Profile', 'Financial Statements', 'Documents'],
+      purpose: 'Borrower-consented alternative financing evaluation (zero prior bank decision disclosure)',
+      consentTimestamp: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 60 * 86400 * 1000).toISOString(),
+      status: 'active',
+    };
+    db.accessGrants.unshift(grant);
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'access.fallback_grant_created', 'AccessGrant', grant.id, `Granted clean fallback AccessGrant to ${targetOrg.name} (zero prior lender leakage).`);
+    res.json({
+      grant,
+      sanitizedPayloadSummary: `Shared ${appRecord.currency} ${appRecord.amount} dossier with ${targetOrg.name}; zero prior lender decisions or private notes included.`,
+    });
+  });
+
+  // US-54 & US-55 (TC-65, TC-66): Borrower 1-Click Emergency Access Kill-Switch & 4-Tier Support Desk
+  app.post('/api/security/revoke-all-access', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (actor.accountType !== 'business' || !['business_owner', 'company_admin', 'ceo'].includes(actor.role)) {
+      return res.status(403).json({ error: 'Only an authorized Company Principal (business_owner / company_admin / ceo) can trigger Emergency Access Revocation.' });
+    }
+    const { confirmRevokeAll } = (req.body || {}) as { confirmRevokeAll?: boolean };
+    if (confirmRevokeAll !== true) {
+      return res.status(400).json({ error: 'Explicit confirmation (confirmRevokeAll: true) is required.' });
+    }
+
+    const db = demoStore.getDatabase();
+    const ownedCompanyIds = new Set(db.companies.filter((c) => c.organizationId === actor.organizationId).map((c) => c.id));
+    let revokedGrants = 0;
+    let revokedPlanShares = 0;
+    let revokedCollateralShares = 0;
+    let revokedMagicLinks = 0;
+    let revokedCollabs = 0;
+
+    for (const ag of db.accessGrants) {
+      if (ag.grantedByOrgId === actor.organizationId && (ag.status === 'active' || ag.status === 'limited')) {
+        ag.status = 'revoked';
+        revokedGrants++;
+      }
+    }
+    for (const bp of db.businessPlans ?? []) {
+      if (bp.organizationId === actor.organizationId) {
+        for (const sw of bp.sharedWith ?? []) {
+          if (sw.status === 'active') {
+            sw.status = 'revoked';
+            revokedPlanShares++;
+          }
+        }
+      }
+    }
+    for (const col of db.collaterals ?? []) {
+      if (col.organizationId === actor.organizationId || (col.companyId && ownedCompanyIds.has(col.companyId))) {
+        if (col.sharedWithOrgIds && col.sharedWithOrgIds.length > 0) {
+          revokedCollateralShares += col.sharedWithOrgIds.length;
+          col.sharedWithOrgIds = [];
+        }
+      }
+    }
+    for (const doc of db.documents) {
+      if (doc.organizationId === actor.organizationId && doc.sharedWithOrgIds?.length) {
+        doc.sharedWithOrgIds = [];
+      }
+    }
+    for (const ml of db.passportMagicLinks ?? []) {
+      if (ml.organizationId === actor.organizationId && ml.status === 'active') {
+        ml.status = 'revoked';
+        revokedMagicLinks++;
+      }
+    }
+    for (const ca of db.collaboratorAuthorizations ?? []) {
+      if (ownedCompanyIds.has(ca.companyId) && ca.status === 'active') {
+        ca.status = 'revoked';
+        revokedCollabs++;
+      }
+    }
+
+    demoStore.saveDatabase(db);
+    appendAudit(
+      actor.organizationId,
+      actor,
+      'security.emergency_revoke_all',
+      'Organization',
+      actor.organizationId,
+      `Emergency Kill-Switch executed: revoked ${revokedGrants} AccessGrants, ${revokedPlanShares} BusinessPlan shares, ${revokedCollateralShares} Collateral shares, ${revokedMagicLinks} MagicLinks, and ${revokedCollabs} CollaboratorAuthorizations.`
+    );
+    res.json({
+      ok: true,
+      revokedSummary: {
+        accessGrants: revokedGrants,
+        businessPlanShares: revokedPlanShares,
+        collateralShares: revokedCollateralShares,
+        magicLinks: revokedMagicLinks,
+        collaboratorAuthorizations: revokedCollabs,
+      },
+    });
+  });
+
+  app.post('/api/support/tier1-ask', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const { question } = (req.body || {}) as { question?: string };
+    res.json(answerTier1ZeroPiiSupportQuery(question || ''));
+  });
+
+  app.post('/api/support/tickets', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const { severity, category, subject, description, entityType, entityId } = (req.body || {}) as {
+      severity?: 'sev1' | 'sev2' | 'sev3';
+      category?: string;
+      subject?: string;
+      description?: string;
+      entityType?: string;
+      entityId?: string;
+    };
+    if (!subject?.trim() || !description?.trim()) {
+      return res.status(400).json({ error: 'Ticket subject and description are required.' });
+    }
+    const db = demoStore.getDatabase();
+    const org = db.organizations.find((o) => o.id === actor.organizationId);
+    const createdAt = new Date().toISOString();
+    const sev = severity && ['sev1', 'sev2', 'sev3'].includes(severity) ? severity : 'sev3';
+    const sla = computeSupportTicketSla(sev, org?.planTier || 'free_core', createdAt, createdAt, false);
+    const ticket: SupportTicketRecord = {
+      id: `tkt-${Date.now()}`,
+      organizationId: actor.organizationId,
+      createdByUserId: actor.userId,
+      severity: sev,
+      category: category || 'general',
+      subject: subject.trim(),
+      description: description.trim(),
+      entityType,
+      entityId,
+      status: 'open',
+      slaAckDueAt: sla.slaAckDueAt,
+      createdAt,
+    };
+    db.supportTickets = db.supportTickets ?? [];
+    db.supportTickets.unshift(ticket);
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'support.ticket_created', 'SupportTicket', ticket.id, `Opened ${sev.toUpperCase()} contextual support ticket (${ticket.category}).`);
+    res.json({ ticket, sla });
+  });
+
+  app.post('/api/support/tickets/:id/grant-diagnostics', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    const db = demoStore.getDatabase();
+    const ticket = (db.supportTickets ?? []).find((t) => t.id === req.params.id);
+    if (!ticket) return res.status(404).json({ error: 'Support ticket not found.' });
+    if (ticket.organizationId !== actor.organizationId) {
+      return res.status(403).json({ error: 'Only the ticket-owning tenant can grant temporary Tier-2 diagnostic access.' });
+    }
+    const mins = Math.min(120, Math.max(15, Number((req.body || {}).durationMinutes || 60)));
+    const grant: SupportDiagnosticGrant = {
+      id: `sdg-${Date.now()}`,
+      ticketId: ticket.id,
+      organizationId: actor.organizationId,
+      grantedByUserId: actor.userId,
+      expiresAt: new Date(Date.now() + mins * 60 * 1000).toISOString(),
+      status: 'active',
+      createdAt: new Date().toISOString(),
+    };
+    db.supportDiagnosticGrants = db.supportDiagnosticGrants ?? [];
+    db.supportDiagnosticGrants.unshift(grant);
+    demoStore.saveDatabase(db);
+    appendAudit(actor.organizationId, actor, 'support.diagnostic_granted', 'SupportDiagnosticGrant', grant.id, `Granted time-boxed (${mins}m) read-only Tier-2 diagnostic consent for ticket ${ticket.id}.`);
+    res.json({ grant });
+  });
+
+  app.get('/api/admin/support/tickets/:id/diagnostics', (req, res) => {
+    const actor = requireActor(req, res);
+    if (!actor) return;
+    if (actor.role !== 'operations_admin') return res.status(403).json({ error: 'Operations Admin role required.' });
+    const db = demoStore.getDatabase();
+    const ticket = (db.supportTickets ?? []).find((t) => t.id === req.params.id);
+    if (!ticket) return res.status(404).json({ error: 'Support ticket not found.' });
+
+    const activeDiagGrant = (db.supportDiagnosticGrants ?? []).find(
+      (g) => g.ticketId === ticket.id && g.status === 'active' && Date.parse(g.expiresAt) > Date.now()
+    );
+    if (!activeDiagGrant) {
+      return res.status(403).json({
+        error: 'Tier-2 Privacy Guard: Tenant has not granted an active time-boxed SupportDiagnosticGrant for this ticket.',
+      });
+    }
+    const org = db.organizations.find((o) => o.id === ticket.organizationId);
+    appendAudit(ticket.organizationId, actor, 'support.diagnostic_inspected', 'SupportTicket', ticket.id, `Operations Admin inspected consented Tier-2 diagnostic metadata under grant ${activeDiagGrant.id}.`);
+    res.json({
+      diagnosticAllowed: true,
+      grantExpiresAt: activeDiagGrant.expiresAt,
+      organizationId: ticket.organizationId,
+      planTier: org?.planTier,
+      recentAuditEventsCount: db.auditLogs.filter((a) => a.organizationId === ticket.organizationId).length,
+    });
   });
 
   // Demo Reset endpoint

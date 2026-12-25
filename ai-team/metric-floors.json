@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "minRequiredTests": 44,
-  "minSourceTsFiles": 125,
-  "minApiEndpoints": 109,
-  "minTraceabilityRows": 26,
+  "minRequiredTests": 59,
+  "minSourceTsFiles": 129,
+  "minApiEndpoints": 144,
+  "minTraceabilityRows": 38,
   "minAgentDefinitions": 14
 }

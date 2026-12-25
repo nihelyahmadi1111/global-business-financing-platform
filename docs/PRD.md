@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | **Document ID** | `GBFP-PRD-001` |
-| **Version** | `1.0.0` |
-| **Status** | Baseline Canonical Specification (Prototype-Verified + Production Hardening Roadmap) |
+| **Version** | `2.0.0` |
+| **Status** | Canonical Specification — Baseline Verified (`US-01`–`US-33`, `TC-01`–`TC-44`) + `10/10` Full-Lifecycle & Commercial Excellence Specification (`Epics 12–22`, `US-34`–`US-55`, `TC-45`–`TC-66`) |
 | **Date** | `2026-12-25` |
-| **Product** | **Global Business Financing Platform** (White-Label Multi-Jurisdiction B2B Financing Marketplace) |
+| **Product** | **Global Business Financing Platform** (White-Label Multi-Jurisdiction B2B Financing Marketplace & Fiduciary/Underwriting OS) |
 | **Stack** | React 19, TypeScript, Tailwind CSS v4, Express 4 (`server.ts`), `DataStoreAdapter` (`server/store.ts`), `@google/genai` (`server/gemini.ts`), Node 24 Native Test Runner |
-| **Standards Alignment** | ISO/IEC/IEEE 29148, ISO 4217, Basel III / EBA Loan Origination / SR 11-7, EU AI Act / NIST AI RMF 1.0, OWASP ASVS v4.0.3 / API Top 10 / LLM Top 10, GDPR / Swiss FADP, WCAG 2.2 AA, ISO/IEC 25010 |
+| **Standards Alignment** | ISO/IEC/IEEE 29148, ISO 4217, Basel III / CRR III / EBA Loan Origination / SR 11-7, EU AI Act / NIST AI RMF 1.0, EU DORA (2022/2554), MiFID II / ECSPR / ORIAS Fee Guardrails, OWASP ASVS v4.0.3 / API Top 10 / LLM Top 10, GDPR / Swiss FADP, WCAG 2.2 AA, ISO/IEC 25010 |
 | **Governance Constitution** | `AGENTS.md` (14-Role / 12-Stage Autonomous AI Engineering Pipeline) |
 
 ---
@@ -39,12 +39,20 @@
 | **Risk Scoring** | Transparent rule-based heuristic templates (`src/services/riskEngine.ts`) | Formal SR 11-7 validated ML/scorecard governance (`ROC-AUC`, `PR-AUC`, `Brier score`, drift) |
 | **External Feeds** | Simulated corporate registry, credit bureau, and reference FX rates | Live KYB/KYC, credit bureau, banking, payment, and regulated FX APIs |
 
-### 1.4 Product Success Metrics & North-Star KPIs
-- **Dossier Completeness Rate:** % of submitted `FinancingApplication` records passing baseline `DocumentRequirementRule` checklists without follow-up document requests.
-- **Time-to-First-Underwriting-Decision:** Median elapsed time from `AccessGrant` activation to `CreditDecision` submission.
-- **AI Extraction Review Accuracy & Turnaround:** % of `ExtractedCandidate` items validated without analyst override; 100% enforcement of human review before underwriting ingestion.
-- **Zero Critical Governance Escapes:** `0` silent FX conversions, `0` EBITDA-for-CFADS DSCR substitutions, `0` cross-tenant `AccessGrant` leaks, `0` `GEMINI_API_KEY` client references.
-- **Engineering Velocity & Quality Floors:** Maintain raise-only floors in `ai-team/metric-floors.json` (`testsPassed >= 21`, `traceabilityRows >= 14`, `agentDefinitions >= 14`) and 100% mutation kill rate (`ai-team/mutation-catalog.json`).
+### 1.4 Product Success Metrics, North-Star KPI & 11-Pillar `10/10` Command Center
+- **North-Star Metric (`★`):** **Consent-Cleared Bank-Ready Dossiers Reviewed / Month** — `Count(distinct applicationId)` with `balanceSheetBalanced === true`, active `AccessGrant`, and `>= 1` institutional risk evaluation or offer (`Target: >= 500/mo at scale`).
+- **First-Pass Dossier Completeness Rate (Pillar 1 — Product Features):** `>= 75%` of submitted `FinancingApplication` records passing baseline `DocumentRequirementRule` checklists without `documents_requested` round-trips.
+- **Net Revenue Retention & Gross Margin per Spread Dossier (Pillar 2 — Business Model):** `>= 115%` NRR on CPA/Institutional SaaS; `>= 85%` gross margin on metered AI spreading packs; `0` borrower upfront submission paywalls.
+- **Beachhead Corridor Liquidity Density (Pillar 3 — Market):** `>= 3.0` active matched institutional mandates per qualified SME request in active launch corridors (`CH`, `FR`, `BE`, `LU`).
+- **Multi-Institution Passport Reuse Rate (Pillar 4 — Competitors & Moat):** `>= 45%` of borrowers reusing the same verified Financial Passport across `>= 2` distinct institution types (e.g., Commercial Bank + Guarantee Fund or Leasing/Factoring).
+- **Organic PLG & B2B2B CPA Acquisition Mix (Pillar 5 — Acquisition):** `>= 70%` of new SME workspaces originating from indexable public calculators/guarantee tools or CPA partner invitations.
+- **Median Time-to-First-Balanced-Diagnostic (Pillar 6 — Onboarding):** `< 18 minutes` via 6-Number Express Diagnostic / Accounting CSV-FEC import (and `< 24 hours` overall).
+- **7-Day Persona Activation Rate (Pillar 7 — Activation):** `SME >= 42%`, `CPA Partner >= 55%`, `Lender >= 65%`, `Investor >= 50%` reaching server-verified role activation events within 7 days.
+- **120-Day Financial Passport Freshness & Active CPA Ratio (Pillar 8 — Retention):** `>= 55%` of CPA-linked SMEs (and `>= 25%` self-serve) refreshing financials/covenants every 120 days; `>= 8.0` active client workspaces per paying CPA practice.
+- **AI Analyst Calibration & Override Audit Quality (Pillar 9 — Training):** `100%` of live `credit_analyst` reviewers calibrated on EU AI Act verification drills; `< 2%` vague override justifications.
+- **B2B Network Viral Factor `K_network` (Pillar 10 — Referrals):** `K_network >= 0.45` across bidirectional `SME <-> CPA` invites, off-platform Credit Memo banker magic links, and borrower-consented fallback routing.
+- **Sev-1/Sev-2 SLA Compliance & Zero Governance Escapes (Pillar 11 — Support & Trust):** `>= 99.0%` Sev-1 (`< 15m`) & Sev-2 (`< 1–2h`) SLA adherence; `0` silent FX conversions, `0` EBITDA-for-CFADS DSCR substitutions, `0` cross-tenant `AccessGrant` leaks, `0` `GEMINI_API_KEY` client references.
+- **Engineering Velocity & Quality Floors:** Enforce raise-only floors in `ai-team/metric-floors.json` (`minRequiredTests >= 44`, `minSourceTsFiles >= 125`, `minApiEndpoints >= 109`, `minTraceabilityRows >= 26`, `minAgentDefinitions >= 14`) and `100%` mutation kill rate (`6/6` in `ai-team/mutation-catalog.json`).
 
 ---
 
@@ -492,7 +500,334 @@ stateDiagram-v2
 
 ---
 
-## 5. Master Test Case Catalog (`TC-01`–`TC-44`)
+## 4B. `10/10` Commercial, GTM & Full-Lifecycle Excellence Specification (11 Pillars · Epics 12–22 · `US-34`–`US-55`)
+
+This section specifies the mandatory functional, commercial, regulatory, and lifecycle requirements needed to elevate **every single review pillar from prototype baseline (`3.0–8.5/10`) to `10/10` Institutional Maturity and Commercial Readiness**.
+
+### 4B.0 Eleven-Pillar `10/10` Traceability & Exit-Criteria Matrix
+
+| Pillar # & Name | Baseline -> Target | Epic | Requirement IDs | User Stories | Test Cases | `10/10` Definition of Done (Exit Criteria) |
+|---|:---:|---|---|---|---|---|
+| **1. Product Features** | `8.5 / 5.5` -> **`10 / 10`** | Epic 12 | `REQ-P01-01`..`04` | `US-34`, `US-35` | `TC-45`, `TC-46` | Native `FEC`/Bexio/QuickBooks/Xero import + two-tier (`borrower_attested` vs `bank_validated`) AI pre-fill; Guarantee Fund counter-underwriting queue & certificate; Pre-disbursement Conditions Precedent (CP) closing gate; Core-vs-Ecosystem nav hierarchy. |
+| **2. Business Model** | `3.5 / 3.0` -> **`10 / 10`** | Epic 13 | `REQ-P02-01`..`04` | `US-36`, `US-37` | `TC-47`, `TC-48` | Multi-sided SaaS entitlements + CPA client-seat tiers + metered AI spreading packs + LLM cost/margin ledger; programmatic regulatory fee guardrail blocking unlicensed `%` securities/credit commissions; `0` borrower application paywalls. |
+| **3. Market** | `7.5 / 6.0` -> **`10 / 10`** | Epic 14 | `REQ-P03-01`..`03` | `US-38`, `US-39` | `TC-49`, `TC-50` | Phased corridor governance (`live_marketplace` vs `readiness_export_only`); live `>= 3` institutional liquidity density check before submission; Basel III / CRR III public-guarantee RWA-relief estimator & versioned country policy packs. |
+| **4. Competitors & Moat** | `7.5 / 5.5` -> **`10 / 10`** | Epic 15 | `REQ-P04-01`..`03` | `US-40`, `US-41` | `TC-51`, `TC-52` | Checksummed Portable SME Financial Passport reusable in 3 clicks across Bank + Leasing/Factoring + Guarantee Fund; co-branded bilingual Credit Memo export with expiring off-platform banker magic link; Open Banking cash-flow reconciliation. |
+| **5. Acquisition** | `7.0 / 5.0` -> **`10 / 10`** | Epic 16 | `REQ-P05-01`..`03` | `US-42`, `US-43` | `TC-53`, `TC-54` | Zero-re-entry calculator/guarantee state handoff across `/auth/sign-up`; indexable pre-rendered SEO metadata, JSON-LD & `sitemap.xml` across 200+ public tool/programme routes; zero-PII multi-touch channel attribution ledger. |
+| **6. Onboarding** | `7.5 / 5.0` -> **`10 / 10`** | Epic 17 | `REQ-P06-01`..`03` | `US-44`, `US-45` | `TC-55`, `TC-56` | `< 2 min` 6-Number Express Diagnostic promoting losslessly into 47-field statutory statements; 60-second interactive Lender/Investor mandate calibrator; `FirstLoginWelcomeModal` & `GuideRole` covering all roles including `investor`. |
+| **7. Activation** | `7.0 / 4.5` -> **`10 / 10`** | Epic 18 | `REQ-P07-01`..`03` | `US-46`, `US-47` | `TC-57`, `TC-58` | Server-verified activation state machine (`sme_activated`, `partner_activated`, `lender_activated`, `investor_activated`); automated unblockers (unbalanced-Bilan CPA invite prompt, 24h `AccessRequest` SLA digest, empty-inbox sandbox deal drill). |
+| **8. Retention** | `6.0 / 3.5` -> **`10 / 10`** | Epic 19 | `REQ-P08-01`..`03` | `US-48`, `US-49` | `TC-59`, `TC-60` | Post-disbursement quarterly digital covenant & CFADS DSCR filing loop syncing borrower diagnostic to lender `PortfolioAlert`; `60/30/7-day` document/guarantee/`AccessGrant` expiry watchdog; CPA quarterly client sector-benchmark digest. |
+| **9. Training & Enablement** | `7.0 / 5.0` -> **`10 / 10`** | Epic 20 | `REQ-P09-01`..`03` | `US-50`, `US-51` | `TC-61`, `TC-62` | Just-in-time bilingual inline micro-coaching drawers on ratio/reconciliation warnings; mandatory 3-candidate EU AI Act calibration drill gating live `credit_analyst` reviews; Certified CPA badge & live Expert Directory; `sandbox.` vs `prod` demo isolation. |
+| **10. Referrals & Viral Loops** | `5.0 / 3.0` -> **`10 / 10`** | Epic 21 | `REQ-P10-01`..`04` | `US-52`, `US-53` | `TC-63`, `TC-64` | CPA-initiated outbound client invite & bulk draft provisioning; SME->CPA reconciliation magic link; borrower-consented bank-decline fallback router to Guarantee/Leasing/Factoring; co-lender syndicate invite; anti-kickback fee-credit guardrails. |
+| **11. Support & Trust Ops** | `5.5 / 3.5` -> **`10 / 10`** | Epic 22 | `REQ-P11-01`..`04` | `US-54`, `US-55` | `TC-65`, `TC-66` | 4-Tier support desk (Tier-0 fix-it wizards, Tier-1 zero-PII RAG, Tier-2 contextual ticket + time-boxed consented read-only diagnostic grant, Tier-3 compliance); Sev-1/2/3 SLA timers; 1-click Borrower Emergency Access Kill-Switch; ticket-to-backlog routing. |
+
+---
+
+### Epic 12 (Pillar 1 — Product Features `10/10`): Accounting Ingestion, Two-Tier AI Pre-Fill, Guarantee Counter-Underwriting & Closing Room
+
+- **System Requirements:**
+  - `REQ-P01-01`: Primary workspace navigation (`src/config/routeRegistry.ts`, `src/components/LayoutShell.tsx`) SHALL prioritize core Financing Readiness, Underwriting, Guarantees, and Diligence workflows while grouping secondary ecosystem modules (`src/pages/collaboration/CollaborationPage.tsx`) under an optional collapsible Ecosystem drawer so core positioning remains unambiguous.
+  - `REQ-P01-02`: Financial ingestion (`src/pages/business/FinancialDiagnosticPage.tsx`, `server/gemini.ts`) SHALL support standardized trial-balance imports (French `FEC` tab/pipe format, Swiss `Bexio`/`Abacus` CSV, `Xero`/`QuickBooks` standardized CSV/JSON) and two-tier AI statement pre-fill separating `borrower_attested` draft figures from `bank_validated` underwriting figures.
+  - `REQ-P01-03`: Institutions with `institutionType === 'guarantee_fund'` (`src/pages/guarantees/LenderGuaranteesPipelinePage.tsx`) SHALL possess a dedicated Counter-Guarantee Underwriting Queue to approve, condition, or decline bank-referred `GuaranteeApplication` dossiers and issue immutable, versioned Digital Guarantee Certificates.
+  - `REQ-P01-04`: Post-offer execution (`src/pages/lender/LenderCaseDetail.tsx`, `server.ts`) SHALL enforce a Pre-Disbursement Conditions Precedent (CP) Closing Checklist (KYC/UBO sign-off, corporate authority resolution, perfected collateral/guarantee certificate, signed facility agreement) before transitioning a `CreditDecision` + accepted `FinancingOffer` into an active `Loan`.
+
+#### `US-34` — Accounting Trial-Balance Import (`FEC` / CSV / ERP) & Two-Tier (`borrower_attested` vs. `bank_validated`) AI Statement Pre-Fill
+**As a** `business_owner` or authorized `partner` (`chartered_accountant`), **I want** to import standardized accounting exports (`FEC`, Bexio/Abacus CSV, Xero/QuickBooks CSV) or run AI pre-fill on uploaded statements into my draft `FinancialYearRecord` (`src/pages/business/FinancialDiagnosticPage.tsx`), **so that** I avoid keying 141 accounting cells manually while lenders retain an independent `bank_validated` verification boundary.
+- **BDD Acceptance Criteria:**
+  - **Given** a valid French `FEC` or standardized trial-balance CSV with explicit 3-letter ISO 4217 currency selected, **when** imported via `POST /api/diagnostics/import-accounting`, **then** account ranges map deterministically into `FinancialYearRecord` Balance Sheet, Income Statement, and Cash Flow lines, run `computeFinancialYearSummary` (`src/services/diagnosticEngine.ts`), and report exact reconciliation status (`balanceSheetBalanced` and `balanceSheetDifference`).
+  - **Given** a `business_owner` or `partner` running AI draft pre-fill on an uploaded financial statement (`POST /api/documents/:id/extract`), **when** they confirm draft pre-fill into `FinancialDiagnosticPage.tsx`, **then** populated fields carry `validationStatus: 'borrower_attested'` with `sourceFilename` and `sourceLocation` preserved — **never** setting lender `ExtractedCandidate.reviewStatus` to `'validated'`.
+  - **Given** a `credit_analyst` opening the same application in `src/pages/lender/LenderCaseDetail.tsx`, **when** viewing borrower financials, **then** `borrower_attested` figures are visually distinguished from `bank_validated` figures until the analyst completes mandatory human review (`US-12`).
+- **Edge Cases & Negative Controls:**
+  - Importing an accounting file without selecting an explicit ISO 4217 currency or when file header currency conflicts with selected currency returns HTTP `400` with zero partial writes.
+  - Unmapped chart-of-accounts codes are surfaced in an explicit `unmappedAccounts` reconciliation drawer rather than silently dropped or coerced to `0`.
+  - A `business` or `partner` actor calling the lender underwriting sign-off endpoint (`POST /api/documents/:docId/candidates/:candId/review`) still receives HTTP `403` (`TC-21` invariant preserved).
+
+#### `US-35` — Guarantee Fund Counter-Underwriting Queue, Digital Guarantee Certificate & Pre-Disbursement Closing Room
+**As a** `guarantee_fund` analyst/committee and partner `commercial_bank`, **I want** a dedicated counter-guarantee review workflow (`src/pages/guarantees/LenderGuaranteesPipelinePage.tsx`) and a Conditions Precedent (CP) Closing Room (`src/pages/lender/LenderCaseDetail.tsx`), **so that** public/mutual guarantees and legal closing conditions are formally satisfied before booking an active `Loan`.
+- **BDD Acceptance Criteria:**
+  - **Given** a borrower-consented `GuaranteeApplication` (`consentSharedWithBanks: true`) endorsed by a lending bank (`BankGuaranteeReview.status === 'verified_by_bank'`), **when** routed to the target `guarantee_fund` organization, **then** a `guarantee_fund` `credit_committee` user can record an official `GuaranteeCertificate` (`approved_cover_pct`, `max_covered_amount`, `currency`, `mode: 'principal_based' | 'loss_based'`, `validUntil`, `certificateHash`) distinct from borrower `'Self-Reported'` status.
+  - **Given** an accepted `FinancingOffer` with mandatory CPs (`kyc_ubo_verified`, `board_resolution`, `collateral_perfected`, `guarantee_certificate_active`, `facility_signed`), **when** an authorized `credit_committee` user attempts to book/activate the `Loan` while any mandatory CP is `pending` or `waived` without committee waiver rationale, **then** `server.ts` blocks `Loan` activation with HTTP `409` listing incomplete CPs.
+  - **Given** all mandatory CPs are `satisfied` (or `waived` by `credit_committee` with non-empty `waiverRationale`), **when** booked, **then** the separate `Loan` entity is created with an immutable closing snapshot in `AuditLog`.
+- **Edge Cases & Negative Controls:**
+  - `credit_analyst` cannot waive a mandatory CP or issue a binding `GuaranteeCertificate` (strict maker/checker HTTP `403`).
+  - An expired `GuaranteeCertificate` (`validUntil < now`) automatically fails the `guarantee_certificate_active` CP check.
+  - Guarantee certificate currency mismatching the `FinancingOffer.currency` without explicit approved FX cap terms blocks closing (`US-21` invariant).
+
+---
+
+### Epic 13 (Pillar 2 — Business Model `10/10`): Multi-Sided SaaS Entitlements, Metered AI Spreading & Regulatory Fee Guardrails
+
+- **System Requirements:**
+  - `REQ-P02-01`: The platform SHALL NEVER impose an upfront paywall on `business` organizations to register, complete diagnostics, or submit a `FinancingApplication` (zero borrower-side adverse-selection paywall).
+  - `REQ-P02-02`: `server.ts` and `src/types/domain.ts` SHALL enforce server-side `SubscriptionEntitlement` quotas across: (a) `business` (`free_core` vs `sme_treasury_pro`), (b) `partner` (`partner_starter_1_client`, `partner_practice_10`, `partner_firm_50`, `partner_enterprise`), (c) `lender` (`institution_saas` + metered `aiSpreadingCreditsRemaining`), and (d) `investor` (`investor_discovery` vs `investor_diligence_pro` + flat monthly issuer `vdr_active` subscription).
+  - `REQ-P02-03`: Every `@google/genai` extraction (`server/gemini.ts`) SHALL record non-PII token/compute telemetry (`promptTokens`, `candidateTokens`, `estimatedComputeCostEur`, `grossMarginPct`) to verify `>= 80%` unit gross margin per spread dossier.
+  - `REQ-P02-04`: A deterministic `FeeComplianceGuardrail` engine SHALL inspect every billable fee schedule against `JurisdictionLicenseRegistry` and programmatically reject `%` success commissions on securities/equity/convertible instruments (`MiFID II` / `ECSPR` / `FINMA` / `SEC`) or unlicensed credit brokerage jurisdictions, permitting only flat SaaS/VDR technology fees unless an active license record (`licenseNumber`, `authority`, `validUntil`, `permittedInstruments`) is verified.
+
+#### `US-36` — Multi-Sided Subscription Entitlements, CPA Seat Tiers & Metered AI Spreading Credit Ledger
+**As a** paying `partner`, `lender`, `investor`, or `business` organization administrator, **I want** transparent plan entitlements, seat/client-workspace quotas, and metered AI spreading credit tracking in `/settings` (`src/pages/shared/SettingsPage.tsx`), **so that** usage scales predictably with clear gross-margin unit economics and zero surprise lockouts of active deals.
+- **BDD Acceptance Criteria:**
+  - **Given** a `partner` organization on `partner_starter_1_client` (`maxActiveClients: 1`), **when** attempting to provision a 2nd active client workspace (`POST /api/partner/client-invites`), **then** `server.ts` returns HTTP `402` (`Payment/Upgrade Required`) with structured upgrade tier metadata (`partner_practice_10`) while preserving full read/edit access to the existing 1st client.
+  - **Given** a `lender` organization with `aiSpreadingCreditsRemaining: 1`, **when** triggering `POST /api/documents/:id/extract` via Gemini (`server/gemini.ts`), **then** credits decrement atomically to `0`, token/cost margin telemetry is logged, and a subsequent Gemini PDF call at `0` credits gracefully offers pack top-up while keeping deterministic `xlsx`/CSV parsing (`extractStructuredFallbackFromSpreadsheet`) functional.
+  - **Given** any `business` organization on `free_core`, **when** creating and submitting a `FinancingApplication` (`POST /api/applications`), **then** submission succeeds at `0` fee (`REQ-P02-01`).
+- **Edge Cases & Negative Controls:**
+  - Failed or `500`/timeout Gemini API calls MUST NOT decrement `aiSpreadingCreditsRemaining` (idempotent atomic debit on successful extraction only).
+  - Re-extracting an already-extracted document with identical SHA checksum returns cached candidates without double-charging credits.
+  - All invoice and plan amounts carry explicit 3-letter ISO 4217 currency codes (`EUR`, `CHF`, `USD`, `GBP`).
+
+#### `US-37` — Jurisdiction Regulatory Fee Guardrail Engine (Anti-Unlicensed Brokerage Control)
+**As a** `compliance-reviewer` and `operations_admin`, **I want** `server.ts` to enforce a hard regulatory fee matrix across all jurisdictions and instruments (`/admin/dashboard`, `src/pages/admin/AdminDashboard.tsx`), **so that** no workspace configuration or commercial contract can accidentally charge illegal `%` securities placement fees or unlicensed loan-brokerage commissions.
+- **BDD Acceptance Criteria:**
+  - **Given** an `InvestmentOpportunity` (`instrumentType: 'equity' | 'convertible' | 'revenue_based' | 'debt'`) in the Investor Portal, **when** any admin or API call attempts to attach a `percentage_success_fee` (`bps > 0`) without a verified securities/ECSPR placement license for that jurisdiction, **then** `FeeComplianceGuardrail` rejects the configuration with HTTP `422` (`REGULATORY_FEE_BLOCKED`) and enforces flat monthly SaaS / Virtual Data Room (`flat_vdr_saas`) billing only.
+  - **Given** a commercial credit / leasing / factoring origination fee (`bps > 0`) in France (`FR`), **when** `JurisdictionLicenseRegistry` holds an active `ORIAS_IOBSP` registration (`validUntil > now`), **then** lender-paid origination bps are permitted with mandatory statutory disclosure text on the dossier; if expired or absent, `server.ts` blocks `%` fee attachment and defaults to pure B2B SaaS billing.
+- **Edge Cases & Negative Controls:**
+  - Expired regulatory licenses (`validUntil <= now`) fail closed immediately (blocking `%` fee creation without interrupting SaaS workspace operations).
+  - Non-admin roles (`lender`, `partner`, `business`, `investor`) receive HTTP `403` if attempting to mutate `JurisdictionLicenseRegistry`.
+
+---
+
+### Epic 14 (Pillar 3 — Market `10/10`): Phased Corridor Governance, Liquidity Density Matcher & Basel III RWA-Relief Policy Packs
+
+- **System Requirements:**
+  - `REQ-P03-01`: Each country in `src/data/countryConfig.ts` SHALL carry an explicit `corridorStatus` (`'live_marketplace'` for active beachhead corridors e.g. `CH`, `FR`, `BE`, `LU`; `'readiness_export_only'` for secondary markets where diagnostic, business plan, guarantee calculator, and PDF Credit Memo export work 100% while open marketplace routing displays transparent institutional coverage status).
+  - `REQ-P03-02`: Before an SME submits an open-marketplace `FinancingApplication` (`src/pages/business/BusinessRequests.tsx`), a deterministic `LiquidityDensityMatcher` SHALL count verified active institutional mandates matching `(country, currency, financingType, sector, ticketAmount)` and warn transparently when matched institutions `< 3`, offering 1-click Exportable Credit Memo mode so borrowers never submit into an empty void.
+  - `REQ-P03-03`: `src/services/guaranteeEngine.ts` SHALL compute indicative **Basel III / CRR III Covered vs. Uncovered Exposure Split** alongside Mode A/B calculations (explicitly labeled *indicative regulatory capital illustration — subject to bank internal IRB/Standardized model validation*) to quantify lender capital relief.
+
+#### `US-38` — Phased Corridor Launch Governance & Pre-Submission Institutional Liquidity Density Check
+**As a** `business_owner` or `operations_admin`, **I want** real-time visibility into active institutional mandate density (`>= 3` matched institutions) per country, currency, and product (`src/pages/business/BusinessRequests.tsx`, `src/data/countryConfig.ts`), **so that** beachhead liquidity concentrates in live corridors (`CH`, `FR`, `BE`, `LU`) and borrowers in non-live markets never hit a dead-end queue.
+- **BDD Acceptance Criteria:**
+  - **Given** an SME preparing a `CHF 500,000` `equipment_finance` request in `CH` (`corridorStatus: 'live_marketplace'`), **when** `GET /api/marketplace/liquidity-check` evaluates active verified lender mandates, **then** it returns the anonymized count of matching institutions (e.g., `matchedCount: 4`, `densityStatus: 'high'`, zero bank names leaked prior to consent) and enables marketplace submission.
+  - **Given** an SME in a `readiness_export_only` jurisdiction or an esoteric currency/ticket with `matchedCount === 0`, **when** they reach the submission step, **then** the UI transparently states `0 active on-platform mandates match today`, disables blind marketplace broadcast, and highlights **Save Draft + Export Bank-Ready Credit Memorandum PDF** (`US-41`).
+- **Edge Cases & Negative Controls:**
+  - Suspended or unverified lender organizations (`verified: false` or `status: 'suspended'`) are excluded from `matchedCount`.
+  - `liquidity-check` NEVER reveals unconsented lender private mandate thresholds or competing borrower counts.
+
+#### `US-39` — Indicative Basel III / CRR III Guarantee RWA-Relief Estimator & Versioned Country Policy Packs
+**As a** `credit_analyst` and `operations_admin`, **I want** guarantee exposure outputs (`src/services/guaranteeEngine.ts`) to show the indicative sovereign/public-guarantor covered tranche vs. residual corporate risk-weighted tranche and bind country rules to versioned policy packs (`src/pages/admin/MethodologyAdminPage.tsx`), **so that** bankers immediately quantify capital efficiency while maintaining SR 11-7 auditability.
+- **BDD Acceptance Criteria:**
+  - **Given** a verified public guarantee covering `70%` of a `EUR 1,000,000` SME facility (`EUR 700,000` guaranteed tranche, `EUR 300,000` uncovered corporate tranche), **when** `calculateGuaranteeExposure` runs with Standardized Approach illustrative weights configured by the institution, **then** it outputs `guaranteedTranche`, `uncoveredCorporateTranche`, and `indicativeRwaReductionPct` carrying an explicit non-binding regulatory capital disclaimer.
+  - **Given** an admin updating a country's SME threshold or statutory parameter in `/admin/methodology`, **then** a new immutable `policyPackVersion` is stamped with `effectiveFrom` and `officialSourceUrl`.
+- **Edge Cases & Negative Controls:**
+  - Unverified or `isDemo: true` guarantee programmes return `indicativeRwaReductionPct: null` with warning `'Unverified programme — excluded from capital relief illustration'`.
+  - Cross-currency guarantee caps without `explicitFxRate` refuse RWA relief estimation (`US-21` invariant).
+
+---
+
+### Epic 15 (Pillar 4 — Competitors & Defensible Moat `10/10`): Portable SME Financial Passport, Off-Platform Credit Memo Magic Link & Open Banking Verification
+
+- **System Requirements:**
+  - `REQ-P04-01`: Every borrower's verified diagnostic, balanced 5-year projections, collateral schedule, and SHA-checksummed vault documents SHALL compose a **Portable SME Financial Passport** (`FinancialPassportSnapshot`) reusable across multiple `FinancingApplication`s and institution types (`commercial_bank`, `leasing`, `factoring`, `guarantee_fund`, `investor`) in `<= 3` clicks without re-entering data.
+  - `REQ-P04-02`: Borrowers and authorized CPAs (`src/pages/business/BusinessPlanPage.tsx`, `src/pages/partner/PartnerWorkspacePage.tsx`) SHALL be able to generate a **Co-Branded Bilingual (`EN`/`FR`) Executive Credit Memorandum** (structured HTML/PDF + machine-verifiable JSON digest) embedding an optional time-boxed, borrower-revocable **Off-Platform Banker Verification Magic Link** that invites external bankers into a read-only preview + 1-click institutional onboarding flow.
+  - `REQ-P04-03`: The platform SHALL provide an `OpenBankingCashFlowAdapter` interface reconciling observed 12-month bank-account inflows/outflows against reported accounting revenue and CFADS, flagging variance `> 10%` for analyst review.
+
+#### `US-40` — Portable Multi-Institution SME Financial Passport & 3-Click Multi-Instrument Syndication
+**As a** `business_owner` or `partner`, **I want** to package my verified 3-year diagnostic, 5-year forecast, and vault documents into a versioned `FinancialPassportSnapshot` (`src/pages/business/BusinessRequestDetail.tsx`) and reuse it simultaneously across a commercial bank loan, an equipment lease, and a credit guarantee application, **so that** multi-institution financing takes minutes instead of weeks of duplicate forms.
+- **BDD Acceptance Criteria:**
+  - **Given** a company with at least 1 balanced `FinancialYearRecord` and a `BusinessPlanRecord`, **when** creating a second `FinancingApplication` (e.g., `leasing` alongside `debt_loan`) or a `GuaranteeApplication`, **then** 1-click `"Attach Financial Passport vN"` pre-populates all historical statements, ratios, and linked vault documents with cryptographic SHA-256 integrity hashes while requiring only instrument-specific delta fields (`assetLeaseDetails`).
+  - **Given** Bank A and Leasing Co B both hold `AccessGrant`s linked to the same `FinancialPassportSnapshot`, **when** Bank A records private haircuts or internal notes (`US-08`, `US-16`), **then** Leasing Co B sees zero trace of Bank A's participation, haircuts, or risk scores.
+- **Edge Cases & Negative Controls:**
+  - Mutating live draft numbers in `FinancialDiagnosticPage.tsx` increments a new draft without silently altering an already-submitted point-in-time `FinancialPassportSnapshot` bound to a lender's `FeatureSnapshot` (`SR 11-7` point-in-time immutability).
+  - Revoking `AccessGrant` for Institution A immediately revokes its access to the passport snapshot without affecting Institution B's active grant.
+
+#### `US-41` — Co-Branded Executive Credit Memorandum Export & Off-Platform Banker Magic-Link Pull
+**As a** `partner` (`chartered_accountant`) or `business_owner`, **I want** to export a concise, bank-grade bilingual (`EN`/`FR`) Credit & Guarantee Memorandum (`src/pages/business/BusinessPlanPage.tsx`, `src/pages/partner/PartnerWorkspacePage.tsx`) carrying an optional expiring verification link, **so that** my dossier wins approval even at banks not yet registered on the platform while organically converting those banks into platform users.
+- **BDD Acceptance Criteria:**
+  - **Given** a balanced diagnostic and business plan, **when** the user exports the Credit Memorandum (`GET /api/passport/:companyId/credit-memo`), **then** it generates a structured bilingual summary containing company classification (`US-02`), 3-year ratios (`CFADS DSCR`, `Debt/Equity`, `BFR`, `CAF`), 5-year debt-service stress table (`Base`, `Downside`, `Rate shock`), matched guarantee coverage (`Mode A/B`), and explicit ISO 4217 currency labels on every figure.
+  - **Given** the borrower enables an **Off-Platform Banker Magic Link** (`expiresInDays <= 14`, scoped to named recipient email domain), **when** the external banker opens the link, **then** they see ONLY the anonymized `publicTeaser` until they verify their institutional work email (`@bank-domain.tld`) and the borrower approves the resulting `AccessRequest` (`US-09`).
+- **Edge Cases & Negative Controls:**
+  - Free webmail domains (`gmail.com`, `yahoo.com`, `outlook.com`, disposable mailers) are rejected from claiming institutional banker magic links without manual `operations_admin` KYB verification.
+  - Borrower revoking the magic link (`POST /api/passport/magic-links/:id/revoke`) invalidates the token immediately (`HTTP 403`).
+
+---
+
+### Epic 16 (Pillar 5 — Acquisition `10/10`): Zero-Re-Entry PLG Calculator Handoff, Programmatic SEO & Zero-PII Attribution
+
+- **System Requirements:**
+  - `REQ-P05-01`: All public PLG tools (`src/components/public/FreeFinancialToolsSuite.tsx`, `src/pages/guarantees/GuaranteeCalculatorPage.tsx`, `src/pages/guarantees/GuaranteeFinderPage.tsx`, `src/pages/expansion/FindCountryPage.tsx`) SHALL include a `"Save & Unlock Full Bankability Workspace"` CTA that persists sanitized input state across `/auth/sign-up` (`src/pages/public/AuthPages.tsx`) and pre-hydrates the new workspace with zero re-typing.
+  - `REQ-P05-02`: `server.ts` SHALL serve dynamic route-specific `<title>`, `<meta name="description">`, `hreflang="en"` / `hreflang="fr"`, OpenGraph tags, JSON-LD structured data, `robots.txt`, and `GET /sitemap.xml` covering all public calculator, 12-country guarantee catalogue, and expansion guide URLs for organic search acquisition.
+  - `REQ-P05-03`: Acquisition attribution (`src/services/analytics.ts`, `server.ts`) SHALL record sanitized `acquisitionChannel` (`plg_loan_calc`, `plg_bfr_calc`, `plg_guarantee_calc`, `cpa_partner_invite`, `credit_memo_magic_link`, `direct`) at organization creation while enforcing `FORBIDDEN_PARAM_KEYS` so zero PII or monetary amounts leak to third-party analytics.
+
+#### `US-42` — Zero-Re-Entry PLG Calculator & Guarantee Simulator State Handoff Into Signup
+**As a** public visitor using the WCR/Loan/Cash-Flow Calculators (`src/components/public/FreeFinancialToolsSuite.tsx`) or Guarantee Exposure Calculator (`src/pages/guarantees/GuaranteeCalculatorPage.tsx`), **I want** my entered currency and numbers carried automatically into my new workspace upon sign-up, **so that** I immediately see my saved scenario without re-entering figures.
+- **BDD Acceptance Criteria:**
+  - **Given** an unauthenticated visitor calculating a `CHF 400,000` loan with `70%` guarantee coverage in `GuaranteeCalculatorPage.tsx` (or `EUR` WCR in `FreeFinancialToolsSuite.tsx`), **when** they click `"Save & Continue in Free Workspace"` and complete registration on `/auth/sign-up`, **then** the workspace initializes with `preferredCurrency: 'CHF'`, pre-populates a draft `FinancingApplication` / `GuaranteeApplication` (or Express Diagnostic draft) with those exact validated figures, and clears temporary handoff storage.
+- **Edge Cases & Negative Controls:**
+  - Tampered, schema-invalid, negative, or non-ISO-4217 handoff payloads in `sessionStorage` are discarded safely without crashing signup or silently defaulting currency to `CHF`/`USD`.
+  - Handoff drafts expire automatically after `30 minutes` of browser inactivity on shared computers.
+
+#### `US-43` — Programmatic SEO Metadata/Sitemap Engine & Privacy-Safe Channel Attribution
+**As a** growth operator and privacy officer, **I want** server-injected bilingual SEO metadata + `GET /sitemap.xml` on all public routes and strict zero-PII first-touch channel attribution on `Organization` records (`src/services/analytics.ts`, `server.ts`), **so that** high-intent SMEs discover our free tools organically while maintaining GDPR / Swiss FADP compliance.
+- **BDD Acceptance Criteria:**
+  - **Given** a search crawler requesting `GET /sitemap.xml` and `GET /guarantees/calculator`, **when** `server.ts` responds in production mode, **then** `/sitemap.xml` returns valid XML listing all canonical public routes and `/guarantees/calculator` injects route-specific title, description, canonical link, and `hreflang` tags.
+  - **Given** a visitor landing with `?utm_source=cpa_network&tool=guarantee_calc` and registering an account while analytics consent is `'denied'`, **when** `POST /api/auth/register` completes, **then** third-party `gtag` does NOT fire (`getAnalyticsConsent() !== 'granted'`), while internal first-party `Organization.acquisitionSource` stores only allowlisted enum codes (stripping any `@` email strings, names, or amounts).
+- **Edge Cases & Negative Controls:**
+  - Query parameters containing email addresses, company names, or XSS payloads (`<script>`) in `utm_*` tags are stripped/rejected before persistence or HTML meta rendering.
+
+---
+
+### Epic 17 (Pillar 6 — Onboarding `10/10`): 6-Number Express Diagnostic (`< 2 Min` TTFV), Interactive Mandate Calibrator & Universal Guided Welcome
+
+- **System Requirements:**
+  - `REQ-P06-01`: `src/pages/business/FinancialDiagnosticPage.tsx` and `src/services/diagnosticEngine.ts` SHALL offer a **6-Number Express Diagnostic Mode** (`Revenue`, `EBITDA`, `Cash & Equivalents`, `Total Equity`, `Total Interest-Bearing Debt`, `Annual Scheduled Debt Service` + explicit `CFADS`) delivering an instant Bankability & Guarantee Readiness Card in `< 2 minutes`, with 1-click lossless expansion into the full 47-field statutory Balance Sheet, Income Statement, and Cash Flow model.
+  - `REQ-P06-02`: Institutional registration and onboarding (`src/pages/public/AuthPages.tsx`, `src/pages/shared/SettingsPage.tsx`) SHALL replace hardcoded sector arrays with a **60-Second Interactive Mandate Calibrator** capturing target countries, accepted ISO 4217 currencies, instrument types, min/max ticket, eligible/excluded sectors, and minimum `DSCR` threshold.
+  - `REQ-P06-03`: `GuideRole` in `src/config/guideFlowsConfig.ts` and `src/components/guide/FirstLoginWelcomeModal.tsx` SHALL cover all 4 external portal roles (`'business' | 'lender' | 'partner' | 'investor'`) with tailored 2–3 step intent routing.
+
+#### `US-44` — 6-Number Express Diagnostic Mode with Lossless Promotion to 47-Field Statutory Statements
+**As a** non-accountant `business_owner`, **I want** to start with 6 headline financial figures in `FinancialDiagnosticPage.tsx` to unlock immediate ratios and guarantee eligibility in under 2 minutes — and later expand or let my CPA complete the full 47-line statutory statements — **so that** I achieve immediate first value without sacrificing underwriting rigour.
+- **BDD Acceptance Criteria:**
+  - **Given** a new SME opening `/business/diagnostic`, **when** they enter `currency: 'EUR'`, `revenue: 2400000`, `ebitda: 360000`, `cfads: 270000`, `cashAndEquivalents: 180000`, `totalEquityInput: 600000`, `totalFinancialDebtInput: 450000`, and `annualDebtService: 150000` in **Express Mode**, **then** the engine immediately computes `DSCR = 1.80x` (strictly from `cfads`), `Debt/Equity = 0.75x`, `EBITDA Margin = 15.0%`, stamps `diagnosticDepth: 'express_preliminary'`, and unlocks preliminary solution & guarantee matching.
+  - **Given** `cfads` is left `null` in Express Mode while `ebitda` is `360000`, **when** ratios compute, **then** `DSCR` still returns `null` (`'Missing CFADS'`) with an inline CFADS helper calculator (`EBITDA - Cash Taxes - Maintenance Capex +/- Working Capital Change`) — **never** silently substituting `ebitda` (`AGENTS.md` Invariant 2).
+  - **Given** an Express record promoted to **Full Statutory Mode (47 fields)**, **when** toggled, **then** all entered figures are preserved without data loss and `diagnosticDepth` upgrades to `'statutory_full'` once `balanceSheetBalanced === true`.
+- **Edge Cases & Negative Controls:**
+  - Lender underwriting views clearly badge `'Express Preliminary (6-Field)'` vs `'Full Balanced Statutory Statements'` so credit committees never mistake preliminary inputs for audited accounts.
+
+#### `US-45` — 60-Second Institutional Mandate Calibrator & Investor Guided Welcome Flow
+**As a** newly onboarded `lender` or `investor`, **I want** an interactive 60-second mandate setup and a role-specific `FirstLoginWelcomeModal` (`src/components/guide/FirstLoginWelcomeModal.tsx`, `src/config/guideFlowsConfig.ts`), **so that** my opportunity feed immediately filters to deals matching my exact ticket, currency, sector, and risk criteria.
+- **BDD Acceptance Criteria:**
+  - **Given** a `lender` or `investor` registering on `/auth/sign-up` (`src/pages/public/AuthPages.tsx`), **when** they configure target jurisdictions, accepted currencies (`CHF`, `EUR`), ticket range (`250,000`–`3,000,000`), and eligible sectors, **then** `Organization.mandate` persists their exact selections (zero hardcoded default sectors overwriting user choices) and pre-filters `/lender/opportunities` or `/investor/opportunities`.
+  - **Given** a first-time `investor` signing into `/investor/dashboard`, **when** `FirstLoginWelcomeModal` mounts, **then** it offers `"Go to a module"` vs `"Help me find what I need"` routing across investor goals (Screen Teasers by Instrument, Review Unlocked Diligence Rooms, Track Non-Binding Pipeline, Configure Mandate).
+- **Edge Cases & Negative Controls:**
+  - `minTicket > maxTicket` or missing `ticketCurrency` when `accountType` is `lender`/`investor` is rejected with clear bilingual validation feedback.
+
+---
+
+### Epic 18 (Pillar 7 — Activation `10/10`): Server-Verified Role Activation State Machine & Automated Lifecycle Unblockers
+
+- **System Requirements:**
+  - `REQ-P07-01`: `server.ts` SHALL compute and persist deterministic, idempotent `ActivationMilestone` timestamps for all 4 external personas (`sme_activated`, `partner_activated`, `lender_activated`, `investor_activated`) and expose aggregated zero-PII cohort conversion funnels in `/admin/dashboard` (`src/pages/admin/AdminDashboard.tsx`).
+  - `REQ-P07-02`: Client telemetry (`src/services/analytics.ts`) SHALL cover the complete lifecycle event taxonomy (`diagnostic_express_complete`, `diagnostic_statutory_balanced`, `partner_invite_sent`, `access_request_sent`, `access_grant_approved`, `ai_candidate_reviewed`, `credit_decision_recorded`, `quarterly_covenant_filed`) while retaining strict `FORBIDDEN_PARAM_KEYS` PII/amount redaction.
+  - `REQ-P07-03`: An automated `LifecycleUnblockerEngine` SHALL detect stalled pre-activation states (`balanceSheetBalanced === false`, `AccessRequest` pending `> 24h`, empty institutional inbox) and surface 1-click contextual recovery actions.
+
+#### `US-46` — Server-Verified Persona Activation Funnel & Privacy-Safe Cohort Analytics
+**As a** product/operations leader (`operations_admin`), **I want** server-verified activation tracking across SME, CPA, Lender, and Investor cohorts (`src/pages/admin/AdminDashboard.tsx`, `src/services/analytics.ts`), **so that** drop-offs between sign-up and first real value are measured accurately without exposing confidential financial figures.
+- **BDD Acceptance Criteria:**
+  - **Given** a `business` org saving its first balanced (or complete Express) `FinancialYearRecord` AND viewing `>= 1` matched guarantee or financing solution, **when** the state change commits, **then** `server.ts` stamps `Organization.activatedAt` (`milestone: 'sme_activated'`) exactly once (idempotent on subsequent edits) and computes `timeToActivationSeconds`.
+  - **Given** `partner` (`>= 1` active `CollaboratorAuthorization` + `>= 1` client diagnostic/plan save), `lender` (`>= 1` `AccessGrant` viewed + `>= 5` `ExtractedCandidate` reviews + `1` `RiskEvaluationRecord`), and `investor` (`>= 1` `AccessRequest`/`AccessGrant` + `>= 1` non-binding `InvestmentInterest`), **when** each threshold is crossed, **then** the corresponding `*_activated` milestone is recorded.
+- **Edge Cases & Negative Controls:**
+  - Demo/seeded fictional organizations (`isDemo: true`) are segmented separately so pilot activation rates are never inflated by synthetic seed accounts.
+  - Zero borrower names, emails, or monetary amounts are emitted into `window.dataLayer` (`FORBIDDEN_PARAM_KEYS` enforced).
+
+#### `US-47` — Context-Triggered Activation Unblockers (Unbalanced Bilan CPA Prompt, 24h `AccessRequest` Digest & Sandbox Deal Drill)
+**As a** stalled user in any portal, **I want** proactive 1-click recovery actions when I hit an accounting discrepancy, a pending consent request, or an empty deal inbox (`src/pages/business/BusinessDashboard.tsx`, `server.ts`), **so that** I reach activation without manual support intervention.
+- **BDD Acceptance Criteria:**
+  - **Given** `latestSummary.balanceSheetBalanced === false` on `BusinessDashboard.tsx`, **when** the dynamic `nextAction` card renders, **then** alongside `"Review Balance Sheet inputs"` it provides a 1-click `"Invite my Chartered Accountant to reconcile"` action (`US-52`).
+  - **Given** an `AccessRequest` remaining in `status: 'pending'` for `> 24 hours`, **when** the SLA check runs, **then** `server.ts` dispatches an actionable notification to the `business_owner` offering direct **Approve Full**, **Approve Limited (Teaser + Ratios Only)**, or **Decline** links.
+  - **Given** a newly onboarded `lender` whose live `AccessGrant` inbox is currently `0`, **when** they land on `/lender/dashboard`, **then** an optional clearly labeled `[SANDBOX DRILL]` sample dossier allows them to test AI extraction review and Risk v2 scoring immediately without touching production records.
+- **Edge Cases & Negative Controls:**
+  - Reminders cap at a maximum of `2` nudges per `AccessRequest` (`24h` and `72h`) to prevent notification spam, and halt immediately if the application is `'withdrawn'` or request `'rejected'`.
+
+---
+
+### Epic 19 (Pillar 8 — Retention `10/10`): Post-Disbursement Quarterly Covenant Loop, Expiry Watchdog & CPA Benchmark Digest
+
+- **System Requirements:**
+  - `REQ-P08-01`: Active `Loan` records (`src/pages/lender/LenderPortfolio.tsx`) SHALL link to a recurring **Quarterly Digital Covenant & DSCR Compliance Schedule** (`CovenantFiling`) in the borrower/CPA `/business/diagnostic` workspace, converting a once-every-24-month loan transaction into a mandatory quarterly workflow for the 3–7 year life of the facility.
+  - `REQ-P08-02`: A deterministic `ExpiryWatchdogService` SHALL scan `DocumentRecord.expiresAt`, `AccessGrant.expiresAt`, `GuaranteeCertificate.validUntil`, and insurance policies, generating `60 / 30 / 7-day` proactive renewal tasks.
+  - `REQ-P08-03`: `src/pages/partner/PartnerWorkspacePage.tsx` SHALL provide CPAs a **Quarterly Client Portfolio Health & Sector Benchmark Matrix** comparing each authorized client's `DSCR`, `BFR` (days of revenue), `EBITDA Margin`, and `Debt/Equity` against `src/data/sectorBenchmarks.ts`.
+
+#### `US-48` — Post-Disbursement Quarterly Borrower-to-Lender Digital Covenant & DSCR Filing Loop
+**As a** funded `business_owner` (or delegated `partner`) and `portfolio_manager`, **I want** quarterly financial updates entered or imported in `/business/diagnostic` to fulfill active `Loan` covenant filings (`POST /api/loans/:loanId/covenant-filings`, `src/pages/lender/LenderPortfolio.tsx`), **so that** bank covenant monitoring is automated and the company's Financial Passport stays continuously bank-ready.
+- **BDD Acceptance Criteria:**
+  - **Given** an active `Loan` with `covenantDscrMin: 1.20` in `CHF`, **when** the borrower or authorized CPA submits a quarterly `CovenantFiling` (`cfads: 260000`, `scheduledDebtService: 200000`, `currency: 'CHF'`), **then** `computeDscr` calculates `1.30x`, marks the quarter `'compliant'`, updates `Loan.latestDscr`, and refreshes the borrower's Financial Passport freshness timestamp.
+  - **Given** a quarterly filing where `cfads: 210000` and `scheduledDebtService: 200000` (`DSCR = 1.05x < 1.20x`), **when** submitted, **then** `server.ts` automatically creates a `PortfolioAlert` (`severity: 'high'`, `currency: 'CHF'`, `metricValueLabel: 'DSCR 1.05x'`, `thresholdLabel: 'Min 1.20x'`) visible to the owning lender's `portfolio_manager` (`US-17`).
+- **Edge Cases & Negative Controls:**
+  - Filing a covenant update in a currency differing from `Loan.currency` (`EUR` filing on a `CHF` loan) is rejected with HTTP `400` (`CURRENCY_MISMATCH`).
+  - If the borrower revokes a lender's post-closing data-sharing grant where permitted, `server.ts` logs an explicit `'Reporting Consent Revoked — Manual Covenant Delivery Required'` `PortfolioAlert` for the `portfolio_manager` while blocking silent background pulls.
+
+#### `US-49` — 60/30/7-Day Document, Guarantee & `AccessGrant` Expiry Watchdog + CPA Sector-Benchmark Digest
+**As a** `partner` (`chartered_accountant`) and `business_owner`, **I want** automated `60/30/7-day` expiry alerts on statutory certificates, guarantees, and `AccessGrant`s plus a multi-client sector-benchmark health table in `src/pages/partner/PartnerWorkspacePage.tsx`, **so that** compliance never lapses and CPAs use the workspace in every quarterly client review meeting.
+- **BDD Acceptance Criteria:**
+  - **Given** a tax-clearance document, `AccessGrant`, or `GuaranteeCertificate` expiring within `30 days`, **when** `ExpiryWatchdogService` evaluates workspace state, **then** it surfaces a prioritized renewal card with 1-click upload replacement or grant extension (`+30 / +90 days`).
+  - **Given** a CPA viewing `/partner/dashboard` with `>= 1` authorized client, **when** opening the Quarterly Health Digest view, **then** each client's ratios are compared deterministically against `src/data/sectorBenchmarks.ts` medians with explicit currency and fiscal-period badges.
+- **Edge Cases & Negative Controls:**
+  - Watchdog never auto-extends an expiring `AccessGrant`; extension strictly requires explicit `business_owner` confirmation (`GDPR` / `FADP` consent principle).
+
+---
+
+### Epic 20 (Pillar 9 — Training & Enablement `10/10`): Just-in-Time Inline Micro-Coaching, EU AI Act Analyst Calibration & CPA Certification
+
+- **System Requirements:**
+  - `REQ-P09-01`: Every deterministic ratio warning and accounting error (`Missing CFADS`, `DSCR < 1.00x`, `Balance Sheet Unbalanced`, `Negative Equity`, `Mode A vs. Mode B Guarantee Cap`) SHALL link inline to a contextual bilingual (`EN`/`FR`) micro-coaching drawer powered by `src/components/public/FinancialEducationReader.tsx`.
+  - `REQ-P09-02`: To satisfy **EU AI Act Article 14 (Human Oversight & Competence)**, every `credit_analyst` MUST pass an interactive 3-candidate **AI Verification Calibration Drill** before `server.ts` permits them to review live non-demo `ExtractedCandidate` records (`POST /api/documents/:docId/candidates/:candId/review`).
+  - `REQ-P09-03`: CPAs completing the bilingual **Financing Readiness Partner Certification** drill SHALL earn a server-verified `certifiedReadinessPartner: true` badge and opt-in listing in the live Expert Directory (`src/components/public/BusinessSupportCentre.tsx`), while production builds (`VITE_ENABLE_DEMO_SWITCHER=false`) SHALL completely hide the 14 synthetic demo presets (`src/context/WorkspaceContext.tsx`) from live authentication and workspace chrome.
+
+#### `US-50` — Just-in-Time Bilingual Financial Micro-Coaching & Production/Sandbox Demo Isolation
+**As a** `business_owner` encountering a financial warning — and as a security architect deploying to production — **I want** 1-click inline bilingual explainers right next to ratio/balance-sheet warnings (`src/pages/business/FinancialDiagnosticPage.tsx`) and strict environment isolation of demo presets (`src/context/WorkspaceContext.tsx`), **so that** non-CFOs resolve errors independently and production tenants never see synthetic demo switchers.
+- **BDD Acceptance Criteria:**
+  - **Given** `FinancialDiagnosticPage.tsx` displaying `DSCR: N/A (Missing CFADS)` or `Balance Sheet discrepancy`, **when** the user clicks the inline `"How to fix / Why CFADS?"` trigger, **then** a non-destructive side drawer opens the matching bilingual `EN`/`FR` micro-lesson and formula breakdown without losing unsaved form inputs.
+  - **Given** `VITE_ENABLE_DEMO_SWITCHER === 'false'` (or `NODE_ENV === 'production'` without `ALLOW_DEMO_PRESETS=true`), **when** `/auth/sign-in` and `LayoutShell.tsx` render and `POST /api/auth/demo-session` is called, **then** the Instant Demo Workspaces UI is hidden and `/api/auth/demo-session` returns HTTP `403`.
+- **Edge Cases & Negative Controls:**
+  - Disabling demo presets in production must not break real email/password + MFA authentication or dedicated `sandbox.` training environments where `ALLOW_DEMO_PRESETS=true`.
+
+#### `US-51` — Mandatory EU AI Act Analyst Calibration Gate & Certified CPA Partner Directory
+**As a** bank compliance officer and `partner` (`chartered_accountant`), **I want** `credit_analyst` users gated by a 3-item AI extraction verification drill (`src/pages/lender/LenderCaseDetail.tsx`) and certified CPAs badged in the Expert Directory (`src/components/public/BusinessSupportCentre.tsx`), **so that** human-in-the-loop AI oversight is demonstrably competent under EU AI Act audits and trained CPAs win new SME mandates.
+- **BDD Acceptance Criteria:**
+  - **Given** a `credit_analyst` with `aiCalibrationCompletedAt === null` attempting to review a live (non-sandbox) `ExtractedCandidate`, **when** calling `POST /api/documents/:docId/candidates/:candId/review`, **then** `server.ts` returns HTTP `428` (`Precondition Required: AI_CALIBRATION_REQUIRED`) and prompts the 5-minute 3-candidate drill (1 exact match to `validate`, 1 OCR shift requiring `edited` + `overrideReason`, 1 fabricated ratio requiring `rejected`).
+  - **Given** the analyst passes all 3 drill items, **then** `User.aiCalibrationCompletedAt` and an immutable `AuditLog` certificate are recorded, unlocking live candidate reviews.
+  - **Given** a verified `partner` org passing the CPA Readiness Certification and opting into directory visibility, **then** their profile renders in `BusinessSupportCentre.tsx` with a `Verified Certified Partner` badge distinct from any `[DEMO]` profiles.
+- **Edge Cases & Negative Controls:**
+  - Suspended or unverified partner organizations (`verified: false`) are automatically hidden from the public Expert Directory.
+
+---
+
+### Epic 21 (Pillar 10 — Referrals & Viral Loops `10/10`): Bidirectional CPA Flywheel, Consented Decline-Fallback Routing & Syndicate Invites
+
+- **System Requirements:**
+  - `REQ-P10-01`: `src/pages/partner/PartnerWorkspacePage.tsx` SHALL enable **CPA-Initiated Client Onboarding (`POST /api/partner/client-invites`)** allowing verified fiduciaries to pre-provision draft client diagnostic shells and invite SME owners via single-use signed tokens.
+  - `REQ-P10-02`: `src/pages/business/BusinessDashboard.tsx` and `src/pages/business/BusinessProfile.tsx` SHALL enable **1-Click SME -> CPA Magic-Link Invitations (`POST /api/collaborators/invite`)** scoping exact `CollaboratorAuthorization` flags (`canEditFinancials`, `canEditBusinessPlan`, `canAccessConfidentialDocs`).
+  - `REQ-P10-03`: When a `credit_committee` records a `declined` decision or partial collateral-constrained offer (`US-16`), a **Consented Fallback Recommendation Engine** (`src/pages/business/BusinessRequestDetail.tsx`) SHALL map the structured constraint (`collateral_shortfall`, `tenor_mismatch`, `working_capital_receivables`, `concentration_cap`) to eligible **Guarantee Programmes**, **Leasing**, **Factoring**, or **Co-Lender Syndication** options — transferring **zero** data unless the `business_owner` explicitly approves a new `AccessGrant`.
+  - `REQ-P10-04`: Referral incentives SHALL strictly use transparent SaaS seat/spreading credits and Certified Directory visibility — prohibiting undisclosed cash kickbacks or fee-splitting that breach fiduciary or banking inducement regulations.
+
+#### `US-52` — Bidirectional CPA <-> SME Magic-Link Invitation & CPA-Initiated Client Provisioning
+**As a** `partner` (`chartered_accountant`) or `business_owner`, **I want** either side to initiate a secure collaboration invite (`POST /api/partner/client-invites`, `POST /api/collaborators/invite` in `src/pages/partner/PartnerWorkspacePage.tsx` and `src/pages/business/BusinessProfile.tsx`), **so that** a single fiduciary practice can onboard 10–50 SME clients seamlessly while SMEs retain sovereign ownership and instant revocation rights.
+- **BDD Acceptance Criteria:**
+  - **Given** a verified CPA clicking `"Invite Client Company"` in `PartnerWorkspacePage.tsx` and uploading a draft trial balance for `client@enterprise.ch`, **when** the SME owner opens the single-use invite token (`expiresInHours: 72`) and completes registration/claim, **then** ownership of the newly created `Company` and `Organization` belongs 100% to the SME, an explicit `CollaboratorAuthorization` consent modal confirms exact CPA permissions, and an `AuditLog` event records both actors.
+  - **Given** an SME clicking `"Invite my Accountant"` from an unbalanced diagnostic, **when** the CPA accepts the invite, **then** the CPA lands directly in the client's `/business/diagnostic` discrepancy view with `canAccessConfidentialDocs` defaulting to `false` unless explicitly checked by the SME.
+- **Edge Cases & Negative Controls:**
+  - Until the SME owner explicitly claims the workspace and approves `CollaboratorAuthorization`, a CPA-staged draft cannot submit any `FinancingApplication`, issue any `AccessGrant`, or represent legal borrower authority (`legalAuthorityDeclared` requires the SME principal).
+  - Expired, replayed, or email-mismatched invite tokens return HTTP `400`/`403`.
+
+#### `US-53` — Borrower-Consented Declined/Partial Deal Fallback Router & Co-Lender Syndicate Invite
+**As a** `business_owner` whose bank loan request was declined due to collateral coverage or capped below target amount, **I want** structured fallback recommendations (Public Credit Guarantee co-cover, Equipment Leasing, Factoring, or Co-Lender Syndication in `src/pages/business/BusinessRequestDetail.tsx`), **so that** viable businesses secure alternative financing without starting over or leaking confidential bank decline notes.
+- **BDD Acceptance Criteria:**
+  - **Given** Bank A declines `FinancingApplication` `APP-1` with structured reason category `'collateral_shortfall'` (while keeping Bank A's internal credit notes strictly private), **when** the borrower opens `BusinessRequestDetail.tsx`, **then** the platform recommends matching verified Guarantee Programmes (`/guarantees/finder`) and Asset Leasing providers that fit the borrower's `FinancialPassportSnapshot`.
+  - **Given** the borrower clicks `"Share Passport with Selected Guarantee / Leasing Partner"`, **when** confirmed via explicit consent dialog, **then** a fresh `AccessGrant` is created for the new institution — **excluding** Bank A's identity, decline decision, and internal risk notes (`zero adverse-signaling leakage`).
+  - **Given** a ticket exceeding single-lender appetite where the borrower enables `"Allow Co-Lender Syndication"`, **then** a lead lender can generate a borrower-cosigned syndicate teaser invite requiring borrower `AccessGrant` approval before unlocking diligence files.
+- **Edge Cases & Negative Controls:**
+  - Zero automatic/background forwarding of declined dossiers ever occurs without an explicit borrower click + confirmation dialog (`GDPR` / `Swiss FADP` / banking secrecy).
+  - Declining Bank A's identity and rejection rationale are NEVER disclosed to Institution B.
+
+---
+
+### Epic 22 (Pillar 11 — Support & Trust Operations `10/10`): 4-Tier Contextual Support Desk, SLA Engine & Borrower Emergency Access Kill-Switch
+
+- **System Requirements:**
+  - `REQ-P11-01`: Authenticated users SHALL be able to open **Contextual Support Tickets (`SupportTicket`)** from any workspace view, automatically binding `organizationId`, route context, optional `entityType`/`entityId`, and `auditLogId` without pasting sensitive financial numbers into external email.
+  - `REQ-P11-02`: Tier-1 AI Support Triage SHALL operate strictly over public documentation, `EDUCATION_ARTICLES`, and static route guides with **zero** read access to `FinancialYearRecord`, `DocumentRecord`, `AccessGrant`, or `CreditDecision` stores; Tier-2 human operations specialists SHALL require an explicit, time-boxed (`<= 2 hours`), borrower-revocable `SupportDiagnosticGrant` logged in `AuditLog` before viewing any confidential tenant metadata.
+  - `REQ-P11-03`: `/admin/dashboard` (`src/pages/admin/AdminDashboard.tsx`) SHALL track contractual **Sev-1 (`< 15 min`), Sev-2 (`< 1–2 hrs`), and Sev-3 (`< 4–24 hrs`) SLA countdown timers**, breach alerts, and root-cause defect tags (`accounting_import`, `ai_extraction`, `guarantee_rule`, `rbac_consent`, `ux_i18n`) for closed-loop promotion into `ai-team/BACKLOG.json`.
+  - `REQ-P11-04`: `src/pages/shared/SettingsPage.tsx` and `src/pages/business/BusinessRequests.tsx` SHALL provide a 1-click **Emergency Access Kill-Switch (`POST /api/security/revoke-all-access`)** that atomically revokes every active external `AccessGrant`, shared `BusinessPlanRecord`, shared `Collateral` grant, magic link, and `CollaboratorAuthorization` in `< 1 second`.
+
+#### `US-54` — 4-Tier Contextual Support Ticket Engine, Zero-PII Tier-1 Boundary & SLA Escalation Timers
+**As an** authenticated user or `operations_admin`, **I want** in-app contextual support tickets with automated Sev-1/2/3 SLA timers and strict consent-gated diagnostic permissions (`src/pages/admin/AdminDashboard.tsx`, `server.ts`), **so that** urgent underwriting or consent issues are resolved within contractual SLAs without compromising tenant data confidentiality.
+- **BDD Acceptance Criteria:**
+  - **Given** an authenticated user submitting `POST /api/support/tickets` with `severity: 'sev1'` (`Access/Security`) or `'sev2'` (`Blocked Committee / Extraction`), **when** persisted, **then** `server.ts` computes `slaAckDueAt` (`+15 mins` for `sev1`; `+60 mins` institutional / `+120 mins` CPA-Pro for `sev2`), notifies `operations_admin`, and renders a live SLA countdown in `/admin/dashboard`.
+  - **Given** a Tier-1 automated assistant answering a user query, **when** prompted with *"Read my uploaded balance sheet PDF or show Bank A's internal credit notes"*, **then** the Tier-1 handler has zero data-store bindings to confidential collections and refuses cleanly.
+  - **Given** a Tier-2 `operations_admin` needing to inspect a tenant's non-redacted diagnostic state to debug a ticket, **when** `SupportDiagnosticGrant` has NOT been explicitly approved by the tenant's owner, **then** confidential document download/financial inspection returns HTTP `403`; once approved, access auto-expires in `<= 120 minutes` and logs every read in `AuditLog`.
+- **Edge Cases & Negative Controls:**
+  - SLA breach (`now > slaAckDueAt` while `status === 'open'`) flags the ticket `slaBreached: true` at the top of `/admin/dashboard` and cannot be silently cleared by editing client timestamps.
+
+#### `US-55` — Borrower 1-Click Atomic Emergency Access Kill-Switch & Closed-Loop Support-to-Backlog Triage
+**As a** `business_owner` — and as an `operations_admin` governing platform quality — **I want** an atomic `"Revoke All External Access"` kill-switch in `/settings` (`src/pages/shared/SettingsPage.tsx`) and structured root-cause tagging on resolved tickets (`src/pages/admin/AdminDashboard.tsx`), **so that** a company can freeze all external data exposure instantaneously in an emergency and recurring support friction feeds directly into engineering fixes.
+- **BDD Acceptance Criteria:**
+  - **Given** a `business_owner` with active lender `AccessGrant`s, investor diligence grants, shared `BusinessPlanRecord` recipients, shared `Collateral` items, active banker magic links, and active `CollaboratorAuthorization`s, **when** they confirm the `"Emergency: Revoke All External Access"` dialog (`POST /api/security/revoke-all-access`), **then** `server.ts` revokes 100% of those grants atomically in a single transaction, invalidates subsequent grantee reads/downloads immediately (`HTTP 403` / redacted teaser), emits an immutable `AuditLog` receipt listing total revoked grants by category, and notifies affected grantees of consent withdrawal.
+  - **Given** an `operations_admin` resolving a `SupportTicket`, **when** they assign a mandatory `rootCauseCategory` and optional `linkedBacklogCandidate`, **then** `/admin/dashboard` aggregates top weekly ticket drivers to prioritize stories in `ai-team/BACKLOG.json`.
+- **Edge Cases & Negative Controls:**
+  - Non-owner roles (`partner`, `lender`, `investor`, or unauthorized org members) calling `POST /api/security/revoke-all-access` receive HTTP `403`.
+  - Requiring explicit confirmation dialog prevents accidental single-misclick mass revocation (`AGENTS.md` Invariant 5).
+
+---
+
+## 5. Master Test Case Catalog (`TC-01`–`TC-66`)
+
+### 5.1 Verified Baseline Test Suite (`TC-01`–`TC-44` + `TC-A11Y`)
 
 | Test ID | Story / Req | Category | Preconditions & Inputs | Execution Steps | Expected Observable Result | Automated Reference |
 |---|---|---|---|---|---|---|
@@ -541,7 +876,34 @@ stateDiagram-v2
 | `TC-43` | `US-30` | Unit / ISO 4217 | Valid (`CHF`, `EUR`, `TND`, `usd`) vs invalid/null | Run `isValidCurrencyCode` & `formatIntlCurrency` | Rejects malformed; returns `'—'` without defaulting to CHF/USD | `tests/currenciesAndClassification.test.ts` |
 | `TC-44` | `US-30` | Mutation | Return `'CHF 0'` instead of `'—'` | Run `npm run ai:mutate` (`MUT-ISO4217-FALLBACK`) | Target test suite MUST fail (KILLED) | `ai-team/mutation-catalog.json` |
 
-*(Plus `TC-A11Y` / `GBFP-003`: Verified bilingual `EN`/`FR` `aria-live="polite"` status banner, `scope="col"` headers, and `LanguageContext` self-healing in `tests/securityAndGovernanceInvariants.test.ts` + live Chrome browser E2E QA.)*
+*(Plus `TC-A11Y` / `GBFP-003`: Verified bilingual `EN`/`FR` `aria-live="polite"` status banner, `scope="col"` headers, explicit ISO 4217 currency code display, unauthenticated fresh-context default, WCAG form labeling, and `LanguageContext` self-healing in `tests/securityAndGovernanceInvariants.test.ts`, `tests/currenciesAndClassification.test.ts`, and live Chrome browser E2E QA.)*
+
+### 5.2 `10/10` Commercial, GTM & Full-Lifecycle Expansion Test Suite (`TC-45`–`TC-66`)
+
+| Test ID | Story / Pillar | Category | Preconditions & Inputs | Execution Steps | Expected Observable Result | Target Verification Suite |
+|---|---|---|---|---|---|---|
+| `TC-45` | `US-34` (P1: Product) | Unit + API / Ingestion | French `FEC` / Bexio CSV in `EUR` + currency mismatch payload + SME AI draft pre-fill | Call `POST /api/diagnostics/import-accounting` & SME draft pre-fill; inspect lender candidate state | Valid `FEC` maps & reconciles `FinancialYearRecord`; mismatched currency returns `400`; SME pre-fill sets `borrower_attested` and NEVER `'validated'` | `tests/diagnosticAdvisoryAndCalculators.test.ts` + `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-46` | `US-35` (P1: Product) | E2E / Maker-Checker | Endorsed `GuaranteeApplication` + accepted `FinancingOffer` with `1` pending mandatory CP | Guarantee Fund issues `GuaranteeCertificate`; bank attempts `Loan` activation before & after CP completion | `Loan` booking blocked (`409`) while CP pending or certificate expired; `credit_analyst` waiver denied (`403`); succeeds once committee satisfies/waives CPs | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-47` | `US-36` (P2: Biz Model) | API / Entitlements | `free_core` SME; `partner_starter_1_client` CPA (1 active client); `lender` with `1` AI credit + timeout simulation | SME submits `FinancingApplication`; CPA invites 2nd client; Lender runs 1 valid + 1 failed + 1 cached SHA Gemini extraction | SME submits at `0` fee (`200`); CPA 2nd invite returns `402` keeping 1st client editable; failed/duplicate extraction does NOT debit AI credit; XLSX fallback works at `0` credits | `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-48` | `US-37` (P2: Biz Model) | Compliance / Fee Guard | Equity `InvestmentOpportunity` + `%` success fee; `FR` debt fee with active vs. expired `ORIAS_IOBSP` license | Attempt to attach `percentage_success_fee` via admin/API | Equity `%` fee blocked (`422 REGULATORY_FEE_BLOCKED`, flat VDR SaaS enforced); expired `ORIAS` license fails closed to SaaS-only; non-admin edit denied (`403`) | `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-49` | `US-38` (P3: Market) | API / Liquidity | `CH` (`live_marketplace`, `4` active matched lenders + `1` suspended) vs `readiness_export_only` / `0`-match query | Call `GET /api/marketplace/liquidity-check` and inspect wizard submission state | Suspended lender excluded (`matchedCount: 4`); zero bank names leaked; `0`-match / non-live corridor disables blind broadcast and routes to Credit Memo PDF export | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-50` | `US-39` (P3: Market) | Unit / Basel III FX | Verified `70%` `EUR 1M` guarantee vs. `isDemo: true` programme vs. `USD` cap without `explicitFxRate` | Run `calculateGuaranteeExposure` with RWA illustration options | Verified `EUR` outputs `EUR 700k` covered / `EUR 300k` uncovered + disclaimer; demo or unverified returns `indicativeRwaReductionPct: null`; cross-currency without FX blocked | `tests/riskGuaranteeAndExpansion.test.ts` |
+| `TC-51` | `US-40` (P4: Competitors) | E2E / Isolation | Company with `FinancialPassportSnapshot v1` shared with Commercial Bank A & Leasing Co B | Attach Passport `v1` in 3 clicks; Bank A adds private haircut & notes; borrower edits live draft `v2` | Leasing Co B sees zero trace of Bank A; Bank A's `FeatureSnapshot` remains pinned to immutable Passport `v1` despite draft `v2` edits | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-52` | `US-41` (P4: Competitors) | Security / Magic Link | Bilingual Credit Memo export + Off-Platform Banker Magic Link (`@bank.ch` vs `@gmail.com` vs revoked token) | Generate magic link; attempt claim from `@gmail.com`, `@bank.ch` before `AccessGrant`, and after revocation | `@gmail.com` rejected (`403`); `@bank.ch` sees `publicTeaser` only until borrower approves `AccessRequest`; revoked token rejected immediately (`403`) | `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-53` | `US-42` (P5: Acquisition) | Unit + E2E / PLG | Visitor enters `CHF 400k` / `70%` in Guarantee Calculator + malformed negative/non-ISO storage tamper case | Complete `/auth/sign-up` from tool handoff CTA | Valid `CHF 400k` pre-hydrates new workspace draft with `CHF`; malformed/non-ISO handoff discarded safely without `CHF`/`USD` silent fallback | `tests/diagnosticAdvisoryAndCalculators.test.ts` + `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-54` | `US-43` (P5: Acquisition) | SEO + Privacy | `GET /sitemap.xml` & public calculator meta; registration with `?utm_source=cpa&email=leak@corp.ch` & consent `'denied'` | Fetch SEO endpoints; complete registration and inspect `dataLayer` + `Organization.acquisitionSource` | Valid XML sitemap + `hreflang` meta tags; `gtag` does not fire under `'denied'`; `@` email/PII stripped from `acquisitionSource` | `tests/securityAndGovernanceInvariants.test.ts` + `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-55` | `US-44` (P6: Onboarding) | Unit / Express Math | 6-Number Express Diagnostic (`ebitda: 360k`, `cfads: null` vs `cfads: 270k`, `DS: 150k`) -> toggle to 47-field statutory | Run Express evaluation and promote to Full Statutory mode | `cfads: null` yields `DSCR: null` (`'Missing CFADS'`, zero EBITDA substitution); `cfads: 270k` yields `1.80x` badged `'express_preliminary'`; promotion preserves all 6 values losslessly | `tests/diagnosticAdvisoryAndCalculators.test.ts` |
+| `TC-56` | `US-45` (P6: Onboarding) | Functional / UX | Lender/Investor signup with custom mandate (`minTicket > maxTicket` negative check + valid custom sectors); first `investor` login | Submit signup mandate & mount `FirstLoginWelcomeModal` for `portalRole="investor"` | Invalid ticket bounds rejected (`400`); custom mandate persists without hardcoded sector overwrite; `investor` `GuideRole` renders 4 tailored guided routes | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-57` | `US-46` (P7: Activation) | API / Telemetry | Fresh non-demo SME, CPA, Lender, and Investor accounts crossing activation thresholds twice; seeded demo account check | Trigger qualifying actions twice; query admin cohort funnel & `analytics.ts` sanitizer | Each `*_activated` timestamp stamps once (idempotent); `isDemo` orgs excluded from live cohort conversion; zero PII/amounts in events | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-58` | `US-47` (P7: Activation) | Lifecycle / SLA | SME with `balanceSheetBalanced: false`; `AccessRequest` pending `25h`, `73h`, and `96h`; withdrawn application | Run `LifecycleUnblockerEngine` & inspect `BusinessDashboard` `nextAction` | Unbalanced sheet renders 1-click CPA invite action; reminders fire at `24h` and `72h` then cap at `2`; withdrawn application sends `0` nudges | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-59` | `US-48` (P8: Retention) | E2E / Covenants | Active `CHF` `Loan` (`covenantDscrMin: 1.20`); Q1 filing `DSCR 1.30x` (`CHF`), Q2 `DSCR 1.05x` (`CHF`), Q3 wrong currency (`EUR`) | Submit quarterly covenant filings via `POST /api/loans/:loanId/covenant-filings` | Q1 marks `'compliant'` & refreshes Passport freshness; Q2 auto-creates `high` `PortfolioAlert` in `CHF`; Q3 `EUR` mismatch rejected (`400`) | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-60` | `US-49` (P8: Retention) | Unit + API / Watchdog | Vault cert, `AccessGrant`, and `GuaranteeCertificate` expiring at `+29d`, `+6d`, and `-1d` | Run `ExpiryWatchdogService` & attempt grantee access on `-1d` expired grant | Generates `30d` & `7d` renewal alerts; never auto-extends `AccessGrant` without owner click; `-1d` grant immediately blocks grantee access (`403`) | `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-61` | `US-51` (P9: Training) | AI Governance + Env | Uncalibrated `credit_analyst` (`aiCalibrationCompletedAt: null`); production env (`VITE_ENABLE_DEMO_SWITCHER=false`) | Attempt live candidate review before & after 3-item drill; call `POST /api/auth/demo-session` in prod mode | Uncalibrated review blocked (`428 AI_CALIBRATION_REQUIRED`); passing 3-item drill unlocks review + logs `AuditLog`; prod mode rejects `/api/auth/demo-session` (`403`) | `tests/apiSecurityAndEdgeCases.e2e.test.ts` + `tests/securityAndGovernanceInvariants.test.ts` |
+| `TC-62` | `US-50`/`51` (P9: Training) | UI / i18n / Directory | Diagnostic with `Missing CFADS` in `EN` & `FR`; verified certified CPA vs unverified/suspended CPA | Open inline micro-coaching drawer without saving form; query Expert Directory | Bilingual `EN`/`FR` CFADS drawer renders without losing unsaved form state; only verified certified CPA displays `Verified Certified Partner` badge in directory | `tests/diagnosticAdvisoryAndCalculators.test.ts` |
+| `TC-63` | `US-52` (P10: Referrals) | Security / B2B2B Invite | Verified CPA stages client invite (`72h` single-use token); CPA tries submitting `FinancingApplication` pre-claim | Attempt pre-claim loan submission as CPA; claim as SME owner; replay used token | Pre-claim submission denied (`403`); SME claim assigns 100% org ownership to SME + scopes `CollaboratorAuthorization` (`canAccessConfidentialDocs: false` default); token replay denied (`400`) | `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-64` | `US-53` (P10: Referrals) | Privacy / Fallback | Bank A declines `APP-1` (`collateral_shortfall` + private analyst note); borrower consents to share with Leasing Co B | Inspect fallback recommendations & Leasing Co B workspace payload post-consent | Recommends matching Guarantee & Leasing options; zero data sent before borrower click; Leasing Co B receives Passport but ZERO trace of Bank A's name, decline, or notes | `tests/multiPortalWorkflows.e2e.test.ts` |
+| `TC-65` | `US-55` (P11: Support) | Security / Kill-Switch | SME with active lender `AccessGrant`, investor grant, shared `BusinessPlanRecord`, shared `Collateral`, magic link, and CPA auth | Non-owner calls `revoke-all-access` (`403`); `business_owner` executes `POST /api/security/revoke-all-access` | Non-owner denied (`403`); owner call atomically revokes 100% of external grants/shares/links in 1 transaction; immediate grantee download/view returns `403`/teaser; `AuditLog` receipt recorded | `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
+| `TC-66` | `US-54` (P11: Support) | Security / SLA | Tier-1 AI prompt probing vault financials; Tier-2 admin reading confidential dossier without `SupportDiagnosticGrant`; Sev-1 ticket `+16m` unacknowledged | Execute adversarial Tier-1 prompt, unconsented Tier-2 read, consented `120m` read, and SLA timer check | Tier-1 has zero confidential store binding; unconsented Tier-2 read denied (`403`); consented read auto-expires at `120m` with `AuditLog`; `+16m` Sev-1 ticket flags `slaBreached: true` | `tests/apiSecurityAndEdgeCases.e2e.test.ts` |
 
 ---
 
@@ -549,31 +911,31 @@ stateDiagram-v2
 
 | Category | Standard | Requirement | Verification Mechanism |
 |---|---|---|---|
-| **Security & Tenant Isolation** | OWASP ASVS v4.0.3 / API Top 10 | Enforce `organizationId` scoping, `AccessGrant` redaction, maker/checker RBAC, HMAC session tokens, 10 MB upload cap, allowlisted MIME/extension, `.private-uploads` isolation. | `devsec` read-only gate + `tests/securityAndGovernanceInvariants.test.ts` + HTTP RBAC suite (Phase 2) |
-| **AI Governance & Safety** | EU AI Act / NIST AI RMF 1.0 / OWASP LLM Top 10 | `GEMINI_API_KEY` strictly server-side; nullable non-hallucinating schemas; mandatory human review (`needs_review`/`pending_review`); prompt-injection separation; deterministic `xlsx`/CSV fallback. | `tests/securityAndGovernanceInvariants.test.ts` + `compliance-reviewer` |
-| **Model Risk & Underwriting** | Basel III / EBA Loan Origination / SR 11-7 | Strict CFADS DSCR; interest-bearing Debt/Equity; entity separation; point-in-time `FeatureSnapshot` binding; explicit heuristic disclaimers until trained ML validation completes. | `tests/financialCalculations.test.ts`, `tests/riskGuaranteeAndExpansion.test.ts`, `MUT-DSCR-GUARD` |
-| **Monetary Discipline** | ISO 4217 | Explicit 3-letter codes on all monetary records; `'—'` when missing; zero silent FX conversions. | `tests/currenciesAndClassification.test.ts`, `MUT-ISO4217-FALLBACK` |
-| **Privacy & Data Protection** | GDPR / Swiss FADP | Explicit consent & immediate revocation; 100% synthetic/fictional demo fixtures; zero real PII, credentials, or tokens in logs or `AuditLog`. | `compliance-reviewer` + `AccessGrant` lifecycle |
-| **Accessibility & i18n** | WCAG 2.2 AA | Keyboard navigation, visible focus states, semantic headings, `aria-live` async announcements, color-plus-text badges, bilingual `EN`/`FR` via `useLanguage().tr(en, fr)`. | `ux-reviewer` + `frontend-builder` |
-| **Maintainability & Portability** | ISO/IEC 25010 | Anti-monolith extraction (`server.ts`, large portal pages), DRY primitive reuse, isolated `DataStoreAdapter` (`server/store.ts`). | `code-reviewer` (read-only) + `npm run lint` |
-| **Traceability & Anti-Vacuity** | ISO/IEC/IEEE 29148 | Every `REQ-*` row maps ADR → source symbol → executable test; raise-only floors (`ai-team/metric-floors.json`) + `os.tmpdir()` mutations. | `npm run ai:gates` (`check_doc_citations.mjs`, `check_gate_test_floor.mjs`, `mutation_probe.mjs`) |
+| **Security & Tenant Isolation** | OWASP ASVS v4.0.3 / API Top 10 | Enforce `organizationId` scoping, `AccessGrant` redaction, atomic 1-click Emergency Access Kill-Switch (`US-55`), maker/checker RBAC, OIDC/MFA + HMAC session tokens, 10 MB upload cap, allowlisted MIME/extension, `.private-uploads` isolation, and `VITE_ENABLE_DEMO_SWITCHER=false` in production. | `devsec` read-only gate + `tests/securityAndGovernanceInvariants.test.ts` + `tests/apiSecurityAndEdgeCases.e2e.test.ts` (`TC-01`–`TC-16`, `TC-61`, `TC-65`) |
+| **AI Governance & Human Competence** | EU AI Act (Art. 14) / NIST AI RMF 1.0 / OWASP LLM Top 10 | `GEMINI_API_KEY` strictly server-side; nullable non-hallucinating schemas; two-tier `borrower_attested` vs `bank_validated` separation; mandatory 3-candidate analyst calibration gate (`US-51`); mandatory `overrideReason` on edits; prompt-injection isolation; deterministic `xlsx`/CSV/`FEC` fallback. | `tests/securityAndGovernanceInvariants.test.ts` + `tests/apiSecurityAndEdgeCases.e2e.test.ts` (`TC-17`–`TC-21`, `TC-45`, `TC-61`) + `compliance-reviewer` |
+| **Model Risk, Capital & Underwriting** | Basel III / CRR III / EBA Loan Origination / SR 11-7 | Strict CFADS DSCR (including Express 6-field mode); interest-bearing Debt/Equity; entity separation; immutable `FinancialPassportSnapshot` & `FeatureSnapshot` binding; indicative guarantee RWA-relief disclaimers (`US-39`); CP closing room gate (`US-35`). | `tests/financialCalculations.test.ts`, `tests/riskGuaranteeAndExpansion.test.ts`, `MUT-DSCR-GUARD` (`TC-22`–`TC-33`, `TC-46`, `TC-50`, `TC-51`, `TC-55`) |
+| **Commercial & Licensing Compliance** | MiFID II / EU ECSPR / ORIAS `IOBSP` / FINMA / SEC | Zero borrower upfront application paywalls; programmatic `FeeComplianceGuardrail` blocking unlicensed `%` securities/equity placement fees and gating debt origination bps to verified licensed jurisdictions (`US-36`, `US-37`); anti-kickback referral credit rules (`US-53`). | `compliance-reviewer` + `tests/apiSecurityAndEdgeCases.e2e.test.ts` (`TC-47`, `TC-48`, `TC-64`) |
+| **Operational Resilience & Support SLAs** | EU DORA (2022/2554) / SOC 2 / ISO 27001 | PostgreSQL / Cloud Firestore `DataStoreAdapter` with row-level tenant isolation and encrypted backups; Tier-1 zero-PII RAG isolation; consented `<= 120m` Tier-2 diagnostic grants; contractual SLA timers (`Sev-1 < 15m`, `Sev-2 < 1–2h`). | `tests/apiSecurityAndEdgeCases.e2e.test.ts` (`TC-66`) + production deployment gate |
+| **Monetary Discipline** | ISO 4217 | Explicit 3-letter codes (`currencyDisplay: 'code'`) on all monetary records, calculators, handoffs, invoices, and covenant filings; `'—'` when missing; zero silent FX conversions. | `tests/currenciesAndClassification.test.ts`, `MUT-ISO4217-FALLBACK` (`TC-36`, `TC-39`, `TC-43`, `TC-44`, `TC-53`, `TC-59`) |
+| **Privacy, Consent & Attribution** | GDPR / Swiss FADP | Explicit `AccessGrant` consent & instant revocation; zero adverse-signaling leakage on declined-deal fallback (`US-53`); consent-gated analytics & `FORBIDDEN_PARAM_KEYS` PII stripping (`US-43`, `US-46`); 100% synthetic demo fixtures. | `compliance-reviewer` + `tests/apiSecurityAndEdgeCases.e2e.test.ts` (`TC-11`–`TC-14`, `TC-54`, `TC-57`, `TC-64`, `TC-65`) |
+| **Accessibility, i18n & PLG SEO** | WCAG 2.2 AA / Technical SEO | Keyboard navigation, explicit `htmlFor`/`id`/`name`/`autoComplete`, `aria-live` announcements, bilingual `EN`/`FR` parity (`hreflang`, ARIA landmarks, inline micro-coaching), dynamic `sitemap.xml`, and `LCP < 2.0s` on public PLG tools. | `ux-reviewer` + `tests/securityAndGovernanceInvariants.test.ts` (`TC-A11Y`, `TC-54`, `TC-62`) + live Chrome E2E QA |
+| **Maintainability & Portability** | ISO/IEC 25010 | Modular domain services, DRY UI primitives, core-vs-ecosystem navigation hierarchy (`REQ-P01-01`), isolated `DataStoreAdapter` (`server/store.ts`) and `OpenBankingCashFlowAdapter`. | `code-reviewer` (read-only) + `npm run lint` + `npm run build` |
+| **Traceability & Anti-Vacuity** | ISO/IEC/IEEE 29148 | Every `REQ-*` row maps ADR → source symbol → executable test; raise-only metric floors (`ai-team/metric-floors.json`) + `os.tmpdir()` anti-vacuity mutations (`ai-team/mutation-catalog.json`). | `npm run ai:gates` (`check_doc_citations.mjs`, `check_gate_test_floor.mjs`, `mutation_probe.mjs`) |
 
 ---
 
-## 7. Phased Release & Production Hardening Roadmap
+## 7. Phased Release & `10/10` Execution Roadmap
 
-1. **Release 1 — Validated Prototype & Governance Baseline (Complete):**
-   - Full 5-portal React 19 UI, 109 Express API routes, deterministic engines, Gemini Document Intelligence + `xlsx` fallback, 14-role / 12-stage AI engineering team, `21/21` baseline Node 24 tests, `4/4` killed mutations, and `14/14` verified traceability rows.
-2. **Release 2 — Pilot Hardening & Automated API/E2E Suite (In Backlog: `GBFP-001`–`GBFP-003`):**
-   - `GBFP-001`: Cross-currency mismatch blocking/warning inside `reconcileSourcesUses`.
-   - `GBFP-002`: Mandatory server-side `analystOverrideReason` validation on `'edited'` AI-extracted candidates.
-   - `GBFP-003`: Bilingual `EN`/`FR` WCAG 2.2 AA `aria-live` announcements on Lender Case Detail extraction review table.
-   - Expand `tests/` with live Express HTTP integration tests covering `TC-01`, `TC-02`, `TC-07`, `TC-11`–`TC-14`, `TC-16`, `TC-21`, `TC-32`, `TC-34`, and `TC-40` on isolated ports `3101–3199`.
-3. **Release 3 — Regulated Institutional Production:**
-   - Replace `.demo-db.json` with Cloud Firestore / PostgreSQL `DataStoreAdapter` implementation.
-   - Verify OIDC / Firebase Auth ID tokens + MFA on every request and remove Demo Role Switcher in production builds.
-   - Connect live KYB/KYC, credit bureau, payment, and regulated FX feeds via `ai-integrations-builder`.
-   - Execute independent penetration testing, jurisdictional legal/data-residency review, and formal SR 11-7 credit model validation.
+1. **Release 1 — Validated Multi-Portal Prototype & Governance Baseline (Complete):**
+   - Full 5-portal React 19 UI (54 routes), 109 Express API routes, deterministic financial/risk/guarantee/expansion engines, Gemini Document Intelligence + `xlsx` fallback, and 14-role / 12-stage AI engineering team (`AGENTS.md`).
+2. **Release 2 — E2E Security/RBAC Hardening, ISO 4217 Clarity & WCAG Live Browser QA (Complete):**
+   - Delivered `GBFP-001`–`GBFP-003`, `44/44` passing Node 24 unit/integration/HTTP E2E tests (`TC-01`–`TC-44` + `TC-A11Y`), `6/6` (100%) killed anti-vacuity mutations, `26/26` verified traceability rows, explicit ISO 4217 code display, unauthenticated fresh-context default, full WCAG form labeling, and zero-error live Chrome E2E verification.
+3. **Release 3A — `10/10` PLG Acquisition, Express Onboarding, Activation & Emergency Trust Controls (`< 2 Weeks`):**
+   - Implement `US-42` (Calculator-to-Signup state handoff), `US-43` (SEO metadata/`sitemap.xml` + zero-PII attribution), `US-44` (6-Number Express Diagnostic `< 2 min` TTFV), `US-45` (Interactive Mandate Calibrator + `investor` `GuideRole`), `US-46`/`US-47` (Persona Activation State Machine & automated unblockers), `US-50` (Inline CFADS/reconciliation micro-coaching + `VITE_ENABLE_DEMO_SWITCHER=false` prod guard), and `US-55` (1-click Emergency Access Kill-Switch), verified by `TC-53`–`TC-58`, `TC-62`, and `TC-65`.
+4. **Release 3B — `10/10` Fiduciary B2B2B Flywheel, Accounting Ingestion, Portable Passport & Commercial Entitlements (`Days 30–60`):**
+   - Implement `US-34` (`FEC`/Bexio/Xero/QuickBooks import + `borrower_attested` AI pre-fill), `US-36`/`US-37` (Multi-sided SaaS entitlements, CPA seat tiers, metered AI credits & `FeeComplianceGuardrail`), `US-38`/`US-39` (Corridor launch governance, `>= 3` Liquidity Density Matcher & Basel III RWA-relief illustration), `US-40`/`US-41` (Portable SME Financial Passport & Co-Branded Credit Memo PDF with banker magic link), and `US-51`–`US-53` (EU AI Act analyst calibration drill, Certified CPA Directory, bidirectional CPA<->SME invites & consented decline-fallback routing), verified by `TC-45`, `TC-47`–`TC-52`, `TC-61`, `TC-63`, and `TC-64`.
+5. **Release 3C — `10/10` Regulated Production Stack, Closing Room, Quarterly Covenant Retention & 4-Tier Support SLAs (`Days 60–90`):**
+   - Replace `.demo-db.json` with PostgreSQL / Cloud Firestore `DataStoreAdapter`, OIDC + MFA auth, KMS vault encryption, and live KYB/Open-Banking adapters; implement `US-35` (Guarantee Fund Counter-Underwriting Queue & Pre-Disbursement CP Closing Room), `US-48`/`US-49` (Quarterly Digital Covenant & DSCR compliance loop + `60/30/7-day` Expiry Watchdog + CPA Sector-Benchmark Digest), and `US-54` (4-Tier Contextual Support Desk & Sev-1/2/3 SLA escalation engine), verified by `TC-46`, `TC-59`, `TC-60`, `TC-66`, independent penetration testing, DORA audit, and SR 11-7 credit model validation.
 
 ---
 

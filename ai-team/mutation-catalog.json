@@ -48,6 +48,38 @@
       "search": "  if (input.capAmount !== null && isValidCurrencyCode(currency) && isValidCurrencyCode(capCurrency) && capCurrency !== currency) {",
       "replace": "  if (false && input.capAmount !== null && isValidCurrencyCode(currency) && isValidCurrencyCode(capCurrency) && capCurrency !== currency) {",
       "testFile": "tests/riskGuaranteeAndExpansion.test.ts"
+    },
+    {
+      "id": "MUT-EXPRESS-CFADS",
+      "description": "Substitutes EBITDA when CFADS is null inside 6-Number Express Diagnostic",
+      "targetFile": "src/services/accountingImportEngine.ts",
+      "search": "  if (input.cfads === null || input.cfads === undefined) {\n    warnings.push('Missing CFADS: DSCR strictly requires Cash Flow Available for Debt Service (EBITDA is never substituted).');\n  } else {",
+      "replace": "  if (false && (input.cfads === null || input.cfads === undefined)) {\n    warnings.push('Missing CFADS');\n  } else {\n    input = { ...input, cfads: input.cfads ?? input.ebitda };",
+      "testFile": "tests/tenOutOfTenEngines.test.ts"
+    },
+    {
+      "id": "MUT-FEE-GUARDRAIL",
+      "description": "Allows unlicensed percentage placement fees on equity/securities without MiFID II / ECSPR license",
+      "targetFile": "src/services/commercialGovernanceEngine.ts",
+      "search": "  if (proposal.accountType === 'investor' || SECURITIES_INSTRUMENTS.has(proposal.instrumentType)) {\n    if (!activeLicense) {",
+      "replace": "  if (false && (proposal.accountType === 'investor' || SECURITIES_INSTRUMENTS.has(proposal.instrumentType))) {\n    if (!activeLicense) {",
+      "testFile": "tests/tenOutOfTenEngines.test.ts"
+    },
+    {
+      "id": "MUT-MAGICLINK-WEBMAIL",
+      "description": "Bypasses consumer webmail domain rejection on institutional banker magic links",
+      "targetFile": "src/services/passportAndLifecycleEngine.ts",
+      "search": "  if (CONSUMER_WEBMAIL_DOMAINS.has(domain)) return false;",
+      "replace": "  if (false && CONSUMER_WEBMAIL_DOMAINS.has(domain)) return false;",
+      "testFile": "tests/tenOutOfTenEngines.test.ts"
+    },
+    {
+      "id": "MUT-COVENANT-CURRENCY",
+      "description": "Bypasses ISO 4217 loan-to-filing currency match check on quarterly covenant compliance",
+      "targetFile": "src/services/passportAndLifecycleEngine.ts",
+      "search": "  if (!isValidCurrencyCode(filingCur) || filingCur !== loanCur) {",
+      "replace": "  if (!isValidCurrencyCode(filingCur)) {",
+      "testFile": "tests/tenOutOfTenEngines.test.ts"
     }
   ]
 }

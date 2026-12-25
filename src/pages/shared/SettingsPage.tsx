@@ -32,6 +32,61 @@ export const SettingsPage: React.FC = () => {
   const [riskAppetiteInput, setRiskAppetiteInput] = useState<string>(activeOrg?.mandate?.riskAppetite || 'moderate');
 
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [killSwitchConfirmOpen, setKillSwitchConfirmOpen] = useState(false);
+  const [supportSubject, setSupportSubject] = useState('');
+  const [supportSeverity, setSupportSeverity] = useState<'sev1' | 'sev2' | 'sev3'>('sev2');
+  const [supportDesc, setSupportDesc] = useState('');
+
+  const handleTriggerEmergencyKillSwitch = async () => {
+    try {
+      const res = await apiRequest<{
+        revokedSummary: {
+          accessGrants: number;
+          businessPlanShares: number;
+          collateralShares: number;
+          magicLinks: number;
+          collaboratorAuthorizations: number;
+        };
+      }>('/api/security/revoke-all-access', {
+        method: 'POST',
+        body: JSON.stringify({ confirmRevokeAll: true }),
+      });
+      const s = res.revokedSummary;
+      toast(
+        tr(
+          `Emergency Kill-Switch complete: revoked ${s.accessGrants} institution grant(s), ${s.collaboratorAuthorizations} advisor mandate(s), and ${s.businessPlanShares + s.collateralShares + s.magicLinks} shared link(s).`,
+          `Coupe-circuit exécuté : ${s.accessGrants} accès établissement(s), ${s.collaboratorAuthorizations} mandat(s) conseil et ${s.businessPlanShares + s.collateralShares + s.magicLinks} partage(s) révoqués.`
+        ),
+        'success'
+      );
+      setKillSwitchConfirmOpen(false);
+    } catch {
+      setKillSwitchConfirmOpen(false);
+    }
+  };
+
+  const handleOpenSupportTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/support/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          severity: supportSeverity,
+          category: 'workspace_context',
+          subject: supportSubject,
+          description: supportDesc,
+        }),
+      });
+      setSupportSubject('');
+      setSupportDesc('');
+      toast(
+        tr('Contextual support ticket logged with contractual SLA timer.', 'Ticket support contextuel enregistré avec suivi SLA.'),
+        'success'
+      );
+    } catch {
+      // handled
+    }
+  };
 
   useEffect(() => {
     if (activeUser) {
@@ -476,6 +531,92 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Plan Entitlements, Contextual Support Desk & Borrower Emergency Kill-Switch (US-36, US-54, US-55) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-base font-semibold text-[#10233F]">
+                {tr('Plan Entitlements & Trust Controls', 'Abonnement, quotas & sécurité des accès')}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                {tr('Active Tier:', 'Offre active :')}{' '}
+                <strong className="font-mono text-[#10233F]">{activeOrg?.planTier || 'free_core'}</strong>
+                {activeOrg?.accountType === 'lender' && (
+                  <>
+                    {' · '}
+                    {tr('AI Spreading Credits:', 'Crédits d’extraction IA :')}{' '}
+                    <strong className="font-mono text-[#10233F]">{activeOrg?.aiSpreadingCreditsRemaining ?? 25}</strong>
+                  </>
+                )}
+              </p>
+            </div>
+            {activeOrg?.accountType === 'business' && (
+              <button
+                type="button"
+                onClick={() => setKillSwitchConfirmOpen(true)}
+                className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800"
+              >
+                {tr('Emergency: Revoke All External Access', 'Urgence : Révoquer tous les accès externes')}
+              </button>
+            )}
+          </div>
+
+          <form onSubmit={handleOpenSupportTicket} className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label htmlFor="sup-severity" className="block text-xs font-medium text-slate-700 mb-1">
+                {tr('Support SLA Severity', 'Sévérité SLA Support')}
+              </label>
+              <select
+                id="sup-severity"
+                name="severity"
+                value={supportSeverity}
+                onChange={(e) => setSupportSeverity(e.target.value as 'sev1' | 'sev2' | 'sev3')}
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+              >
+                <option value="sev1">{tr('Sev-1 (< 15m · Security / Access)', 'Sev-1 (< 15 min · Sécurité / Accès)')}</option>
+                <option value="sev2">{tr('Sev-2 (< 1–2h · Underwriting / AI)', 'Sev-2 (< 1–2h · Crédit / IA)')}</option>
+                <option value="sev3">{tr('Sev-3 (< 24h · General)', 'Sev-3 (< 24h · Général)')}</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="sup-subject" className="block text-xs font-medium text-slate-700 mb-1">
+                {tr('Ticket Subject', 'Objet du ticket')}
+              </label>
+              <input
+                id="sup-subject"
+                name="subject"
+                type="text"
+                required
+                value={supportSubject}
+                onChange={(e) => setSupportSubject(e.target.value)}
+                placeholder={tr('Describe issue...', 'Décrivez le besoin...')}
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              />
+            </div>
+            <div>
+              <label htmlFor="sup-desc" className="block text-xs font-medium text-slate-700 mb-1">
+                {tr('Context / Details', 'Contexte / Détails')}
+              </label>
+              <input
+                id="sup-desc"
+                name="description"
+                type="text"
+                required
+                value={supportDesc}
+                onChange={(e) => setSupportDesc(e.target.value)}
+                placeholder={tr('Zero raw PII required', 'Aucune donnée sensible requise')}
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#10233F] rounded-lg hover:bg-[#183256]"
+            >
+              {tr('Open Contextual Ticket', 'Ouvrir un ticket contextuel')}
+            </button>
+          </form>
+        </div>
+
         {/* Data Export, Delete Placeholder & Demo Reset */}
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
           <h2 className="font-display text-base font-semibold text-[#10233F]">
@@ -519,6 +660,19 @@ export const SettingsPage: React.FC = () => {
             </button>
           </div>
         </div>
+
+        <ConfirmModal
+          open={killSwitchConfirmOpen}
+          title={tr('Emergency: Revoke All External Access Immediately?', 'Urgence : Révoquer immédiatement tous les accès externes ?')}
+          description={tr(
+            'This atomically revokes 100% of active bank AccessGrants, investor diligence grants, shared Business Plan links, shared Collateral permissions, banker magic links, and advisor CollaboratorAuthorizations in a single audited transaction.',
+            'Cette action révoque instantanément 100 % des AccessGrants bancaires, accès investisseurs, partages de Business Plan, sûretés partagées, liens banquiers et mandats conseils avec trace AuditLog immuable.'
+          )}
+          confirmLabel={tr('Revoke all external access now', 'Révoquer tous les accès maintenant')}
+          danger
+          onCancel={() => setKillSwitchConfirmOpen(false)}
+          onConfirm={handleTriggerEmergencyKillSwitch}
+        />
 
         <ConfirmModal
           open={resetConfirmOpen}

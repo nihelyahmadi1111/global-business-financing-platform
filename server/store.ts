@@ -63,11 +63,20 @@ class LocalJsonDemoStore implements DataStoreAdapter {
             'collaborationOpportunities',
             'documentRequirementRules',
             'advisoryCases',
+            'guaranteeCertificates',
+            'closingConditions',
+            'jurisdictionLicenses',
+            'financialPassports',
+            'passportMagicLinks',
+            'covenantFilings',
+            'partnerClientInvites',
+            'supportTickets',
+            'supportDiagnosticGrants',
           ];
           for (const key of arrayKeys) {
             if (!Array.isArray(parsed[key])) {
               // @ts-expect-error key is validated array property on DemoDatabase
-              parsed[key] = seedFallback[key];
+              parsed[key] = seedFallback[key] ?? [];
             }
           }
           if (!parsed.expansionOverrides || typeof parsed.expansionOverrides !== 'object') {
@@ -79,7 +88,25 @@ class LocalJsonDemoStore implements DataStoreAdapter {
           if (!parsed.guaranteeConfig) {
             parsed.guaranteeConfig = seedFallback.guaranteeConfig;
           }
-          parsed.users = parsed.users.map((u) => ({ status: 'active' as const, ...u }));
+          parsed.users = parsed.users.map((u) => ({
+            status: 'active' as const,
+            aiCalibrationCompletedAt: u.aiCalibrationCompletedAt === undefined ? '2026-11-01T09:00:00.000Z' : u.aiCalibrationCompletedAt,
+            ...u,
+          }));
+          parsed.organizations = parsed.organizations.map((o) => ({
+            isDemo: o.isDemo ?? true,
+            planTier:
+              o.planTier ??
+              (o.accountType === 'business'
+                ? 'free_core'
+                : o.accountType === 'partner'
+                ? 'partner_practice_10'
+                : o.accountType === 'lender'
+                ? 'institution_saas'
+                : 'investor_discovery'),
+            aiSpreadingCreditsRemaining: o.aiSpreadingCreditsRemaining ?? (o.accountType === 'lender' ? 25 : 0),
+            ...o,
+          }));
           this.cache = parsed;
           return this.cache;
         }
@@ -87,7 +114,26 @@ class LocalJsonDemoStore implements DataStoreAdapter {
     } catch {
       // Fallback cleanly to initial seed if snapshot is unreadable
     }
-    this.cache = createInitialSeedDatabase();
+    const seeded = createInitialSeedDatabase();
+    seeded.users = seeded.users.map((u) => ({
+      ...u,
+      aiCalibrationCompletedAt: u.aiCalibrationCompletedAt === undefined ? '2026-11-01T09:00:00.000Z' : u.aiCalibrationCompletedAt,
+    }));
+    seeded.organizations = seeded.organizations.map((o) => ({
+      ...o,
+      isDemo: o.isDemo ?? true,
+      planTier:
+        o.planTier ??
+        (o.accountType === 'business'
+          ? 'free_core'
+          : o.accountType === 'partner'
+          ? 'partner_practice_10'
+          : o.accountType === 'lender'
+          ? 'institution_saas'
+          : 'investor_discovery'),
+      aiSpreadingCreditsRemaining: o.aiSpreadingCreditsRemaining ?? (o.accountType === 'lender' ? 25 : 0),
+    }));
+    this.cache = seeded;
     this.persistToDisk(this.cache);
     return this.cache;
   }
@@ -111,6 +157,24 @@ class LocalJsonDemoStore implements DataStoreAdapter {
 
   resetToSeed(): DemoDatabase {
     const fresh = createInitialSeedDatabase();
+    fresh.users = fresh.users.map((u) => ({
+      ...u,
+      aiCalibrationCompletedAt: u.aiCalibrationCompletedAt === undefined ? '2026-11-01T09:00:00.000Z' : u.aiCalibrationCompletedAt,
+    }));
+    fresh.organizations = fresh.organizations.map((o) => ({
+      ...o,
+      isDemo: o.isDemo ?? true,
+      planTier:
+        o.planTier ??
+        (o.accountType === 'business'
+          ? 'free_core'
+          : o.accountType === 'partner'
+          ? 'partner_practice_10'
+          : o.accountType === 'lender'
+          ? 'institution_saas'
+          : 'investor_discovery'),
+      aiSpreadingCreditsRemaining: o.aiSpreadingCreditsRemaining ?? (o.accountType === 'lender' ? 25 : 0),
+    }));
     this.cache = fresh;
     this.persistToDisk(fresh);
     return fresh;

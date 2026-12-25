@@ -408,6 +408,38 @@ export const GuaranteeCalculatorPage: React.FC = () => {
                   </tr>
                 </tbody>
               </table>
+
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-slate-600">
+                  {tr(
+                    'Carry this currency and guarantee simulation directly into a free workspace without re-typing.',
+                    'Transférez cette devise et cette simulation directement dans un espace gratuit sans ressaisie.'
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      window.sessionStorage.setItem(
+                        'gbfp_plg_handoff_v1',
+                        JSON.stringify({
+                          sourceTool: 'guarantee_calculator',
+                          currency,
+                          amount: calculation.requestedLoanAmount,
+                          guaranteePct: Number(guaranteePct),
+                          createdAtMs: Date.now(),
+                        })
+                      );
+                    } catch {
+                      // non-fatal
+                    }
+                    window.location.assign('/auth/sign-up?type=business&tool=guarantee_calculator');
+                  }}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#102440] rounded-lg hover:bg-[#183256]"
+                >
+                  {tr('Save & Continue in Free Workspace', 'Enregistrer & Continuer dans un espace gratuit')}
+                </button>
+              </div>
             </div>
           ) : null}
         </div>

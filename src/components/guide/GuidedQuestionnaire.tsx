@@ -138,6 +138,8 @@ export const GuidedQuestionnaire: React.FC = () => {
       ? tr('Bank / Institution Space', 'Espace Établissement / Banque')
       : role === 'partner'
       ? tr('Advisor / Expert Space', 'Espace Conseil / Expert')
+      : role === 'investor'
+      ? tr('Private Capital / Investor Space', 'Espace Capital & Investisseur')
       : tr('Company Space', 'Espace Entreprise');
 
   const stepNum = financingJourney.active

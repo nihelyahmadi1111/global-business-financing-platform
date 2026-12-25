@@ -4,7 +4,10 @@
   "resourcePolicy": {
     "maxConcurrentAgents": 3,
     "maxDbRunners": 2,
-    "portRange": [3101, 3199],
+    "portRange": [
+      3101,
+      3199
+    ],
     "maxDesignReviewPasses": 2,
     "worktreeRoot": "../.worktrees"
   },
@@ -18,7 +21,11 @@
       "builder": "backend-builder",
       "dependsOn": [],
       "needsDb": false,
-      "designReviewPasses": { "requirements": 1, "architect": 1, "ux": 1 },
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
       "verdicts": [
         {
           "from": "INGESTED",
@@ -28,7 +35,11 @@
           "timestamp": "2026-12-25T17:45:00.000Z"
         }
       ],
-      "standards": ["ISO 4217", "EBA Loan Origination", "SR 11-7"],
+      "standards": [
+        "ISO 4217",
+        "EBA Loan Origination",
+        "SR 11-7"
+      ],
       "description": "Reject or emit explicit blocking warning in reconcileSourcesUses when source and use items declare mismatched ISO 4217 currency codes instead of summing raw numbers silently."
     },
     {
@@ -39,7 +50,11 @@
       "builder": "ai-integrations-builder",
       "dependsOn": [],
       "needsDb": true,
-      "designReviewPasses": { "requirements": 1, "architect": 1, "ux": 1 },
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
       "verdicts": [
         {
           "from": "INGESTED",
@@ -49,7 +64,12 @@
           "timestamp": "2026-12-25T17:45:00.000Z"
         }
       ],
-      "standards": ["EU AI Act", "NIST AI RMF 1.0", "SR 11-7", "OWASP ASVS v4.0.3"],
+      "standards": [
+        "EU AI Act",
+        "NIST AI RMF 1.0",
+        "SR 11-7",
+        "OWASP ASVS v4.0.3"
+      ],
       "description": "Enforce server-side validation on POST /api/documents/:docId/candidates/:candId/review so reviewStatus='edited' requires an explicit override reason logged in AuditLog."
     },
     {
@@ -58,9 +78,15 @@
       "status": "AWAITING_PM",
       "priority": "P2",
       "builder": "frontend-builder",
-      "dependsOn": ["GBFP-002"],
+      "dependsOn": [
+        "GBFP-002"
+      ],
       "needsDb": false,
-      "designReviewPasses": { "requirements": 1, "architect": 1, "ux": 1 },
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
       "verdicts": [
         {
           "from": "INGESTED",
@@ -70,8 +96,712 @@
           "timestamp": "2026-12-25T17:45:00.000Z"
         }
       ],
-      "standards": ["WCAG 2.2 AA", "EU AI Act"],
+      "standards": [
+        "WCAG 2.2 AA",
+        "EU AI Act"
+      ],
       "description": "Add aria-live status announcements and paired icon/text review badges in both English and French on the Lender Case Detail document extraction review table."
+    },
+    {
+      "id": "GBFP-004",
+      "prdStory": "US-34",
+      "pillar": "P1: Product Features",
+      "title": "Accounting trial-balance import (FEC/CSV) and two-tier borrower_attested AI pre-fill",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "ai-integrations-builder",
+      "dependsOn": [],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:53.995Z"
+        }
+      ],
+      "standards": [
+        "ISO 4217",
+        "EU AI Act",
+        "Basel III"
+      ],
+      "description": "Support French FEC and Bexio/Xero/QuickBooks CSV trial-balance ingestion plus borrower_attested AI draft pre-fill isolated from bank_validated candidate sign-off (TC-45)."
+    },
+    {
+      "id": "GBFP-005",
+      "prdStory": "US-35",
+      "pillar": "P1: Product Features",
+      "title": "Guarantee Fund counter-underwriting queue, digital certificate, and CP closing room",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-004"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.060Z"
+        }
+      ],
+      "standards": [
+        "Basel III",
+        "EBA Loan Origination",
+        "OWASP ASVS v4.0.3"
+      ],
+      "description": "Enable guarantee_fund committee issuance of Digital Guarantee Certificates and enforce mandatory Conditions Precedent (CP) closing checks before active Loan booking (TC-46)."
+    },
+    {
+      "id": "GBFP-006",
+      "prdStory": "US-36",
+      "pillar": "P2: Business Model",
+      "title": "Multi-sided SaaS entitlements, CPA client-seat tiers, and metered AI spreading credits",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.127Z"
+        }
+      ],
+      "standards": [
+        "ISO 4217",
+        "ISO/IEC 25010"
+      ],
+      "description": "Enforce zero borrower upfront submission paywalls, CPA client-seat quotas (HTTP 402 on overflow), and idempotent metered AI spreading credits with unit gross-margin telemetry (TC-47)."
+    },
+    {
+      "id": "GBFP-007",
+      "prdStory": "US-37",
+      "pillar": "P2: Business Model",
+      "title": "Jurisdiction regulatory fee guardrail engine (anti-unlicensed brokerage control)",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-006"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.182Z"
+        }
+      ],
+      "standards": [
+        "MiFID II",
+        "EU ECSPR",
+        "ORIAS IOBSP",
+        "FINMA"
+      ],
+      "description": "Programmatically block unlicensed percentage success fees on securities/equity and gate debt origination bps to active licensed jurisdictions, failing closed to flat SaaS/VDR billing (TC-48)."
+    },
+    {
+      "id": "GBFP-008",
+      "prdStory": "US-38",
+      "pillar": "P3: Market",
+      "title": "Phased corridor launch governance and pre-submission institutional liquidity density check",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.242Z"
+        }
+      ],
+      "standards": [
+        "ISO 4217",
+        "GDPR / Swiss FADP"
+      ],
+      "description": "Tag priority countries with corridorStatus and expose anonymized active matched institutional mandate counts (>= 3 high density) before open marketplace submission (TC-49)."
+    },
+    {
+      "id": "GBFP-009",
+      "prdStory": "US-39",
+      "pillar": "P3: Market",
+      "title": "Indicative Basel III / CRR III guarantee RWA-relief estimator and versioned policy packs",
+      "status": "AWAITING_PM",
+      "priority": "P2",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-008"
+      ],
+      "needsDb": false,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.299Z"
+        }
+      ],
+      "standards": [
+        "Basel III / CRR III",
+        "SR 11-7",
+        "ISO 4217"
+      ],
+      "description": "Compute verified-only guaranteed vs uncovered exposure tranches and indicative RWA reduction percentage with non-binding regulatory disclaimers and versioned country policy packs (TC-50)."
+    },
+    {
+      "id": "GBFP-010",
+      "prdStory": "US-40",
+      "pillar": "P4: Competitors & Moat",
+      "title": "Portable checksummed SME Financial Passport and 3-click multi-institution syndication",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-004"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.358Z"
+        }
+      ],
+      "standards": [
+        "SR 11-7",
+        "OWASP ASVS v4.0.3"
+      ],
+      "description": "Package balanced diagnostics, forecasts, and checksummed vault files into an immutable FinancialPassportSnapshot reusable across multiple institution types with strict data isolation (TC-51)."
+    },
+    {
+      "id": "GBFP-011",
+      "prdStory": "US-41",
+      "pillar": "P4: Competitors & Moat",
+      "title": "Co-branded bilingual Credit Memorandum export and off-platform banker magic link",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "frontend-builder",
+      "dependsOn": [
+        "GBFP-010"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.412Z"
+        }
+      ],
+      "standards": [
+        "ISO 4217",
+        "GDPR / Swiss FADP",
+        "OWASP ASVS v4.0.3"
+      ],
+      "description": "Export bilingual EN/FR Executive Credit & Guarantee Memoranda with expiring corporate-domain banker verification magic links exposing only publicTeaser prior to AccessGrant (TC-52)."
+    },
+    {
+      "id": "GBFP-012",
+      "prdStory": "US-42",
+      "pillar": "P5: Acquisition",
+      "title": "Zero-re-entry PLG calculator and guarantee simulator state handoff into signup",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "frontend-builder",
+      "dependsOn": [],
+      "needsDb": false,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.471Z"
+        }
+      ],
+      "standards": [
+        "ISO 4217",
+        "WCAG 2.2 AA"
+      ],
+      "description": "Persist validated ISO 4217 currency and scenario inputs from public calculators across /auth/sign-up with 30-minute TTL and tamper rejection (TC-53)."
+    },
+    {
+      "id": "GBFP-013",
+      "prdStory": "US-43",
+      "pillar": "P5: Acquisition",
+      "title": "Programmatic SEO metadata/sitemap.xml engine and zero-PII channel attribution",
+      "status": "AWAITING_PM",
+      "priority": "P2",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-012"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.529Z"
+        }
+      ],
+      "standards": [
+        "GDPR / Swiss FADP",
+        "Technical SEO"
+      ],
+      "description": "Serve dynamic GET /sitemap.xml, robots.txt, bilingual hreflang SEO metadata, and sanitized zero-PII Organization.acquisitionSource attribution respecting analytics consent (TC-54)."
+    },
+    {
+      "id": "GBFP-014",
+      "prdStory": "US-44",
+      "pillar": "P6: Onboarding",
+      "title": "6-Number Express Diagnostic mode (<2 min TTFV) with lossless statutory 47-field promotion",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "frontend-builder",
+      "dependsOn": [],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.581Z"
+        }
+      ],
+      "standards": [
+        "Basel III",
+        "EBA Loan Origination",
+        "WCAG 2.2 AA"
+      ],
+      "description": "Deliver <2 min 6-number Express Diagnostic preserving strict CFADS DSCR (never substituting EBITDA) and losslessly promoting into the full 47-field statutory model (TC-55)."
+    },
+    {
+      "id": "GBFP-015",
+      "prdStory": "US-45",
+      "pillar": "P6: Onboarding",
+      "title": "60-second institutional mandate calibrator and Investor FirstLoginWelcomeModal router",
+      "status": "AWAITING_PM",
+      "priority": "P2",
+      "builder": "frontend-builder",
+      "dependsOn": [
+        "GBFP-014"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.636Z"
+        }
+      ],
+      "standards": [
+        "ISO 4217",
+        "WCAG 2.2 AA"
+      ],
+      "description": "Replace hardcoded signup sectors with configurable institutional mandate calibration and extend GuideRole + FirstLoginWelcomeModal to cover investor workspaces (TC-56)."
+    },
+    {
+      "id": "GBFP-016",
+      "prdStory": "US-46",
+      "pillar": "P7: Activation",
+      "title": "Server-verified persona activation state machine and privacy-safe cohort funnel",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-014"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.688Z"
+        }
+      ],
+      "standards": [
+        "GDPR / Swiss FADP",
+        "ISO/IEC 25010"
+      ],
+      "description": "Record idempotent sme_activated, partner_activated, lender_activated, and investor_activated milestones excluding synthetic demo orgs from live conversion metrics (TC-57)."
+    },
+    {
+      "id": "GBFP-017",
+      "prdStory": "US-47",
+      "pillar": "P7: Activation",
+      "title": "Context-triggered activation unblockers (CPA reconcile prompt, 24h AccessRequest SLA nudge)",
+      "status": "AWAITING_PM",
+      "priority": "P2",
+      "builder": "frontend-builder",
+      "dependsOn": [
+        "GBFP-016"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.737Z"
+        }
+      ],
+      "standards": [
+        "WCAG 2.2 AA",
+        "GDPR / Swiss FADP"
+      ],
+      "description": "Surface 1-click accountant invite on unbalanced balance sheets, cap stalled AccessRequest SLA nudges at 24h and 72h (0 on withdrawn), and offer sandbox drills on empty lender inboxes (TC-58)."
+    },
+    {
+      "id": "GBFP-018",
+      "prdStory": "US-48",
+      "pillar": "P8: Retention",
+      "title": "Post-disbursement quarterly borrower-to-lender digital covenant and DSCR compliance loop",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-005"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.792Z"
+        }
+      ],
+      "standards": [
+        "Basel III",
+        "EBA Loan Origination",
+        "ISO 4217"
+      ],
+      "description": "Link active Loans to quarterly borrower/CPA CovenantFilings with strict ISO 4217 currency matching, refreshing Passport freshness and auto-raising PortfolioAlerts on DSCR breach (TC-59)."
+    },
+    {
+      "id": "GBFP-019",
+      "prdStory": "US-49",
+      "pillar": "P8: Retention",
+      "title": "60/30/7-day document, guarantee, and AccessGrant expiry watchdog + CPA benchmark digest",
+      "status": "AWAITING_PM",
+      "priority": "P2",
+      "builder": "frontend-builder",
+      "dependsOn": [
+        "GBFP-018"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.850Z"
+        }
+      ],
+      "standards": [
+        "GDPR / Swiss FADP",
+        "EBA Loan Origination"
+      ],
+      "description": "Emit 60/30/7-day renewal alerts without silent AccessGrant auto-extension and render CPA multi-client quarterly sector-benchmark comparisons in PartnerWorkspacePage (TC-60)."
+    },
+    {
+      "id": "GBFP-020",
+      "prdStory": "US-50",
+      "pillar": "P9: Training & Enablement",
+      "title": "Just-in-time bilingual inline financial micro-coaching and production demo-switcher guard",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "frontend-builder",
+      "dependsOn": [],
+      "needsDb": false,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.909Z"
+        }
+      ],
+      "standards": [
+        "WCAG 2.2 AA",
+        "OWASP ASVS v4.0.3"
+      ],
+      "description": "Open non-destructive bilingual EN/FR micro-coaching drawers inline on ratio warnings and enforce DISABLE_DEMO_SWITCHER / VITE_ENABLE_DEMO_SWITCHER=false production isolation (TC-61, TC-62)."
+    },
+    {
+      "id": "GBFP-021",
+      "prdStory": "US-51",
+      "pillar": "P9: Training & Enablement",
+      "title": "Mandatory EU AI Act 3-candidate analyst calibration gate and Certified CPA Directory badge",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "ai-integrations-builder",
+      "dependsOn": [
+        "GBFP-020"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:54.976Z"
+        }
+      ],
+      "standards": [
+        "EU AI Act Art. 14",
+        "NIST AI RMF 1.0"
+      ],
+      "description": "Gate live credit_analyst candidate sign-offs on passing a 3-item AI verification calibration drill (HTTP 428) and badge verified certified CPAs in BusinessSupportCentre (TC-61, TC-62)."
+    },
+    {
+      "id": "GBFP-022",
+      "prdStory": "US-52",
+      "pillar": "P10: Referrals & Viral Loops",
+      "title": "Bidirectional CPA <-> SME magic-link invitation and CPA-initiated client provisioning",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-006"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:55.048Z"
+        }
+      ],
+      "standards": [
+        "OWASP ASVS v4.0.3",
+        "GDPR / Swiss FADP"
+      ],
+      "description": "Enable CPA-staged client invitations (72h single-use token, pre-claim loan submission blocked, 100% SME ownership upon claim) and 1-click SME->CPA invitations (TC-63)."
+    },
+    {
+      "id": "GBFP-023",
+      "prdStory": "US-53",
+      "pillar": "P10: Referrals & Viral Loops",
+      "title": "Borrower-consented declined-deal fallback router and co-lender syndication invite",
+      "status": "AWAITING_PM",
+      "priority": "P2",
+      "builder": "frontend-builder",
+      "dependsOn": [
+        "GBFP-010",
+        "GBFP-022"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:55.122Z"
+        }
+      ],
+      "standards": [
+        "GDPR / Swiss FADP",
+        "MiFID II"
+      ],
+      "description": "Recommend matching Guarantee, Leasing, or Factoring alternatives on bank decline and support co-lender syndicate invites with zero automatic forwarding and zero declining-bank leakage (TC-64)."
+    },
+    {
+      "id": "GBFP-024",
+      "prdStory": "US-54",
+      "pillar": "P11: Support & Trust Ops",
+      "title": "4-Tier contextual support desk, zero-PII Tier-1 guard, consented Tier-2 grants, and SLA timers",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:55.177Z"
+        }
+      ],
+      "standards": [
+        "EU DORA",
+        "GDPR / Swiss FADP",
+        "OWASP ASVS v4.0.3"
+      ],
+      "description": "Implement contextual SupportTickets with Sev-1/2/3 SLA breach timers, hard-isolated zero-PII Tier-1 answers, and borrower-consented <=120m Tier-2 SupportDiagnosticGrants (TC-66)."
+    },
+    {
+      "id": "GBFP-025",
+      "prdStory": "US-55",
+      "pillar": "P11: Support & Trust Ops",
+      "title": "Borrower 1-click atomic Emergency Access Kill-Switch and support-to-backlog root-cause triage",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [
+        "GBFP-024"
+      ],
+      "needsDb": true,
+      "designReviewPasses": {
+        "requirements": 1,
+        "architect": 1,
+        "ux": 1
+      },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Verified Green across 59/59 tests (TC-45..TC-66), 10/10 killed mutations, 38 traceability rows, and tsc/vite build.",
+          "timestamp": "2026-12-25T20:01:55.229Z"
+        }
+      ],
+      "standards": [
+        "GDPR / Swiss FADP",
+        "OWASP ASVS v4.0.3",
+        "WCAG 2.2 AA"
+      ],
+      "description": "Provide POST /api/security/revoke-all-access atomically revoking 100% of external AccessGrants, plan shares, collateral shares, magic links, and partner mandates with AuditLog receipt (TC-65)."
     }
   ]
 }

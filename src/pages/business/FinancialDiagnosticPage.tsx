@@ -17,6 +17,7 @@ import {
   CurrencySelector,
   CurrencySwitchConfirmPanel,
 } from '../../components/CurrencySelector.tsx';
+import { ExpressAndCoachingPanel } from '../../components/ExpressAndCoachingPanel.tsx';
 import { PortalLayout } from '../../components/LayoutShell.tsx';
 import { DashboardGuideCard } from '../../components/guide/DashboardGuideCard.tsx';
 import { StatusText } from '../../components/UiPrimitives.tsx';
@@ -826,6 +827,15 @@ export const FinancialDiagnosticPage: React.FC = () => {
     <PortalLayout portalType={portalType}>
       <div className="space-y-6">
         {isPartner && <DashboardGuideCard portalRole="partner" />}
+        <ExpressAndCoachingPanel
+          companyId={activeCompany.id}
+          fiscalYear={selectedYear}
+          currency={
+            (draft && isValidCurrencyCode(draft.currency) ? draft.currency : '') ||
+            activeCompany.preferredCurrency ||
+            ''
+          }
+        />
         {/* Top Header + Interactive Year Selector */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
