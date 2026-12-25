@@ -168,7 +168,7 @@ export const PublicLayout: React.FC<{
   children: React.ReactNode;
   transparentHeaderOnTop?: boolean;
 }> = ({ children, transparentHeaderOnTop = false }) => {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, tr } = useLanguage();
   const c = PUBLIC_CHROME_COPY[lang];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -227,7 +227,10 @@ export const PublicLayout: React.FC<{
           </Link>
 
           {/* Zone 2: Clean 7-Item Navigation (Financing Advisory Always Visible) */}
-          <nav className="hidden xl:flex items-center gap-2 2xl:gap-5" aria-label="Primary navigation">
+          <nav
+            className="hidden xl:flex items-center gap-2 2xl:gap-5"
+            aria-label={tr('Primary navigation', 'Navigation principale')}
+          >
             {navLinks.map((item) => (
               <NavLink
                 key={item.to}
@@ -254,7 +257,7 @@ export const PublicLayout: React.FC<{
           <div className="hidden xl:flex items-center gap-1.5 2xl:gap-3 shrink-0">
             <div
               role="group"
-              aria-label="Language"
+              aria-label={tr('Language', 'Langue')}
               className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs tracking-wide shrink-0"
             >
               <button
@@ -331,7 +334,11 @@ export const PublicLayout: React.FC<{
                 isTransparent ? 'text-white hover:bg-white/10' : 'text-[#10233F] hover:bg-white'
               }`}
               onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={
+                mobileOpen
+                  ? tr('Close navigation menu', 'Fermer le menu de navigation')
+                  : tr('Open navigation menu', 'Ouvrir le menu de navigation')
+              }
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -425,7 +432,7 @@ export const PublicLayout: React.FC<{
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <div
                   role="group"
-                  aria-label="Footer language selector"
+                  aria-label={tr('Footer language selector', 'Sélecteur de langue du pied de page')}
                   className="inline-flex items-center gap-2 text-xs tracking-wide"
                 >
                   <button
@@ -604,7 +611,7 @@ export const PortalLayout: React.FC<{
   portalType: 'business' | 'lender' | 'investor' | 'admin' | 'partner' | 'shared';
   children: React.ReactNode;
 }> = ({ portalType, children }) => {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, tr } = useLanguage();
   const p = PORTAL_CHROME_COPY[lang];
   const { workspace, session, switchSession, signOut, activeOrg, activeUser, loading, error, refreshWorkspace } =
     useWorkspace();
@@ -756,15 +763,15 @@ export const PortalLayout: React.FC<{
 
   const sidebarContent = (collapsed: boolean) => (
     <div className="flex flex-col h-full bg-[#10233F] text-slate-200">
-      <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
+      <div className="h-16 px-3.5 flex items-center justify-between gap-2 border-b border-white/10">
         {!collapsed && (
-          <Link to="/" className="focus-visible:outline-2 focus-visible:outline-white rounded truncate">
-            <NeutralPlatformHeaderMark dark />
+          <Link to="/" className="focus-visible:outline-2 focus-visible:outline-white rounded min-w-0">
+            <NeutralPlatformHeaderMark dark compact />
           </Link>
         )}
         <button
           type="button"
-          className="hidden lg:inline-flex p-1.5 text-slate-300 hover:text-white rounded hover:bg-white/10"
+          className="hidden lg:inline-flex shrink-0 p-1.5 text-slate-300 hover:text-white rounded hover:bg-white/10"
           onClick={() => setSidebarCollapsed((c) => !c)}
           aria-label={collapsed ? p.expandSidebar : p.collapseSidebar}
         >
@@ -807,7 +814,7 @@ export const PortalLayout: React.FC<{
         className={`flex-1 overflow-y-auto px-3 py-4 space-y-5 outline-none transition-shadow ${
           menuHighlighted ? 'ring-2 ring-inset ring-[#B89555] bg-[#142C4B]' : ''
         }`}
-        aria-label="Workspace navigation"
+        aria-label={tr('Workspace navigation', 'Navigation de l’espace de travail')}
       >
         {mainSections.map((section) => (
           <div key={section.key}>
@@ -938,7 +945,10 @@ export const PortalLayout: React.FC<{
             <form onSubmit={handleGlobalSearch} className="relative max-w-sm w-full hidden sm:block">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                id="workspace-global-search"
+                name="q"
                 type="search"
+                aria-label={p.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={p.searchPlaceholder}
@@ -951,7 +961,7 @@ export const PortalLayout: React.FC<{
             {/* Crisp EN | FR Switcher */}
             <div
               role="group"
-              aria-label="Language"
+              aria-label={tr('Language', 'Langue')}
               className="inline-flex items-center gap-1 text-xs px-1 sm:px-1.5"
             >
               <button

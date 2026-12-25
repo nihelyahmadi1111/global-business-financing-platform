@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Bookmark, Lock, Unlock } from 'lucide-react';
 import { PortalLayout } from '../../components/LayoutShell.tsx';
 import { ArchitecturalImage, getOpportunityPhoto } from '../../components/MediaVisuals.tsx';
-import { StatusText } from '../../components/UiPrimitives.tsx';
+import { DemoNoticeBanner, StatusText } from '../../components/UiPrimitives.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { useWorkspace } from '../../context/WorkspaceContext.tsx';
 
@@ -119,15 +119,28 @@ export const InvestorOpportunities: React.FC = () => {
           </p>
         </div>
 
+        <DemoNoticeBanner
+          text={tr(
+            'Illustrative Opportunity Feed & Non-Binding Teasers: Opportunities shown below are consent-gated research previews—not binding securities offerings, regulated brokerage placements, or executed capital commitments.',
+            'Flux d’opportunités indicatif & aperçus non engageants : les dossiers ci-dessous sont des fiches d’étude soumises à consentement et ne constituent ni des offres publiques fermes ni des engagements contractuels.'
+          )}
+        />
+
         <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input
+            id="inv-opp-search"
+            name="q"
             type="search"
+            aria-label={tr('Search investment opportunities', 'Rechercher des opportunités d’investissement')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={tr('Search sector, country, or title...', 'Rechercher secteur, pays ou intitulé...')}
             className="px-3 py-2 text-sm border border-slate-200 rounded-lg"
           />
           <select
+            id="inv-opp-instrument"
+            name="instrumentType"
+            aria-label={tr('Filter by instrument type', 'Filtrer par type d’instrument')}
             value={instrumentFilter}
             onChange={(e) => setInstrumentFilter(e.target.value)}
             className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
@@ -138,6 +151,9 @@ export const InvestorOpportunities: React.FC = () => {
             <option value="debt">{tr('Private Credit Debt Note', 'Dette privée')}</option>
           </select>
           <select
+            id="inv-opp-currency"
+            name="currency"
+            aria-label={tr('Filter by currency', 'Filtrer par devise')}
             value={currencyFilter}
             onChange={(e) => setCurrencyFilter(e.target.value)}
             className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
@@ -248,10 +264,12 @@ export const InvestorOpportunities: React.FC = () => {
                 {tr('Request Due Diligence Access', 'Demander l’accès due diligence')} · {requestAppId}
               </h3>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="inv-req-purpose" className="block text-xs font-medium text-slate-700 mb-1">
                   {tr('Evaluation Purpose', 'Objet de l’étude')}
                 </label>
                 <input
+                  id="inv-req-purpose"
+                  name="purpose"
                   type="text"
                   value={reqPurpose}
                   onChange={(e) => setReqPurpose(e.target.value)}
@@ -259,10 +277,12 @@ export const InvestorOpportunities: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="inv-req-message" className="block text-xs font-medium text-slate-700 mb-1">
                   {tr('Message to Company', 'Message à l’entreprise')}
                 </label>
                 <textarea
+                  id="inv-req-message"
+                  name="message"
                   rows={3}
                   value={reqMessage}
                   onChange={(e) => setReqMessage(e.target.value)}

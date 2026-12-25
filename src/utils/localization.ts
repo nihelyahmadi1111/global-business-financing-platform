@@ -28,6 +28,7 @@ export function formatCompactMoney(
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currencyCode.trim().toUpperCase(),
+      currencyDisplay: 'code',
       notation: 'compact',
       maximumFractionDigits: 2,
     }).format(amount);

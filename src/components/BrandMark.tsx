@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext.tsx';
 
 /**
  * Abstract geometric mark with no letters, monograms, or brand name.
@@ -29,15 +30,23 @@ export const AbstractGeometricMark: React.FC<{ className?: string; dark?: boolea
   </svg>
 );
 
-export const NeutralPlatformHeaderMark: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
-  <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-    <AbstractGeometricMark className="w-6 h-6 shrink-0" dark={dark} />
-    <span
-      className={`font-display text-[15px] font-semibold tracking-tight whitespace-nowrap transition-colors duration-300 ${
-        dark ? 'text-white' : 'text-[#10233F]'
-      }`}
-    >
-      Business Financing Platform
-    </span>
-  </div>
-);
+export const NeutralPlatformHeaderMark: React.FC<{ dark?: boolean; compact?: boolean }> = ({
+  dark = false,
+  compact = false,
+}) => {
+  const { tr } = useLanguage();
+  return (
+    <div className={`flex items-center ${compact ? 'gap-2' : 'gap-2.5'} whitespace-nowrap shrink-0`}>
+      <AbstractGeometricMark className={compact ? 'w-5 h-5 shrink-0' : 'w-6 h-6 shrink-0'} dark={dark} />
+      <span
+        className={`font-display ${
+          compact ? 'text-[13px]' : 'text-[15px]'
+        } font-semibold tracking-tight whitespace-nowrap transition-colors duration-300 ${
+          dark ? 'text-white' : 'text-[#10233F]'
+        }`}
+      >
+        {tr('Business Financing Platform', 'Plateforme de Financement')}
+      </span>
+    </div>
+  );
+};

@@ -1,0 +1,36 @@
+name: AI Engineering Governance Gates
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main", "master"]
+
+permissions:
+  contents: read
+
+jobs:
+  governance-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies (for TypeScript lint, build, and E2E tests)
+        run: npm install --legacy-peer-deps --no-package-lock
+
+      - name: Run TypeScript type check
+        run: npm run lint
+
+      - name: Build production frontend bundle
+        run: npm run build
+
+      - name: Run autonomous AI engineering governance gates
+        run: npm run ai:gates

@@ -9,7 +9,13 @@
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node scripts/ai-team/check_gate_test_floor.mjs --tests-only",
+    "ai:gates": "node scripts/ai-team/run_all_gates.mjs",
+    "ai:floors": "node scripts/ai-team/check_gate_test_floor.mjs",
+    "ai:citations": "node scripts/ai-team/check_doc_citations.mjs",
+    "ai:mutate": "node scripts/ai-team/mutation_probe.mjs",
+    "ai:dispatch": "node scripts/ai-team/next_dispatch.mjs --status"
   },
   "dependencies": {
     "@google/genai": "^3.3.0",

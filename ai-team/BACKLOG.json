@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "global-business-financing-platform",
+  "resourcePolicy": {
+    "maxConcurrentAgents": 3,
+    "maxDbRunners": 2,
+    "portRange": [3101, 3199],
+    "maxDesignReviewPasses": 2,
+    "worktreeRoot": "../.worktrees"
+  },
+  "activeLeases": [],
+  "stories": [
+    {
+      "id": "GBFP-001",
+      "title": "Enforce cross-currency mismatch warning in Sources & Uses reconciliation",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "backend-builder",
+      "dependsOn": [],
+      "needsDb": false,
+      "designReviewPasses": { "requirements": 1, "architect": 1, "ux": 1 },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Implemented cross-currency & ISO 4217 validation in reconcileSourcesUses, covered by unit test + MUT-SOURCES-USES-CURRENCY mutation probe.",
+          "timestamp": "2026-12-25T17:45:00.000Z"
+        }
+      ],
+      "standards": ["ISO 4217", "EBA Loan Origination", "SR 11-7"],
+      "description": "Reject or emit explicit blocking warning in reconcileSourcesUses when source and use items declare mismatched ISO 4217 currency codes instead of summing raw numbers silently."
+    },
+    {
+      "id": "GBFP-002",
+      "title": "Require non-empty override reason when editing AI-extracted financial candidates",
+      "status": "AWAITING_PM",
+      "priority": "P1",
+      "builder": "ai-integrations-builder",
+      "dependsOn": [],
+      "needsDb": true,
+      "designReviewPasses": { "requirements": 1, "architect": 1, "ux": 1 },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Enforced HTTP 400 validation for empty/whitespace overrideReason on action='edited' in server.ts; verified in tests/apiSecurityAndEdgeCases.e2e.test.ts.",
+          "timestamp": "2026-12-25T17:45:00.000Z"
+        }
+      ],
+      "standards": ["EU AI Act", "NIST AI RMF 1.0", "SR 11-7", "OWASP ASVS v4.0.3"],
+      "description": "Enforce server-side validation on POST /api/documents/:docId/candidates/:candId/review so reviewStatus='edited' requires an explicit override reason logged in AuditLog."
+    },
+    {
+      "id": "GBFP-003",
+      "title": "Add bilingual EN/FR WCAG 2.2 AA live-region announcements on extraction review table",
+      "status": "AWAITING_PM",
+      "priority": "P2",
+      "builder": "frontend-builder",
+      "dependsOn": ["GBFP-002"],
+      "needsDb": false,
+      "designReviewPasses": { "requirements": 1, "architect": 1, "ux": 1 },
+      "verdicts": [
+        {
+          "from": "INGESTED",
+          "to": "AWAITING_PM",
+          "verdict": "APPROVE",
+          "note": "Added role='status' aria-live='polite' bilingual EN/FR summary bar, scope='col' headers, and aria-labels on LenderCaseDetail extraction review table.",
+          "timestamp": "2026-12-25T17:45:00.000Z"
+        }
+      ],
+      "standards": ["WCAG 2.2 AA", "EU AI Act"],
+      "description": "Add aria-live status announcements and paired icon/text review badges in both English and French on the Lender Case Detail document extraction review table."
+    }
+  ]
+}

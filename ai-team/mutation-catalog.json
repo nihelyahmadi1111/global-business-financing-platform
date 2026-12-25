@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "mutations": [
+    {
+      "id": "MUT-DSCR-GUARD",
+      "description": "Weakens computeDscr to substitute 0.99 when denominator is zero or missing instead of returning null",
+      "targetFile": "src/services/financialMath.ts",
+      "search": "export function computeDscr(cfads: number | null, scheduledDebtService: number | null): number | null {\n  return computeSafeRatio(cfads, scheduledDebtService, 2);\n}",
+      "replace": "export function computeDscr(cfads: number | null, scheduledDebtService: number | null): number | null {\n  return computeSafeRatio(cfads, scheduledDebtService, 2) ?? 0.99;\n}",
+      "testFile": "tests/financialCalculations.test.ts"
+    },
+    {
+      "id": "MUT-ISO4217-FALLBACK",
+      "description": "Silently falls back to CHF 0 when currencyCode is missing or invalid",
+      "targetFile": "src/utils/currencies.ts",
+      "search": "  if (!currencyCode || !isValidCurrencyCode(currencyCode)) {\n    return '—';\n  }",
+      "replace": "  if (!currencyCode || !isValidCurrencyCode(currencyCode)) {\n    return 'CHF 0';\n  }",
+      "testFile": "tests/currenciesAndClassification.test.ts"
+    },
+    {
+      "id": "MUT-SME-AMBIGUITY",
+      "description": "Suppresses ambiguousFlag when headcount band and financial band diverge",
+      "targetFile": "src/services/companyClassification.ts",
+      "search": "    resolvedSize = ORDER_TO_SIZE[maxOrder];\n    ambiguousFlag = true;",
+      "replace": "    resolvedSize = ORDER_TO_SIZE[maxOrder];\n    ambiguousFlag = false;",
+      "testFile": "tests/currenciesAndClassification.test.ts"
+    },
+    {
+      "id": "MUT-GUARANTEE-VERIFY",
+      "description": "Drops officialSourceUrl requirement from isProgrammeVerified",
+      "targetFile": "src/services/guaranteeEngine.ts",
+      "search": "    Boolean(programme.lastVerifiedAt) &&\n    Boolean(programme.officialSourceUrl)",
+      "replace": "    Boolean(programme.lastVerifiedAt)",
+      "testFile": "tests/riskGuaranteeAndExpansion.test.ts"
+    },
+    {
+      "id": "MUT-SOURCES-USES-CURRENCY",
+      "description": "Ignores currencyMismatch flag inside reconcileSourcesUses equilibrium check",
+      "targetFile": "src/utils/financialCalculations.ts",
+      "search": "  const isReconciled = Math.abs(difference) < 0.01 && !currencyMismatch;",
+      "replace": "  const isReconciled = Math.abs(difference) < 0.01;",
+      "testFile": "tests/financialCalculations.test.ts"
+    },
+    {
+      "id": "MUT-GUARANTEE-CAP-FX",
+      "description": "Disables cross-currency cap mismatch guard inside calculateGuaranteeExposure",
+      "targetFile": "src/services/guaranteeEngine.ts",
+      "search": "  if (input.capAmount !== null && isValidCurrencyCode(currency) && isValidCurrencyCode(capCurrency) && capCurrency !== currency) {",
+      "replace": "  if (false && input.capAmount !== null && isValidCurrencyCode(currency) && isValidCurrencyCode(capCurrency) && capCurrency !== currency) {",
+      "testFile": "tests/riskGuaranteeAndExpansion.test.ts"
+    }
+  ]
+}

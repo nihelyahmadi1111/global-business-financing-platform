@@ -64,6 +64,7 @@ export function formatIntlCurrency(
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currencyCode.trim().toUpperCase(),
+      currencyDisplay: 'code',
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(amount);

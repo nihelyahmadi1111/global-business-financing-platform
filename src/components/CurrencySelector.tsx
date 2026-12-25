@@ -36,6 +36,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
       </label>
       <select
         id={id}
+        name={id}
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
