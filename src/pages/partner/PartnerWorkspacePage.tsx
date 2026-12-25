@@ -51,6 +51,58 @@ export const PartnerWorkspacePage: React.FC = () => {
   const [savingNote, setSavingNote] = useState(false);
   const [savingRec, setSavingRec] = useState(false);
 
+  // US-52 & US-51: CPA Outbound Client Invite & Readiness Certification State
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteCompanyName, setInviteCompanyName] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteCurrency, setInviteCurrency] = useState('CHF');
+  const [issuedInviteToken, setIssuedInviteToken] = useState<string | null>(null);
+
+  const handleIssueClientInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest<{ invite: { token: string; clientCompanyName: string } }>(
+        '/api/partner/client-invites',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            clientCompanyName: inviteCompanyName,
+            clientEmail: inviteEmail,
+            currency: inviteCurrency,
+          }),
+        }
+      );
+      setIssuedInviteToken(res.invite.token);
+      toast(
+        tr(
+          `Single-use 72h client invitation generated for ${res.invite.clientCompanyName}.`,
+          `Invitation client à usage unique (72h) générée pour ${res.invite.clientCompanyName}.`
+        ),
+        'success'
+      );
+    } catch {
+      // handled
+    }
+  };
+
+  const handleCompleteCpaCertification = async () => {
+    try {
+      await apiRequest('/api/training/cpa-certification', {
+        method: 'POST',
+        body: JSON.stringify({ directoryOptIn: true, quizScorePct: 100 }),
+      });
+      toast(
+        tr(
+          'Certified Financing Readiness Partner badge activated on your practice.',
+          'Badge Partenaire Certifié Préparation Financement activé pour votre cabinet.'
+        ),
+        'success'
+      );
+    } catch {
+      // handled
+    }
+  };
+
   const handleSelectTab = (next: PartnerTab) => {
     setTab(next);
     setSearchParams({ tab: next });
@@ -157,6 +209,32 @@ export const PartnerWorkspacePage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setIssuedInviteToken(null);
+                setInviteModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#9C7A3E] rounded-lg hover:bg-[#876832]"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{tr('Invite Client Company', 'Inviter une entreprise cliente')}</span>
+            </button>
+            {activeOrg?.certifiedReadinessPartner ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{tr('Certified Readiness Partner', 'Partenaire Certifié')}</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCompleteCpaCertification}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#10233F] bg-[#FAF8F3] border border-[#D6B178] rounded-lg hover:border-[#10233F]"
+              >
+                <Shield className="w-3.5 h-3.5 text-[#9C7A3E]" />
+                <span>{tr('Earn Certified Partner Badge', 'Obtenir la certification cabinet')}</span>
+              </button>
+            )}
             <Link
               to="/business/diagnostic"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#10233F] rounded-lg hover:bg-[#183256]"
@@ -173,6 +251,85 @@ export const PartnerWorkspacePage: React.FC = () => {
             </Link>
           </div>
         </div>
+
+        {inviteModalOpen && (
+          <div className="bg-white border-2 border-[#B89555] rounded-xl p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold text-[#10233F]">
+                {tr('Provision Client SME Workspace (72h Single-Use Magic Link)', 'Préparer un espace client PME (lien sécurisé 72h à usage unique)')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setInviteModalOpen(false)}
+                className="text-xs text-slate-500 hover:text-[#10233F]"
+              >
+                {tr('Close', 'Fermer')}
+              </button>
+            </div>
+            <form onSubmit={handleIssueClientInvite} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label htmlFor="cpa-inv-company" className="block text-xs font-medium text-slate-700 mb-1">
+                  {tr('Client Legal Name', 'Raison sociale client')}
+                </label>
+                <input
+                  id="cpa-inv-company"
+                  name="clientCompanyName"
+                  type="text"
+                  required
+                  value={inviteCompanyName}
+                  onChange={(e) => setInviteCompanyName(e.target.value)}
+                  placeholder="Horlogerie Jura SA"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label htmlFor="cpa-inv-email" className="block text-xs font-medium text-slate-700 mb-1">
+                  {tr('Owner / CFO Email', 'E-mail dirigeant / DAF')}
+                </label>
+                <input
+                  id="cpa-inv-email"
+                  name="clientEmail"
+                  type="email"
+                  required
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  placeholder="ceo@client.ch"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label htmlFor="cpa-inv-currency" className="block text-xs font-medium text-slate-700 mb-1">
+                  {tr('Reporting Currency (ISO 4217)', 'Devise comptable (ISO 4217)')}
+                </label>
+                <select
+                  id="cpa-inv-currency"
+                  name="currency"
+                  value={inviteCurrency}
+                  onChange={(e) => setInviteCurrency(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                >
+                  <option value="CHF">CHF</option>
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                  <option value="GBP">GBP</option>
+                  <option value="CAD">CAD</option>
+                  <option value="TND">TND</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                className="px-4 py-2 text-xs font-semibold text-white bg-[#10233F] rounded-lg hover:bg-[#183256]"
+              >
+                {tr('Generate Invite Link', 'Générer l’invitation')}
+              </button>
+            </form>
+            {issuedInviteToken && (
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-mono">
+                {tr('Single-use claim token:', 'Jeton d’activation unique :')} {issuedInviteToken}
+              </div>
+            )}
+          </div>
+        )}
 
         <DemoNoticeBanner
           text={tr(

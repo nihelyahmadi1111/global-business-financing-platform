@@ -54,7 +54,9 @@ export interface IsolatedServerHandle {
   stop: () => Promise<void>;
 }
 
-export async function startIsolatedServer(): Promise<IsolatedServerHandle> {
+export async function startIsolatedServer(
+  envOverrides: Record<string, string> = {}
+): Promise<IsolatedServerHandle> {
   const port = await getFreePort();
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `gbfp-e2e-${process.pid}-`));
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -70,6 +72,7 @@ export async function startIsolatedServer(): Promise<IsolatedServerHandle> {
       PORT: String(port),
       GEMINI_API_KEY: '',
       SESSION_SECRET: 'e2e-isolated-test-session-secret-0123456789',
+      ...envOverrides,
     },
   });
 

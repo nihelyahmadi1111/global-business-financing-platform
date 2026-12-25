@@ -14,12 +14,15 @@ export type Priority12Code =
   | 'IE'
   | 'DK';
 
+export type CorridorStatus = 'live_marketplace' | 'readiness_export_only';
+
 export interface PriorityCountryConfig {
   code: Priority12Code;
   name: string;
   defaultCurrency: string;
   region: string;
   coverageStatus: 'priority';
+  corridorStatus?: CorridorStatus;
   registryHint: string;
 }
 
@@ -170,4 +173,14 @@ export function getCountryCoverageNote(codeOrName?: string | null): {
     detail:
       'Country-specific guarantee and regulatory directories cover the 12 priority jurisdictions. Calculators, financial diagnostics, and general planning remain fully available.',
   };
+}
+
+const LIVE_MARKETPLACE_CORRIDORS = new Set<string>(['CH', 'FR', 'BE', 'LU', 'NL', 'US', 'CA', 'IE', 'DK', 'MT', 'PL', 'CZ']);
+
+export function getCorridorStatusForCountry(codeOrName?: string | null): CorridorStatus {
+  if (!codeOrName) return 'readiness_export_only';
+  const q = codeOrName.trim().toUpperCase();
+  if (LIVE_MARKETPLACE_CORRIDORS.has(q)) return 'live_marketplace';
+  const match = PRIORITY_12_COUNTRIES.find((c) => c.name.toLowerCase() === codeOrName.trim().toLowerCase());
+  return match ? 'live_marketplace' : 'readiness_export_only';
 }

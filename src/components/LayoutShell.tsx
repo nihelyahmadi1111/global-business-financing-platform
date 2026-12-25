@@ -634,7 +634,10 @@ export const PortalLayout: React.FC<{
     resolvedPortal === 'admin' || Boolean(activeUser?.canCurateGuarantees);
 
   const supportsGuide =
-    resolvedPortal === 'business' || resolvedPortal === 'lender' || resolvedPortal === 'partner';
+    resolvedPortal === 'business' ||
+    resolvedPortal === 'lender' ||
+    resolvedPortal === 'partner' ||
+    resolvedPortal === 'investor';
 
   useEffect(() => {
     return registerFullMenuHandler(() => {

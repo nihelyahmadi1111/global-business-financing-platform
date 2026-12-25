@@ -10,7 +10,16 @@ export type AnalyticsEventName =
   | 'expert_directory_open'
   | 'financing_product_view'
   | 'financing_request_start'
-  | 'financing_request_submit';
+  | 'financing_request_submit'
+  | 'plg_handoff_save'
+  | 'diagnostic_express_complete'
+  | 'diagnostic_accounting_import'
+  | 'partner_client_invite_sent'
+  | 'passport_created'
+  | 'credit_memo_exported'
+  | 'covenant_filing_submitted'
+  | 'ai_calibration_completed'
+  | 'emergency_revoke_all';
 
 const CONSENT_STORAGE_KEY = 'bfp_analytics_consent';
 

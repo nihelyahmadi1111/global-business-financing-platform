@@ -10,6 +10,7 @@ import { PRIORITY_12_CODE_SET, PRIORITY_12_COUNTRIES, getCountryCoverageNote } f
 import { WORLD_COUNTRIES, findWorldCountry } from '../../data/worldCountries.ts';
 import { INSTITUTION_TYPE_LABELS_FR } from '../../i18n/portalCopy.ts';
 import { trackEvent } from '../../services/analytics.ts';
+import { validatePlgHandoffPayload } from '../../services/passportAndLifecycleEngine.ts';
 import { INSTITUTION_TYPE_LABELS } from '../../services/riskEngine.ts';
 import type { AccountType, FinancingType, InstitutionType, UserRole } from '../../types/domain.ts';
 import { ALL_PLATFORM_CURRENCIES, isValidCurrencyCode } from '../../utils/currencies.ts';
@@ -63,10 +64,24 @@ export const SignUpPage: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [jurisdictionCode, setJurisdictionCode] = useState(initialCountry);
-  const [primaryCurrency, setPrimaryCurrency] = useState('');
+  const [plgHandoff] = useState(() => {
+    try {
+      const raw = typeof window !== 'undefined' ? window.sessionStorage.getItem('gbfp_plg_handoff_v1') : null;
+      return raw ? validatePlgHandoffPayload(JSON.parse(raw)) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [primaryCurrency, setPrimaryCurrency] = useState(plgHandoff?.currency || '');
   const [minTicket, setMinTicket] = useState(100000);
   const [maxTicket, setMaxTicket] = useState(2500000);
   const [selectedProducts, setSelectedProducts] = useState<FinancingType[]>(['debt_loan', 'equipment_finance']);
+  const [selectedMandateSectors, setSelectedMandateSectors] = useState<string[]>([
+    'Manufacturing',
+    'Technology',
+    'Logistics',
+    'Healthcare',
+  ]);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -181,9 +196,11 @@ export const SignUpPage: React.FC = () => {
           organizationName: organizationName.trim(),
           country: selectedCountry.name,
           jurisdictionCode: selectedCountry.code,
-          primaryCurrency: accountType === 'business' ? '' : primaryCurrency,
+          primaryCurrency: accountType === 'business' ? plgHandoff?.currency || '' : primaryCurrency,
           emailVerified: true,
           legalAuthorityDeclared: true,
+          acquisitionQuery: Object.fromEntries(searchParams.entries()),
+          plgHandoff: plgHandoff || undefined,
           mandate:
             accountType === 'lender' || accountType === 'investor'
               ? {
@@ -192,7 +209,7 @@ export const SignUpPage: React.FC = () => {
                   minTicket,
                   maxTicket,
                   ticketCurrency: primaryCurrency,
-                  eligibleSectors: ['Manufacturing', 'Technology', 'Logistics', 'Healthcare'],
+                  eligibleSectors: selectedMandateSectors.length ? selectedMandateSectors : ['Manufacturing'],
                   acceptedCurrencies: [primaryCurrency],
                   riskAppetite: accountType === 'investor' ? 'growth' : 'moderate',
                 }
@@ -206,6 +223,11 @@ export const SignUpPage: React.FC = () => {
         role: res.role,
         token: res.token,
       });
+      try {
+        window.sessionStorage.removeItem('gbfp_plg_handoff_v1');
+      } catch {
+        // ignore
+      }
       trackEvent('sign_up', { account_type: accountType });
       toast(
         tr(
@@ -349,6 +371,14 @@ export const SignUpPage: React.FC = () => {
             </div>
 
             <div className="space-y-4">
+              {plgHandoff && accountType === 'business' && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  {tr(
+                    `Saved Calculator Scenario Ready: ${plgHandoff.currency} ${plgHandoff.amount.toLocaleString()} will pre-populate your workspace automatically.`,
+                    `Scénario calculateur prêt : ${plgHandoff.currency} ${plgHandoff.amount.toLocaleString()} préremplira automatiquement votre espace.`
+                  )}
+                </div>
+              )}
               <div>
                 <label htmlFor="signup-org-name" className="block text-xs font-medium text-slate-700 mb-1">
                   {accountType === 'business' ? tr('Company Name *', 'Nom de l’entreprise *') : tr('Organization Name *', 'Nom de l’organisation *')}
@@ -383,7 +413,7 @@ export const SignUpPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div className={accountType === 'business' ? 'sm:col-span-2' : ''}>
                   <label htmlFor="signup-country" className="block text-xs font-medium text-slate-700 mb-1">
                     {tr(
@@ -459,7 +489,7 @@ export const SignUpPage: React.FC = () => {
               )}
 
               {accountType === 'investor' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                   <div>
                     <label htmlFor="signup-min-ticket" className="block text-xs font-medium text-slate-700 mb-1">
                       {tr('Minimum Ticket', 'Ticket minimum')} {isValidCurrencyCode(primaryCurrency) ? `(${primaryCurrency})` : ''}
@@ -487,6 +517,37 @@ export const SignUpPage: React.FC = () => {
                       onChange={(e) => setMaxTicket(Number(e.target.value))}
                       className="w-full px-3.5 py-2 text-sm font-mono border border-slate-200 rounded-lg disabled:bg-slate-100"
                     />
+                  </div>
+                </div>
+              )}
+
+              {(accountType === 'lender' || accountType === 'investor') && (
+                <div>
+                  <div className="text-xs font-medium text-slate-700 mb-1.5">
+                    {tr('60-Second Mandate Calibrator · Target Sectors', 'Calibrage du mandat (60s) · Secteurs éligibles')}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {['Manufacturing', 'Technology', 'Logistics', 'Healthcare', 'Cleantech', 'Agri-Food'].map((sec) => {
+                      const active = selectedMandateSectors.includes(sec);
+                      return (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() =>
+                            setSelectedMandateSectors((prev) =>
+                              prev.includes(sec) ? prev.filter((s) => s !== sec) : [...prev, sec]
+                            )
+                          }
+                          className={`px-2.5 py-1 text-xs rounded-md border ${
+                            active
+                              ? 'bg-[#10233F] text-white border-[#10233F]'
+                              : 'bg-white text-slate-600 border-slate-200'
+                          }`}
+                        >
+                          {sec}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -558,7 +619,7 @@ export const SignUpPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div>
                   <label htmlFor="signup-password" className="block text-xs font-medium text-slate-700 mb-1">
                     <span className="inline-flex items-center gap-1">
@@ -833,6 +894,7 @@ export const SignInPage: React.FC = () => {
             </div>
           </form>
 
+          {import.meta.env.VITE_ENABLE_DEMO_SWITCHER !== 'false' && (
           <div className="pt-5 border-t border-slate-200 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-semibold text-[#10233F]">
@@ -880,6 +942,7 @@ export const SignInPage: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
         </div>
       </div>
     </PublicLayout>

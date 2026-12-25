@@ -1246,7 +1246,7 @@ export const LenderCaseDetail: React.FC = () => {
                     <div
                       role="status"
                       aria-live="polite"
-                      className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 flex items-center justify-between"
+                      className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 flex flex-wrap items-center justify-between gap-2"
                     >
                       <span>
                         {tr(
@@ -1254,6 +1254,41 @@ export const LenderCaseDetail: React.FC = () => {
                           `${reviewedCount} sur ${doc.extractedCandidates.length} champ(s) extrait(s) vérifié(s) · ${pendingCount} en attente de validation analyste.`
                         )}
                       </span>
+                      {activeUser?.aiCalibrationCompletedAt ? (
+                        <span className="text-[11px] font-medium text-emerald-700">
+                          {tr('EU AI Act Art. 14 Analyst Calibrated', 'Analyste calibré (UE AI Act Art. 14)')}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await apiRequest('/api/training/ai-calibration', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                  exactMatchDecision: 'validated',
+                                  ocrShiftDecision: 'edited',
+                                  ocrShiftOverrideReason:
+                                    'Verified OCR separator correction against audited financial statement note',
+                                  hallucinatedRatioDecision: 'rejected',
+                                }),
+                              });
+                              toast(
+                                tr(
+                                  'EU AI Act 3-candidate calibration completed — live reviews unlocked.',
+                                  'Calibration UE AI Act (3 cas) validée — revues actives débloquées.'
+                                ),
+                                'success'
+                              );
+                            } catch {
+                              // handled
+                            }
+                          }}
+                          className="px-2.5 py-1 text-[11px] font-semibold text-white bg-amber-700 rounded hover:bg-amber-800"
+                        >
+                          {tr('Complete EU AI Act Calibration', 'Valider la calibration UE AI Act')}
+                        </button>
+                      )}
                     </div>
                     <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">

@@ -164,10 +164,22 @@ export interface User {
   legalAuthorityDeclared?: boolean;
   status?: 'active' | 'suspended';
   canCurateGuarantees?: boolean;
+  aiCalibrationCompletedAt?: string | null;
   demoPassword?: string;
   passwordHash?: string;
   createdAt: string;
 }
+
+export type SubscriptionPlanTier =
+  | 'free_core'
+  | 'sme_treasury_pro'
+  | 'partner_starter_1_client'
+  | 'partner_practice_10'
+  | 'partner_firm_50'
+  | 'institution_saas'
+  | 'investor_discovery'
+  | 'investor_diligence_pro'
+  | 'flat_vdr_saas';
 
 export interface Organization {
   id: string;
@@ -183,6 +195,14 @@ export interface Organization {
   verificationStatus: 'unverified' | 'demo_pending' | 'demo_verified' | 'rejected' | 'suspended';
   verificationNote?: string;
   savedOpportunityIds?: string[];
+  acquisitionSource?: string;
+  activatedAt?: string;
+  activationMilestone?: 'sme_activated' | 'partner_activated' | 'lender_activated' | 'investor_activated';
+  planTier?: SubscriptionPlanTier;
+  aiSpreadingCreditsRemaining?: number;
+  certifiedReadinessPartner?: boolean;
+  directoryOptIn?: boolean;
+  isDemo?: boolean;
   mandate?: {
     operatingMarkets: string[];
     financingProducts: FinancingType[];
@@ -271,7 +291,8 @@ export interface FinancialYearRecord {
   label: string; // e.g., 'FY 2025'
   currency: string;
   accountingStandard: string;
-  validationStatus: 'unverified' | 'validated' | 'analyst_edited';
+  validationStatus: 'unverified' | 'borrower_attested' | 'validated' | 'analyst_edited';
+  diagnosticDepth?: 'express_preliminary' | 'statutory_full';
   source: string;
   // A. ACTIF — Balance Sheet Assets (null = missing, 0 = explicitly zero)
   intangibleAssets?: number | null;
@@ -1213,6 +1234,135 @@ export interface DemoDatabase {
   collaborationOpportunities?: import('../data/solutionsSupportData.ts').Opportunity[];
   documentRequirementRules?: import('../data/documentRequirementsConfig.ts').DocumentRequirementRule[];
   advisoryCases?: FinancingAdvisoryCase[];
+  guaranteeCertificates?: GuaranteeCertificateRecord[];
+  closingConditions?: ClosingConditionRecord[];
+  jurisdictionLicenses?: JurisdictionLicenseRecord[];
+  financialPassports?: FinancialPassportSnapshot[];
+  passportMagicLinks?: PassportMagicLink[];
+  covenantFilings?: CovenantFilingRecord[];
+  partnerClientInvites?: PartnerClientInvite[];
+  supportTickets?: SupportTicketRecord[];
+  supportDiagnosticGrants?: SupportDiagnosticGrant[];
+}
+
+export interface JurisdictionLicenseRecord {
+  id: string;
+  jurisdictionCode: string;
+  licenseType: string;
+  licenseNumber: string;
+  authority: string;
+  permittedInstruments: string[];
+  validUntil: string;
+}
+
+export interface GuaranteeCertificateRecord {
+  id: string;
+  applicationId: string;
+  programmeId: string;
+  issuedByOrgId: string;
+  approvedCoverPct: number;
+  maxCoveredAmount: number;
+  currency: string;
+  mode: 'principal_based' | 'loss_based';
+  validUntil: string;
+  certificateHash: string;
+  issuedAt: string;
+}
+
+export interface ClosingConditionRecord {
+  id: string;
+  applicationId: string;
+  code: string;
+  label: string;
+  mandatory: boolean;
+  status: 'pending' | 'satisfied' | 'waived';
+  certificateId?: string;
+  waiverRationale?: string;
+  updatedBy?: string;
+  updatedAt: string;
+}
+
+export interface FinancialPassportSnapshot {
+  id: string;
+  companyId: string;
+  organizationId: string;
+  version: number;
+  currency: string;
+  dscr: number | null;
+  debtToEquity: number | null;
+  ebitdaMarginPct: number | null;
+  balancedFiscalYears: number[];
+  documentChecksums: string[];
+  integrityHash: string;
+  createdAt: string;
+}
+
+export interface PassportMagicLink {
+  id: string;
+  passportId: string;
+  companyId: string;
+  organizationId: string;
+  token: string;
+  allowedDomain: string;
+  expiresAt: string;
+  status: 'active' | 'revoked';
+  createdAt: string;
+}
+
+export interface CovenantFilingRecord {
+  id: string;
+  loanId: string;
+  companyId: string;
+  organizationId: string;
+  quarterLabel: string;
+  currency: string;
+  cfads: number;
+  scheduledDebtService: number;
+  dscr: number;
+  status: 'compliant' | 'breach';
+  submittedAt: string;
+}
+
+export interface PartnerClientInvite {
+  id: string;
+  partnerOrgId: string;
+  partnerOrgName: string;
+  clientCompanyName: string;
+  clientEmail: string;
+  currency: string;
+  token: string;
+  status: 'pending' | 'claimed' | 'revoked' | 'expired';
+  expiresAt: string;
+  claimedCompanyId?: string;
+  createdAt: string;
+}
+
+export interface SupportTicketRecord {
+  id: string;
+  organizationId: string;
+  createdByUserId: string;
+  severity: 'sev1' | 'sev2' | 'sev3';
+  category: string;
+  subject: string;
+  description: string;
+  entityType?: string;
+  entityId?: string;
+  status: 'open' | 'acknowledged' | 'resolved';
+  slaAckDueAt: string;
+  acknowledgedAt?: string;
+  rootCauseCategory?: string;
+  linkedBacklogCandidate?: string;
+  createdAt: string;
+}
+
+export interface SupportDiagnosticGrant {
+  id: string;
+  ticketId: string;
+  organizationId: string;
+  grantedByUserId: string;
+  expiresAt: string;
+  status: 'active' | 'revoked';
+  createdAt: string;
 }
 
 export type AdvisoryCaseStatus =

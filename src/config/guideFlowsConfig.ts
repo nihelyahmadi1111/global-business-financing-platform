@@ -13,7 +13,7 @@ import {
   type RouteRegistryEntry,
 } from './routeRegistry.ts';
 
-export type GuideRole = 'business' | 'lender' | 'partner';
+export type GuideRole = 'business' | 'lender' | 'partner' | 'investor';
 
 export interface GuideDynamicContext {
   role: GuideRole;
@@ -73,6 +73,7 @@ export const GUIDE_ROOT_NODE_ID: Record<GuideRole, string> = {
   business: 'biz_q0',
   lender: 'bank_q0',
   partner: 'expert_q0',
+  investor: 'inv_q0',
 };
 
 export const PARTNER_SPECIALTY_CATEGORY: Record<PartnerSubcategory, string> = {
@@ -83,6 +84,47 @@ export const PARTNER_SPECIALTY_CATEGORY: Record<PartnerSubcategory, string> = {
 };
 
 export const GUIDE_NODES: Record<string, GuideNode> = {
+  // =========================================================================
+  // INVESTOR ROOT (US-45)
+  // =========================================================================
+  inv_q0: {
+    id: 'inv_q0',
+    role: 'investor',
+    stepNumber: 1,
+    question_en: 'What investment workflow would you like to open?',
+    question_fr: 'Quel flux d’investissement souhaitez-vous ouvrir ?',
+    subtitle_en: 'Screen anonymized teasers, inspect unlocked diligence rooms, or update your non-binding pipeline.',
+    subtitle_fr: 'Filtrez les aperçus anonymisés, consultez les data rooms autorisées ou suivez votre pipeline non engageant.',
+    options: [
+      {
+        id: 'inv_goal_opps',
+        label_en: 'Screen investment opportunities by instrument & currency',
+        label_fr: 'Filtrer les opportunités par instrument et devise',
+        destinationId: 'investor_opportunities',
+        isRecommended: true,
+      },
+      {
+        id: 'inv_goal_pipeline',
+        label_en: 'Review saved shortlist & non-binding EOI pipeline',
+        label_fr: 'Suivre ma sélection et mes marques d’intérêt non engageantes',
+        destinationId: 'investor_portfolio',
+      },
+      {
+        id: 'inv_goal_overview',
+        label_en: 'Open Investor Dashboard & mandate overview',
+        label_fr: 'Ouvrir le tableau de bord investisseur et mon mandat',
+        destinationId: 'investor_dashboard',
+      },
+      {
+        id: 'inv_goal_tools',
+        label_en: 'Open financial & valuation calculators',
+        label_fr: 'Ouvrir les calculateurs financiers et de rentabilité',
+        destinationId: 'resources_hub',
+        prefill: { tab: 'tools' },
+      },
+    ],
+  },
+
   // =========================================================================
   // COMPANY (business) ROOT — EXACT 7 GOALS
   // =========================================================================
@@ -1232,7 +1274,13 @@ export function getPlannedAlternativeUrl(
   const check = validateDestinationForRole(entry.plannedAlternativeId, role as RegistryRole);
   if (!check.valid || !check.entry) {
     const fallback = getRouteEntryById(
-      role === 'business' ? 'biz_dashboard' : role === 'lender' ? 'lender_dashboard' : 'partner_home'
+      role === 'business'
+        ? 'biz_dashboard'
+        : role === 'lender'
+        ? 'lender_dashboard'
+        : role === 'investor'
+        ? 'investor_dashboard'
+        : 'partner_home'
     );
     if (!fallback) return null;
     return {
