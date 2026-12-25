@@ -87,7 +87,7 @@ export const InvestorPortfolio: React.FC = () => {
               <div key={currency} className="bg-white border border-slate-200 rounded-xl p-5">
                 <div className="text-xs text-slate-500">
                   {tr('Indicative Non-Binding Interest', 'Intérêt indicatif non engageant')} ({currency}) · {agg.count}{' '}
-                  {tr('deals', 'dossiers')}
+                  {agg.count === 1 ? tr('deal', 'dossier') : tr('deals', 'dossiers')}
                 </div>
                 <div className="mt-2 font-mono text-xl font-bold text-[#10233F] tabular-nums">
                   {formatMoney(agg.indicative, currency, activeUser?.preferredLocale)}

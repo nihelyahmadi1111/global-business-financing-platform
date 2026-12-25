@@ -1610,7 +1610,21 @@ async function startServer() {
         financingType: payload.financingType || 'debt_loan',
         amountRangeLabel: `${currency} ${Math.round(amount * 0.85).toLocaleString()} – ${Math.round(amount * 1.15).toLocaleString()}`,
         currency,
-        highLevelPurpose: (payload.purpose || 'Business financing').slice(0, 90),
+        highLevelPurpose: (() => {
+          let safePurpose = (payload.purpose || 'Business financing').slice(0, 90);
+          for (const secret of [
+            company.legalName,
+            company.registrationIdentifier,
+            company.taxIdentifier,
+            company.contactEmail,
+            company.contactPhone,
+          ]) {
+            if (secret && secret.trim().length >= 3) {
+              safePurpose = safePurpose.replaceAll(secret.trim(), '[Redacted]');
+            }
+          }
+          return safePurpose;
+        })(),
         termLabel: `${Number(payload.desiredTermMonths || 36)} months (illustrative)`,
       },
       createdAt: existingIdx >= 0 ? db.applications[existingIdx].createdAt : now,
@@ -2163,21 +2177,33 @@ async function startServer() {
   });
 
   // Document Upload (Shared Document Centre + versioning, expiry, linking, consent sharing)
-  app.post('/api/documents/upload', upload.single('file'), (req, res) => {
-    const actor = requireActor(req, res);
-    if (!actor) return;
+  app.post(
+    '/api/documents/upload',
+    (req, res, next) => {
+      upload.single('file')(req, res, (err: unknown) => {
+        if (err) {
+          const code = (err as { code?: string })?.code;
+          const message = err instanceof Error ? err.message : 'File upload rejected.';
+          return res.status(code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: message });
+        }
+        next();
+      });
+    },
+    (req, res) => {
+      const actor = requireActor(req, res);
+      if (!actor) return;
 
-    if (!req.file) {
-      return res.status(400).json({ error: 'No file attached.' });
-    }
-    const mime = req.file.mimetype;
-    const ext = path.extname(req.file.originalname).toLowerCase();
-    if (!ALLOWED_MIME_TYPES.has(mime) && !ALLOWED_EXTENSIONS.has(ext)) {
-      return res.status(400).json({ error: 'Unsupported file type. Allowed: PDF, XLS, XLSX, CSV, PNG, JPG, WEBP.' });
-    }
-    if (!ALLOWED_EXTENSIONS.has(ext)) {
-      return res.status(400).json({ error: `File extension "${ext}" is not permitted.` });
-    }
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file attached.' });
+      }
+      const mime = req.file.mimetype;
+      const ext = path.extname(req.file.originalname).toLowerCase();
+      if (!ALLOWED_EXTENSIONS.has(ext)) {
+        return res.status(400).json({ error: `File extension "${ext}" is not permitted.` });
+      }
+      if (!ALLOWED_MIME_TYPES.has(mime)) {
+        return res.status(400).json({ error: 'Unsupported MIME type. Allowed: PDF, XLS, XLSX, CSV, PNG, JPG, WEBP.' });
+      }
 
     const {
       applicationId,
@@ -2625,6 +2651,15 @@ async function startServer() {
       overrideReason?: string;
     };
 
+    if (!['validated', 'edited', 'rejected'].includes(action)) {
+      return res.status(400).json({ error: 'Invalid review action. Expected validated, edited, or rejected.' });
+    }
+    if (action === 'edited' && (!overrideReason || !overrideReason.trim())) {
+      return res.status(400).json({
+        error: 'An explicit analyst override reason is required when editing an AI-extracted candidate.',
+      });
+    }
+
     const db = demoStore.getDatabase();
     const doc = db.documents.find((d) => d.id === req.params.docId);
     if (!doc) return res.status(404).json({ error: 'Document not found.' });
@@ -2636,7 +2671,7 @@ async function startServer() {
       cand.value = editedValue ?? cand.value;
       cand.currency = editedCurrency ?? cand.currency;
       cand.reportingPeriod = editedPeriod ?? cand.reportingPeriod;
-      cand.analystOverrideReason = overrideReason || 'Manual analyst correction';
+      cand.analystOverrideReason = overrideReason!.trim();
     }
     cand.reviewStatus = action;
     cand.reviewedBy = actor.userName;

@@ -9,3 +9,5 @@ coverage/
 .demo-db.json
 .private-uploads/
 .session-secret
+.worktrees/
+ai-team/.runtime/

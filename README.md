@@ -66,3 +66,22 @@ The workspace top bar and `/auth/sign-in` include a **Demo Role & Account Switch
 - **No live integrations:** No external banking, payment, credit bureau, corporate registry, or live FX API is connected.
 - **No trained ML model:** Credit risk displays an illustrative rule-based demo heuristic (`8.5% PD` / `Medium risk` seeded example) with explicit model evaluation placeholders (`ROC-AUC`, `PR-AUC`, `Brier score`, `Log loss`, calibration, fairness, drift) marked *"No trained model / no real metrics yet"*.
 - **Production hardening required before launch:** Independent security & penetration testing, jurisdiction-specific legal/compliance review, data residency & retention configuration, encryption-at-rest hardening, KYB/KYC provider integration, and formal credit model validation.
+
+---
+
+## 6. Autonomous AI Engineering Team & Governance Gates
+
+This repository includes a 14-role / 12-stage **Autonomous Multi-Agent AI Engineering Team** (specified in [automated_ai_engineering_platform.md](automated_ai_engineering_platform.md)) enforcing segregated duties, the Asymmetry Principle (read-only verification gatekeepers), pre-architecture requirement quality checks, Red-First TDD with isolated mutation probes, raise-only metric floors, cross-artifact citation integrity, and an immutable human release gate (`AWAITING_PM`).
+
+- **Constitution & Rules:** [AGENTS.md](AGENTS.md)
+- **Product Requirements Document (PRD):** [docs/PRD.md](docs/PRD.md)
+- **Team Handbook & Standards Alignment:** [docs/ai-engineering-team.md](docs/ai-engineering-team.md)
+- **Custom Agents (14 roles):** `.agents/agents/` (`orchestrator`, `requirements-reviewer`, `architect`, `architect-reviewer`, `ux-designer`, `ux-reviewer`, `tdd-tester`, `backend-builder`, `frontend-builder`, `ai-integrations-builder`, `code-reviewer`, `qa-engineer`, `devsec`, `compliance-reviewer`)
+- **Workspace Skills:** `.agents/skills/` (`ai-team-pipeline`, `tdd-mutation-protocol`, `fintech-compliance-audit`)
+- **Safety Hook:** `.agents/hooks.json` (`scripts/ai-team/pre_tool_guard.mjs`)
+- **Commands:**
+  - `npm test` — Run the Node 24 native TypeScript test suite (`tests/`).
+  - `npm run ai:gates` — Execute raise-only metric floors, citation checks, isolated mutation probes, backlog validation, and hook self-tests.
+  - `npm run ai:dispatch` — Inspect `ai-team/BACKLOG.json` stage status and resource lease capacity.
+  - `npm run ai:mutate` — Run isolated `os.tmpdir()` anti-vacuity mutation probes.
+

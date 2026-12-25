@@ -160,12 +160,6 @@ interface WorkspaceContextValue {
   resetDemoData: () => Promise<void>;
 }
 
-const DEFAULT_SESSION: DemoSession = {
-  userId: 'usr-biz-alpine',
-  orgId: 'org-biz-alpine',
-  role: 'business_owner',
-};
-
 const STORAGE_KEY = 'gbfp_demo_session_v1';
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(undefined);
@@ -301,7 +295,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     } catch {
       // ignore storage errors
     }
-    return DEFAULT_SESSION;
+    return null;
   });
 
   const [workspace, setWorkspace] = useState<WorkspacePayload | null>(null);

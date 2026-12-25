@@ -88,41 +88,6 @@ export const AdminDashboard: React.FC = () => {
     }
   }, [tab, expCatalog]);
 
-  if (workspace?.actor.role !== 'operations_admin') {
-    return (
-      <PortalLayout portalType="admin">
-        <div className="bg-white border border-red-200 rounded-xl p-8 space-y-3">
-          <h1 className="font-display text-lg font-semibold text-red-900">
-            {tr(
-              'Access Restricted · Operations Administrator Role Required',
-              'Accès restreint · Rôle d’administrateur des opérations requis'
-            )}
-          </h1>
-          <p className="text-sm text-slate-600">
-            {tr(
-              'Platform administration tools (user suspension, organization verification decisions, and cross-organization oversight) are restricted strictly to authenticated Operations Admin accounts.',
-              'Les outils d’administration de la plateforme (suspension d’utilisateurs, décisions de vérification des organisations et supervision inter-organisations) sont strictement réservés aux comptes Administrateur des opérations authentifiés.'
-            )}
-          </p>
-          <Link to="/" className="inline-block text-sm font-medium text-[#10233F] underline">
-            {tr('Return to homepage', 'Retour à l’accueil')}
-          </Link>
-        </div>
-      </PortalLayout>
-    );
-  }
-
-  const users = (workspace?.users ?? []).filter((u) => {
-    if (!userSearch.trim()) return true;
-    const q = userSearch.toLowerCase();
-    return u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.accountType.toLowerCase().includes(q);
-  });
-
-  const organizations = workspace?.organizations ?? [];
-  const applications = workspace?.applications ?? [];
-  const inquiries = workspace?.contactInquiries ?? [];
-  const expansionEnquiries = workspace?.expansionEnquiries ?? [];
-
   const expansionRows = useMemo(() => {
     if (!expCatalog) return [];
     const q = expSearch.trim().toLowerCase();
@@ -195,6 +160,41 @@ export const AdminDashboard: React.FC = () => {
         row.id.toLowerCase().includes(q)
     );
   }, [expCatalog, expEntityType, expSearch]);
+
+  if (workspace?.actor.role !== 'operations_admin') {
+    return (
+      <PortalLayout portalType="admin">
+        <div className="bg-white border border-red-200 rounded-xl p-8 space-y-3">
+          <h1 className="font-display text-lg font-semibold text-red-900">
+            {tr(
+              'Access Restricted · Operations Administrator Role Required',
+              'Accès restreint · Rôle d’administrateur des opérations requis'
+            )}
+          </h1>
+          <p className="text-sm text-slate-600">
+            {tr(
+              'Platform administration tools (user suspension, organization verification decisions, and cross-organization oversight) are restricted strictly to authenticated Operations Admin accounts.',
+              'Les outils d’administration de la plateforme (suspension d’utilisateurs, décisions de vérification des organisations et supervision inter-organisations) sont strictement réservés aux comptes Administrateur des opérations authentifiés.'
+            )}
+          </p>
+          <Link to="/" className="inline-block text-sm font-medium text-[#10233F] underline">
+            {tr('Return to homepage', 'Retour à l’accueil')}
+          </Link>
+        </div>
+      </PortalLayout>
+    );
+  }
+
+  const users = (workspace?.users ?? []).filter((u) => {
+    if (!userSearch.trim()) return true;
+    const q = userSearch.toLowerCase();
+    return u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.accountType.toLowerCase().includes(q);
+  });
+
+  const organizations = workspace?.organizations ?? [];
+  const applications = workspace?.applications ?? [];
+  const inquiries = workspace?.contactInquiries ?? [];
+  const expansionEnquiries = workspace?.expansionEnquiries ?? [];
 
   const handleSaveExpansionVerification = async (
     entityType: ExpansionEntityFilter,
@@ -395,7 +395,10 @@ export const AdminDashboard: React.FC = () => {
             <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="font-display text-base font-semibold text-[#10233F]">{tr('User Accounts', 'Comptes utilisateurs')}</h2>
               <input
+                id="admin-user-search"
+                name="userSearch"
                 type="search"
+                aria-label={tr('Search users by name, email, or account type', 'Rechercher des utilisateurs par nom, e-mail ou type de compte')}
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder={tr('Search by name, email, or account type...', 'Rechercher par nom, e-mail ou type de compte...')}
@@ -698,6 +701,8 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <select
+                  id="admin-exp-entity-type"
+                  name="expEntityType"
                   value={expEntityType}
                   onChange={(e) => setExpEntityType(e.target.value as ExpansionEntityFilter)}
                   className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
@@ -711,7 +716,10 @@ export const AdminDashboard: React.FC = () => {
                   <option value="source">{tr('Official Sources', 'Sources officielles')} ({expCatalog?.sources.length ?? 0})</option>
                 </select>
                 <input
+                  id="admin-exp-search"
+                  name="expSearch"
                   type="search"
+                  aria-label={tr('Filter expansion records by name, country code, or authority', 'Filtrer les fiches d’implantation par nom, code pays ou autorité')}
                   value={expSearch}
                   onChange={(e) => setExpSearch(e.target.value)}
                   placeholder={tr('Filter by name, country code, or authority...', 'Filtrer par nom, code pays ou autorité...')}
@@ -767,6 +775,8 @@ export const AdminDashboard: React.FC = () => {
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <select
+                          id={`exp-status-${row.entityType}-${row.id}`}
+                          name={`expStatus_${row.entityType}_${row.id}`}
                           value={currentStatus}
                           onChange={(e) =>
                             setExpDrafts((prev) => ({
@@ -788,7 +798,10 @@ export const AdminDashboard: React.FC = () => {
                           ))}
                         </select>
                         <input
+                          id={`exp-url-${row.entityType}-${row.id}`}
+                          name={`expUrl_${row.entityType}_${row.id}`}
                           type="url"
+                          aria-label={tr(`Official register URL for ${row.title}`, `URL du registre officiel pour ${row.title}`)}
                           value={currentUrl}
                           onChange={(e) =>
                             setExpDrafts((prev) => ({
@@ -804,7 +817,10 @@ export const AdminDashboard: React.FC = () => {
                           className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg w-52"
                         />
                         <input
+                          id={`exp-note-${row.entityType}-${row.id}`}
+                          name={`expNote_${row.entityType}_${row.id}`}
                           type="text"
+                          aria-label={tr(`Reviewer note for ${row.title}`, `Note de revue pour ${row.title}`)}
                           value={currentNote}
                           onChange={(e) =>
                             setExpDrafts((prev) => ({

@@ -289,13 +289,37 @@ export function simulateRepaymentSchedule(params: RepaymentSimulationParams): Re
 }
 
 export function reconcileSourcesUses(
-  sources: { id: string; label: string; amount: number; evidenceAttached: boolean }[],
-  uses: { id: string; label: string; amount: number; evidenceAttached: boolean }[]
+  sources: { id: string; label: string; amount: number; evidenceAttached: boolean; currency?: string }[],
+  uses: { id: string; label: string; amount: number; evidenceAttached: boolean; currency?: string }[],
+  expectedCurrency?: string
 ) {
   const totalSources = sources.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
   const totalUses = uses.reduce((acc, u) => acc + (Number(u.amount) || 0), 0);
   const difference = totalSources - totalUses;
-  const isReconciled = Math.abs(difference) < 0.01;
+
+  const currencyWarnings: string[] = [];
+  const validCurrencies = new Set<string>();
+  const checkCurrency = (label: string, raw?: string) => {
+    if (raw === undefined || raw === null || raw.trim() === '') return;
+    const norm = raw.trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(norm)) {
+      currencyWarnings.push(`Invalid ISO 4217 currency code "${raw}" on ${label}.`);
+      return;
+    }
+    validCurrencies.add(norm);
+  };
+
+  checkCurrency('expected reconciliation currency', expectedCurrency);
+  for (const s of sources) checkCurrency(`Source "${s.label}"`, s.currency);
+  for (const u of uses) checkCurrency(`Use "${u.label}"`, u.currency);
+
+  if (validCurrencies.size > 1) {
+    currencyWarnings.push(
+      `Cross-currency mismatch detected (${Array.from(validCurrencies).sort().join(', ')}). Reconcile all Sources & Uses in a single explicit ISO 4217 currency.`
+    );
+  }
+  const currencyMismatch = currencyWarnings.length > 0;
+  const isReconciled = Math.abs(difference) < 0.01 && !currencyMismatch;
   const missingEvidenceItems = [
     ...sources.filter((s) => !s.evidenceAttached).map((s) => `Source: ${s.label}`),
     ...uses.filter((u) => !u.evidenceAttached).map((u) => `Use: ${u.label}`),
@@ -305,6 +329,8 @@ export function reconcileSourcesUses(
     totalUses,
     difference,
     isReconciled,
+    currencyMismatch,
+    currencyWarnings,
     missingEvidenceItems,
   };
 }

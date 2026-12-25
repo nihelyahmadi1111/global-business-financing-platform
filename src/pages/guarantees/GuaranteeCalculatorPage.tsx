@@ -105,10 +105,12 @@ export const GuaranteeCalculatorPage: React.FC = () => {
           {!hasCurrency && <CurrencyRequiredBanner />}
 
           <div>
-            <label className="block text-xs font-semibold text-[#102440] mb-1.5">
+            <label htmlFor="calc-prefill-programme" className="block text-xs font-semibold text-[#102440] mb-1.5">
               {tr('Optional: Prefill terms from Verified or DEMO Programme', 'Optionnel : préremplir depuis un programme vérifié ou DÉMO')}
             </label>
             <select
+              id="calc-prefill-programme"
+              name="prefillProgramme"
               value={selectedProgrammeId}
               onChange={(e) => setSelectedProgrammeId(e.target.value)}
               className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-[#102440]"
@@ -168,10 +170,12 @@ export const GuaranteeCalculatorPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="calc-loan-amount" className="block text-xs font-medium text-slate-700 mb-1">
                 {tr('Loan Amount', 'Montant du prêt')} {hasCurrency ? `(${currency})` : ''}
               </label>
               <input
+                id="calc-loan-amount"
+                name="requestedLoanAmount"
                 type="number"
                 min={0}
                 disabled={!hasCurrency}
@@ -181,10 +185,12 @@ export const GuaranteeCalculatorPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="calc-guarantee-pct" className="block text-xs font-medium text-slate-700 mb-1">
                 {tr('Guarantee % (0–100)', '% de garantie (0–100)')}
               </label>
               <input
+                id="calc-guarantee-pct"
+                name="guaranteePct"
                 type="number"
                 min={0}
                 max={100}
@@ -199,10 +205,12 @@ export const GuaranteeCalculatorPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="calc-cap-amount" className="block text-xs font-medium text-slate-700 mb-1">
                 {tr('Optional Cap Amount', 'Plafond optionnel')} {capCurrency ? `(${capCurrency})` : hasCurrency ? `(${currency})` : ''}
               </label>
               <input
+                id="calc-cap-amount"
+                name="capAmount"
                 type="number"
                 min={0}
                 disabled={!hasCurrency}
@@ -213,10 +221,12 @@ export const GuaranteeCalculatorPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="calc-cap-currency" className="block text-xs font-medium text-slate-700 mb-1">
                 {tr('Cap Currency (optional)', 'Devise du plafond (optionnel)')}
               </label>
               <input
+                id="calc-cap-currency"
+                name="capCurrency"
                 type="text"
                 maxLength={3}
                 disabled={!hasCurrency}
@@ -230,9 +240,9 @@ export const GuaranteeCalculatorPage: React.FC = () => {
 
           {needsFxRate && (
             <div className="p-3.5 rounded-lg border border-amber-300 bg-[#F6EFE2] space-y-2">
-              <div className="text-xs font-semibold text-[#102440]">
+              <label htmlFor="calc-explicit-fx-rate" className="block text-xs font-semibold text-[#102440]">
                 {tr(`Explicit FX Rate Required (${capCurrency} → ${currency})`, `Taux de change explicite requis (${capCurrency} → ${currency})`)}
-              </div>
+              </label>
               <p className="text-[11px] text-slate-700">
                 {lang === 'fr' ? (
                   <>
@@ -247,6 +257,8 @@ export const GuaranteeCalculatorPage: React.FC = () => {
                 )}
               </p>
               <input
+                id="calc-explicit-fx-rate"
+                name="explicitFxRate"
                 type="number"
                 step="0.0001"
                 min={0}
@@ -260,10 +272,12 @@ export const GuaranteeCalculatorPage: React.FC = () => {
 
           {mode === 'loss_based' && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="calc-recovery-amount" className="block text-xs font-medium text-slate-700 mb-1">
                 {tr('Collateral / Recovery Amount', 'Montant des sûretés / recouvrement')} {hasCurrency ? `(${currency})` : ''}
               </label>
               <input
+                id="calc-recovery-amount"
+                name="recoveryAmount"
                 type="number"
                 min={0}
                 disabled={!hasCurrency}

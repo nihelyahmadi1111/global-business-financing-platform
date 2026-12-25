@@ -552,19 +552,21 @@ export const LenderCaseDetail: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handleStartReview}
-              className="px-3 py-2 text-xs font-medium text-[#10233F] bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="px-3 py-2 text-xs font-medium text-[#10233F] bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0"
             >
               {tr('Start review', 'Démarrer l’instruction')}
             </button>
             <select
+              id="case-assign-analyst"
+              name="assignedOfficer"
               aria-label={tr('Assign analyst', 'Affecter un analyste')}
               value={participation?.assignedOfficerName || application.assignedOfficerName || 'Unassigned'}
               onChange={(e) => handleAssignOfficer(e.target.value)}
-              className="px-3 py-2 text-xs font-medium text-[#10233F] bg-white border border-slate-300 rounded-lg"
+              className="px-3 py-2 text-xs font-medium text-[#10233F] bg-white border border-slate-300 rounded-lg shrink-0"
             >
               <option value="Marc Zbinden">{tr('Analyst:', 'Analyste :')} Marc Zbinden</option>
               <option value="Nadia Keller">{tr('Analyst:', 'Analyste :')} Nadia Keller</option>
@@ -575,14 +577,14 @@ export const LenderCaseDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setDocRequestOpen(true)}
-              className="px-3 py-2 text-xs font-medium text-[#10233F] bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="px-3 py-2 text-xs font-medium text-[#10233F] bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0"
             >
               {tr('Request documents', 'Demander des pièces')}
             </button>
             <button
               type="button"
               onClick={() => navigate(`/lender/financial-analysis?appId=${application.id}`)}
-              className="px-3 py-2 text-xs font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256]"
+              className="px-3 py-2 text-xs font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256] whitespace-nowrap shrink-0"
             >
               {tr('Open financial analysis', 'Ouvrir l’analyse financière')}
             </button>
@@ -974,7 +976,10 @@ export const LenderCaseDetail: React.FC = () => {
 
                     <form onSubmit={handleAddNote} className="space-y-2">
                       <input
+                        id="case-internal-note"
+                        name="note"
                         type="text"
+                        aria-label={tr('Private analyst observation', 'Observation interne analyste')}
                         value={noteInput}
                         onChange={(e) => setNoteInput(e.target.value)}
                         placeholder={tr(
@@ -985,14 +990,20 @@ export const LenderCaseDetail: React.FC = () => {
                       />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
+                          id="case-note-strengths"
+                          name="strengths"
                           type="text"
+                          aria-label={tr('Key strengths', 'Points forts')}
                           value={strengthsInput}
                           onChange={(e) => setStrengthsInput(e.target.value)}
                           placeholder={tr('Key strengths (optional)', 'Points forts (optionnel)')}
                           className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg"
                         />
                         <input
+                          id="case-note-weaknesses"
+                          name="weaknesses"
                           type="text"
+                          aria-label={tr('Key weaknesses or risks', 'Faiblesses ou risques')}
                           value={weaknessesInput}
                           onChange={(e) => setWeaknessesInput(e.target.value)}
                           placeholder={tr('Key weaknesses / risks (optional)', 'Faiblesses / risques (optionnel)')}
@@ -1001,7 +1012,10 @@ export const LenderCaseDetail: React.FC = () => {
                       </div>
                       <div className="flex gap-2">
                         <input
+                          id="case-note-rec-summary"
+                          name="recommendationSummary"
                           type="text"
+                          aria-label={tr('Underwriting recommendation summary', 'Synthèse recommandation crédit')}
                           value={recSummaryInput}
                           onChange={(e) => setRecSummaryInput(e.target.value)}
                           placeholder={tr('Underwriting recommendation summary (optional)', 'Synthèse recommandation crédit (optionnel)')}
@@ -1222,18 +1236,36 @@ export const LenderCaseDetail: React.FC = () => {
                   </div>
                 </div>
 
-                {doc.extractedCandidates.length > 0 && (
-                  <div className="overflow-x-auto">
+                {doc.extractedCandidates.length > 0 && (() => {
+                  const reviewedCount = doc.extractedCandidates.filter(
+                    (c) => c.reviewStatus === 'validated' || c.reviewStatus === 'edited' || c.reviewStatus === 'rejected'
+                  ).length;
+                  const pendingCount = doc.extractedCandidates.length - reviewedCount;
+                  return (
+                  <div className="space-y-2">
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5 flex items-center justify-between"
+                    >
+                      <span>
+                        {tr(
+                          `${reviewedCount} of ${doc.extractedCandidates.length} extracted field(s) reviewed · ${pendingCount} pending human analyst verification.`,
+                          `${reviewedCount} sur ${doc.extractedCandidates.length} champ(s) extrait(s) vérifié(s) · ${pendingCount} en attente de validation analyste.`
+                        )}
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
                         <tr className="border-b border-slate-200 text-slate-500">
-                          <th className="py-2 pr-3">{tr('Field', 'Champ')}</th>
-                          <th className="py-2 px-3 text-right">{tr('Candidate Value', 'Valeur extraite')}</th>
-                          <th className="py-2 px-3">{tr('Source Lineage', 'Traçabilité source')}</th>
-                          <th className="py-2 px-3">{tr('Period', 'Période')}</th>
-                          <th className="py-2 px-3 text-right">{tr('Confidence', 'Confiance')}</th>
-                          <th className="py-2 px-3">{tr('Review Status', 'Statut de revue')}</th>
-                          <th className="py-2 pl-3 text-right">{tr('Analyst Action', 'Action analyste')}</th>
+                          <th scope="col" className="py-2 pr-3">{tr('Field', 'Champ')}</th>
+                          <th scope="col" className="py-2 px-3 text-right">{tr('Candidate Value', 'Valeur extraite')}</th>
+                          <th scope="col" className="py-2 px-3">{tr('Source Lineage', 'Traçabilité source')}</th>
+                          <th scope="col" className="py-2 px-3">{tr('Period', 'Période')}</th>
+                          <th scope="col" className="py-2 px-3 text-right">{tr('Confidence', 'Confiance')}</th>
+                          <th scope="col" className="py-2 px-3">{tr('Review Status', 'Statut de revue')}</th>
+                          <th scope="col" className="py-2 pl-3 text-right">{tr('Analyst Action', 'Action analyste')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -1274,6 +1306,7 @@ export const LenderCaseDetail: React.FC = () => {
                             <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-1">
                               <button
                                 type="button"
+                                aria-label={tr(`Validate ${cand.label}`, `Valider ${cand.label}`)}
                                 onClick={() => handleReviewCandidate(doc.id, cand.id, 'validated')}
                                 title={tr('Validate candidate', 'Valider la valeur')}
                                 className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-emerald-800 border border-emerald-200 rounded hover:bg-emerald-50"
@@ -1283,6 +1316,7 @@ export const LenderCaseDetail: React.FC = () => {
                               </button>
                               <button
                                 type="button"
+                                aria-label={tr(`Edit ${cand.label}`, `Corriger ${cand.label}`)}
                                 onClick={() => {
                                   setEditingCand({ docId: doc.id, cand });
                                   setEditValue(cand.value === null ? '' : String(cand.value));
@@ -1294,6 +1328,7 @@ export const LenderCaseDetail: React.FC = () => {
                               </button>
                               <button
                                 type="button"
+                                aria-label={tr(`Reject ${cand.label}`, `Rejeter ${cand.label}`)}
                                 onClick={() => handleReviewCandidate(doc.id, cand.id, 'rejected')}
                                 className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-red-700 border border-red-200 rounded hover:bg-red-50"
                               >
@@ -1305,8 +1340,10 @@ export const LenderCaseDetail: React.FC = () => {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
-                )}
+                  );
+                })()}
               </div>
             ))}
           </div>

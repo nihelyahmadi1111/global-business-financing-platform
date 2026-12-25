@@ -350,11 +350,14 @@ export const SignUpPage: React.FC = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="signup-org-name" className="block text-xs font-medium text-slate-700 mb-1">
                   {accountType === 'business' ? tr('Company Name *', 'Nom de l’entreprise *') : tr('Organization Name *', 'Nom de l’organisation *')}
                 </label>
                 <input
+                  id="signup-org-name"
+                  name="organizationName"
                   type="text"
+                  autoComplete="organization"
                   required
                   value={organizationName}
                   onChange={(e) => setOrganizationName(e.target.value)}
@@ -364,11 +367,14 @@ export const SignUpPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="signup-contact-name" className="block text-xs font-medium text-slate-700 mb-1">
                   {accountType === 'business' ? tr('Contact Person Name (Optional)', 'Nom du contact (optionnel)') : tr('Full Name *', 'Nom complet *')}
                 </label>
                 <input
+                  id="signup-contact-name"
+                  name="fullName"
                   type="text"
+                  autoComplete="name"
                   required={accountType !== 'business'}
                   value={contactPersonName}
                   onChange={(e) => setContactPersonName(e.target.value)}
@@ -379,13 +385,16 @@ export const SignUpPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className={accountType === 'business' ? 'sm:col-span-2' : ''}>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="signup-country" className="block text-xs font-medium text-slate-700 mb-1">
                     {tr(
                       'Operating Country (12 Priority Markets + Worldwide) *',
                       'Pays d’activité (12 marchés prioritaires + international) *'
                     )}
                   </label>
                   <select
+                    id="signup-country"
+                    name="jurisdictionCode"
+                    autoComplete="country"
                     value={jurisdictionCode}
                     onChange={(e) => setJurisdictionCode(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg bg-white"
@@ -430,10 +439,12 @@ export const SignUpPage: React.FC = () => {
 
               {accountType === 'lender' && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="signup-institution-type" className="block text-xs font-medium text-slate-700 mb-1">
                     {tr('Institution Type *', 'Type d’établissement *')}
                   </label>
                   <select
+                    id="signup-institution-type"
+                    name="institutionType"
                     value={institutionType}
                     onChange={(e) => setInstitutionType(e.target.value as InstitutionType)}
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg bg-white"
@@ -450,10 +461,12 @@ export const SignUpPage: React.FC = () => {
               {accountType === 'investor' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label htmlFor="signup-min-ticket" className="block text-xs font-medium text-slate-700 mb-1">
                       {tr('Minimum Ticket', 'Ticket minimum')} {isValidCurrencyCode(primaryCurrency) ? `(${primaryCurrency})` : ''}
                     </label>
                     <input
+                      id="signup-min-ticket"
+                      name="minTicket"
                       type="number"
                       disabled={!isValidCurrencyCode(primaryCurrency)}
                       value={minTicket}
@@ -462,10 +475,12 @@ export const SignUpPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label htmlFor="signup-max-ticket" className="block text-xs font-medium text-slate-700 mb-1">
                       {tr('Maximum Ticket', 'Ticket maximum')} {isValidCurrencyCode(primaryCurrency) ? `(${primaryCurrency})` : ''}
                     </label>
                     <input
+                      id="signup-max-ticket"
+                      name="maxTicket"
                       type="number"
                       disabled={!isValidCurrencyCode(primaryCurrency)}
                       value={maxTicket}
@@ -477,14 +492,17 @@ export const SignUpPage: React.FC = () => {
               )}
 
               <div className="p-4 rounded-xl bg-[#F6F8FB] border border-slate-200 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#10233F]">
+                <label htmlFor="signup-email" className="flex items-center gap-2 text-xs font-semibold text-[#10233F]">
                   <MailCheck className="w-4 h-4 text-[#10233F]" />
                   <span>{tr('Email Address & Confirmation Code *', 'Adresse e-mail et code de confirmation *')}</span>
-                </div>
+                </label>
 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
+                    id="signup-email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => {
@@ -511,7 +529,11 @@ export const SignUpPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <input
+                        id="signup-email-code"
+                        name="emailVerificationCode"
                         type="text"
+                        autoComplete="one-time-code"
+                        aria-label={tr('6-digit verification code', 'Code de vérification à 6 chiffres')}
                         value={emailCodeInput}
                         onChange={(e) => setEmailCodeInput(e.target.value)}
                         placeholder={tr('6-digit code', 'Code à 6 chiffres')}
@@ -538,13 +560,16 @@ export const SignUpPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="signup-password" className="block text-xs font-medium text-slate-700 mb-1">
                     <span className="inline-flex items-center gap-1">
                       <Lock className="w-3 h-3" /> {tr('Password *', 'Mot de passe *')}
                     </span>
                   </label>
                   <input
+                    id="signup-password"
+                    name="password"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={6}
                     value={password}
@@ -554,11 +579,14 @@ export const SignUpPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="signup-confirm-password" className="block text-xs font-medium text-slate-700 mb-1">
                     {tr('Confirm Password *', 'Confirmer le mot de passe *')}
                   </label>
                   <input
+                    id="signup-confirm-password"
+                    name="confirmPassword"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={6}
                     value={confirmPassword}
@@ -724,7 +752,7 @@ export const SignInPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1 flex items-center gap-1.5">
+              <label htmlFor="signin-country" className="block text-xs font-medium text-slate-700 mb-1 flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-[#10233F]" />
                 <span>
                   {tr(
@@ -734,6 +762,9 @@ export const SignInPage: React.FC = () => {
                 </span>
               </label>
               <select
+                id="signin-country"
+                name="country"
+                autoComplete="country"
                 value={selectedCountryCode}
                 onChange={(e) => setSelectedCountryCode(e.target.value)}
                 aria-label={tr('Operating Country Worldwide List', 'Pays d’activité')}
@@ -757,20 +788,36 @@ export const SignInPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.example"
-                className="px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg"
-              />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={tr('Password', 'Mot de passe')}
-                className="px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg"
-              />
+              <div>
+                <label htmlFor="signin-email" className="sr-only">
+                  {tr('Email address', 'Adresse e-mail')}
+                </label>
+                <input
+                  id="signin-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@company.example"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg"
+                />
+              </div>
+              <div>
+                <label htmlFor="signin-password" className="sr-only">
+                  {tr('Password', 'Mot de passe')}
+                </label>
+                <input
+                  id="signin-password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={tr('Password', 'Mot de passe')}
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg"
+                />
+              </div>
             </div>
             <div className="flex items-center justify-between">
               <Link to="/auth/forgot-password" className="text-xs text-slate-600 hover:text-[#10233F]">
@@ -936,11 +983,14 @@ export const ForgotPasswordPage: React.FC = () => {
                 </div>
               )}
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="reset-code" className="block text-xs font-medium text-slate-700 mb-1">
                   {tr('6-digit Reset Code *', 'Code à 6 chiffres *')}
                 </label>
                 <input
+                  id="reset-code"
+                  name="code"
                   type="text"
+                  autoComplete="one-time-code"
                   required
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
@@ -949,11 +999,14 @@ export const ForgotPasswordPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="reset-new-password" className="block text-xs font-medium text-slate-700 mb-1">
                   {tr('New Password *', 'Nouveau mot de passe *')}
                 </label>
                 <input
+                  id="reset-new-password"
+                  name="newPassword"
                   type="password"
+                  autoComplete="new-password"
                   required
                   minLength={6}
                   value={newPassword}
@@ -963,11 +1016,14 @@ export const ForgotPasswordPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="reset-confirm-password" className="block text-xs font-medium text-slate-700 mb-1">
                   {tr('Confirm New Password *', 'Confirmer le mot de passe *')}
                 </label>
                 <input
+                  id="reset-confirm-password"
+                  name="confirmNewPassword"
                   type="password"
+                  autoComplete="new-password"
                   required
                   minLength={6}
                   value={confirmNewPassword}
@@ -1001,8 +1057,14 @@ export const ForgotPasswordPage: React.FC = () => {
                   'Saisissez l’adresse e-mail de votre compte pour recevoir un code à 6 chiffres.'
                 )}
               </p>
+              <label htmlFor="reset-email" className="sr-only">
+                {tr('Email address', 'Adresse e-mail')}
+              </label>
               <input
+                id="reset-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
