@@ -144,7 +144,7 @@ export const GuidedQuestionnaire: React.FC = () => {
 
   const stepNum = financingJourney.active
     ? financingJourney.step
-    : currentNode?.stepNumber ?? Math.min(3, history.length + 1);
+    : currentNode!.stepNumber;
   const stepLabel = lang === 'fr' ? `Étape ${stepNum} sur 3` : `Step ${stepNum} of 3`;
 
   const workspaceProducts = workspace?.products ?? [];
@@ -802,15 +802,11 @@ export const GuidedQuestionnaire: React.FC = () => {
                   id="guided-questionnaire-title"
                   className="font-display text-xl sm:text-2xl font-bold text-[#10233F] leading-snug"
                 >
-                  {currentNode
-                    ? lang === 'fr'
-                      ? currentNode.question_fr
-                      : currentNode.question_en
-                    : ''}
+                  {lang === 'fr' ? currentNode!.question_fr : currentNode!.question_en}
                 </h2>
-                {currentNode && (currentNode.subtitle_en || currentNode.subtitle_fr) && (
+                {(currentNode!.subtitle_en || currentNode!.subtitle_fr) && (
                   <p className="mt-1.5 text-xs sm:text-sm text-slate-600">
-                    {lang === 'fr' ? currentNode.subtitle_fr : currentNode.subtitle_en}
+                    {lang === 'fr' ? currentNode!.subtitle_fr : currentNode!.subtitle_en}
                   </p>
                 )}
               </div>

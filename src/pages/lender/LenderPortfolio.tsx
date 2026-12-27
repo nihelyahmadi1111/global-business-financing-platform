@@ -86,12 +86,11 @@ export const LenderPortfolio: React.FC = () => {
     setTriageNotes(al.notes || '');
   };
 
-  const handleSaveTriage = async (e: React.FormEvent) => {
+  const handleSaveTriage = async (e: React.FormEvent, alert: PortfolioAlert) => {
     e.preventDefault();
-    if (!editingAlert) return;
     setSavingTriage(true);
     try {
-      await apiRequest(`/api/portfolio/alerts/${editingAlert.id}`, {
+      await apiRequest(`/api/portfolio/alerts/${alert.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
           status: triageStatus,
@@ -363,7 +362,7 @@ export const LenderPortfolio: React.FC = () => {
         {/* Triage Edit Modal */}
         {editingAlert && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true">
-            <form onSubmit={handleSaveTriage} className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <form onSubmit={(e) => handleSaveTriage(e, editingAlert)} className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
               <div className="flex items-start justify-between border-b border-slate-100 pb-3">
                 <div>
                   <h3 className="font-display text-lg font-semibold text-[#10233F]">{tr('Alert Triage & Follow-up', 'Traitement & Suivi de l’alerte')}</h3>

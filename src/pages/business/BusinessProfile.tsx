@@ -22,7 +22,7 @@ export const BusinessProfile: React.FC = () => {
 
   const [form, setForm] = useState<Partial<Company>>({});
   const [saving, setSaving] = useState(false);
-  const [pendingCurrencySwitch, setPendingCurrencySwitch] = useState<string | null>(null);
+  const [pendingCurrencySwitch, setPendingCurrencySwitch] = useState<{ from: string; to: string } | null>(null);
   const [verifyingRegistry, setVerifyingRegistry] = useState(false);
   const [simulatedScenario, setSimulatedScenario] = useState<'verified' | 'mismatch' | 'pending_review' | 'unavailable'>('verified');
 
@@ -41,8 +41,20 @@ export const BusinessProfile: React.FC = () => {
     if (company) setForm(company);
   }, [company]);
 
+  if (!company) {
+    return (
+      <PortalLayout portalType="business">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-600">
+          {tr(
+            'No company profile found. Switch to a Company workspace or register a new company.',
+            'Aucun profil d’entreprise trouvé. Basculez vers un espace Entreprise ou enregistrez une nouvelle société.'
+          )}
+        </div>
+      </PortalLayout>
+    );
+  }
+
   const handleVerifyRegistry = async () => {
-    if (!company) return;
     setVerifyingRegistry(true);
     try {
       const sim = await apiRequest<{
@@ -98,7 +110,7 @@ export const BusinessProfile: React.FC = () => {
   };
 
   const handleConfirmEmailCode = async () => {
-    if (!company || !form.contactEmail) return;
+    if (!form.contactEmail) return;
     try {
       await apiRequest('/api/auth/verify-email-code', {
         method: 'POST',
@@ -118,7 +130,6 @@ export const BusinessProfile: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!company) return;
     if (!form.legalName?.trim()) {
       toast(tr('Company name is required.', 'La dénomination sociale est requise.'), 'error');
       return;
@@ -188,19 +199,6 @@ export const BusinessProfile: React.FC = () => {
       // handled
     }
   };
-
-  if (!company) {
-    return (
-      <PortalLayout portalType="business">
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-600">
-          {tr(
-            'No company profile found. Switch to a Company workspace or register a new company.',
-            'Aucun profil d’entreprise trouvé. Basculez vers un espace Entreprise ou enregistrez une nouvelle société.'
-          )}
-        </div>
-      </PortalLayout>
-    );
-  }
 
   const registryDone = Boolean(company.registryVerified || company.verificationStatus === 'demo_verified');
   const emailDone = Boolean(company.emailVerified || company.verificationStatus === 'demo_verified');
@@ -409,19 +407,19 @@ export const BusinessProfile: React.FC = () => {
 
             {pendingCurrencySwitch !== null && (
               <CurrencySwitchConfirmPanel
-                fromCurrency={form.preferredCurrency || ''}
-                toCurrency={pendingCurrencySwitch}
+                fromCurrency={pendingCurrencySwitch.from}
+                toCurrency={pendingCurrencySwitch.to}
                 onClearAndSwitch={() => {
                   setForm({
                     ...form,
-                    preferredCurrency: pendingCurrencySwitch,
+                    preferredCurrency: pendingCurrencySwitch.to,
                     annualTurnover: null,
                     balanceSheetTotal: null,
                   });
                   setPendingCurrencySwitch(null);
                 }}
                 onConfirmKeepNominal={() => {
-                  setForm({ ...form, preferredCurrency: pendingCurrencySwitch });
+                  setForm({ ...form, preferredCurrency: pendingCurrencySwitch.to });
                   setPendingCurrencySwitch(null);
                 }}
                 onCancel={() => setPendingCurrencySwitch(null)}
@@ -495,7 +493,7 @@ export const BusinessProfile: React.FC = () => {
                       (form.annualTurnover !== undefined && form.annualTurnover !== null) ||
                       (form.balanceSheetTotal !== undefined && form.balanceSheetTotal !== null);
                     if (isValidCurrencyCode(form.preferredCurrency) && hasProfileAmounts) {
-                      setPendingCurrencySwitch(nextCurrency);
+                      setPendingCurrencySwitch({ from: form.preferredCurrency, to: nextCurrency });
                       return;
                     }
                     setForm({ ...form, preferredCurrency: nextCurrency });

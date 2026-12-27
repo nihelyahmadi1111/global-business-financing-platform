@@ -59,16 +59,11 @@ export const DocumentPickerPanel: React.FC<DocumentPickerPanelProps> = ({
     }
   };
 
-  const handleQuickUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!file) {
-      toast(tr('Select a file to upload into the Shared Document Centre.', 'Sélectionnez un fichier à importer dans le centre documentaire.'), 'error');
-      return;
-    }
+  const handleQuickUpload = async (selectedFile: File) => {
     setUploading(true);
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', selectedFile);
       formData.append('applicationId', applicationId);
       formData.append('category', uploadCategory);
       formData.append('reportingPeriod', reportingPeriod);
@@ -198,7 +193,9 @@ export const DocumentPickerPanel: React.FC<DocumentPickerPanelProps> = ({
           <button
             type="button"
             disabled={uploading || !file}
-            onClick={handleQuickUpload}
+            onClick={() => {
+              void handleQuickUpload(file!);
+            }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256] disabled:opacity-40 whitespace-nowrap"
           >
             <FileUp className="w-3.5 h-3.5" />

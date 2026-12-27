@@ -32,7 +32,6 @@ export const GuaranteeComparePage: React.FC = () => {
   }, [catalogue, compareIds]);
 
   const handleAdd = () => {
-    if (!addProgrammeId) return;
     if (compareIds.includes(addProgrammeId)) return;
     const out = toggleCompare(addProgrammeId);
     if (!out.ok && out.reason) {

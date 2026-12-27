@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Building2, Coins, Compass, Factory, Globe, Layers, RefreshCw, Truck, Wallet } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { trackEvent } from '../../services/analytics.ts';
-import { FINANCING_TAXONOMY_BY_ID } from '../../config/financingTaxonomy.ts';
+import { FINANCING_TAXONOMY_BY_ID, type FinancingFamilyId } from '../../config/financingTaxonomy.ts';
 
 export interface FinancingCategoryItem {
   key: string;
@@ -135,6 +135,19 @@ export const FINANCING_CATEGORIES: FinancingCategoryItem[] = [
   },
 ];
 
+const FAMILY_TO_CATEGORY_KEY: Record<FinancingFamilyId, string> = {
+  A: 'working_capital',
+  B: 'factoring',
+  C: 'investment_loan',
+  D: 'leasing',
+  E: 'trade_finance',
+  F: 'business_expansion',
+};
+
+const FINANCING_CATEGORIES_BY_KEY: Record<string, FinancingCategoryItem> = Object.fromEntries(
+  FINANCING_CATEGORIES.map((c) => [c.key, c])
+);
+
 function mapTaxonomyToCategoryKey(taxonomyId: string | null): string | null {
   if (!taxonomyId) return null;
   if (taxonomyId === 'seasonal-credit') return 'seasonal_financing';
@@ -144,22 +157,7 @@ function mapTaxonomyToCategoryKey(taxonomyId: string | null): string | null {
   }
   const item = FINANCING_TAXONOMY_BY_ID[taxonomyId];
   if (!item) return null;
-  switch (item.familyId) {
-    case 'A':
-      return 'working_capital';
-    case 'B':
-      return 'factoring';
-    case 'C':
-      return 'investment_loan';
-    case 'D':
-      return 'leasing';
-    case 'E':
-      return 'trade_finance';
-    case 'F':
-      return 'business_expansion';
-    default:
-      return null;
-  }
+  return FAMILY_TO_CATEGORY_KEY[item.familyId];
 }
 
 export const FinancingCategoriesShowcase: React.FC = () => {
@@ -179,7 +177,7 @@ export const FinancingCategoriesShowcase: React.FC = () => {
     }
   }, [mappedCategory]);
 
-  const selectedItem = FINANCING_CATEGORIES.find((c) => c.key === selectedKey) || FINANCING_CATEGORIES[0];
+  const selectedItem = FINANCING_CATEGORIES_BY_KEY[selectedKey];
 
   const handleSelect = (item: FinancingCategoryItem) => {
     setSelectedKey(item.key);

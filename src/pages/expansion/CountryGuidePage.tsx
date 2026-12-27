@@ -28,7 +28,6 @@ import { useLanguage } from '../../context/LanguageContext.tsx';
 import { useWorkspace } from '../../context/WorkspaceContext.tsx';
 import { getCountryIndustryProfile } from '../../data/expansionCountriesAndIndustries.ts';
 import {
-  TAX_CATEGORY_META,
   getFormationStepsForCountryAndStructure,
   getSectorRegulationsFor,
   getTaxRulesForCountry,
@@ -37,7 +36,9 @@ import { generateCountryDocumentChecklist } from '../../services/expansionEngine
 import type {
   CostEstimatorSnapshot,
   DestinationCountryCode,
+  DocumentRequirementLevel,
   ExpansionIndustryId,
+  InvestmentProject,
 } from '../../types/expansion.ts';
 
 export type GuideSectionId =
@@ -51,14 +52,17 @@ export type GuideSectionId =
   | 'banks'
   | 'contacts';
 
-const DOC_CATEGORY_LABELS_FR: Record<string, string> = {
+const DOC_CATEGORY_LABELS_FR: Record<
+  'Company Documents' | 'Identity Documents' | 'Business Documents' | 'Foreign Company Documents',
+  string
+> = {
   'Company Documents': 'Documents de l’entreprise',
   'Identity Documents': 'Pièces d’identité',
   'Business Documents': 'Documents d’activité',
   'Foreign Company Documents': 'Documents de la société mère étrangère',
 };
 
-const DOC_LEVEL_LABELS_FR: Record<string, string> = {
+const DOC_LEVEL_LABELS_FR: Record<DocumentRequirementLevel, string> = {
   mandatory: 'Obligatoire',
   conditional: 'Conditionnel',
   optional: 'Optionnel',
@@ -219,18 +223,8 @@ export const CountryGuidePage: React.FC<{ defaultSection?: GuideSectionId }> = (
     }
   };
 
-  const handleSaveCostEstimate = async (snapshot: CostEstimatorSnapshot) => {
-    if (!matchingProject) {
-      toast(
-        tr(
-          'Create or sign in to a Business Investment Project to persist cost snapshots.',
-          'Créez ou connectez-vous à un projet d’implantation Entreprise pour sauvegarder l’estimation des coûts.'
-        ),
-        'info'
-      );
-      return;
-    }
-    await apiRequest(`/api/expansion/projects/${matchingProject.id}`, {
+  const handleSaveCostEstimate = async (project: InvestmentProject, snapshot: CostEstimatorSnapshot) => {
+    await apiRequest(`/api/expansion/projects/${project.id}`, {
       method: 'PUT',
       body: JSON.stringify({
         costEstimateSnapshot: snapshot,
@@ -240,8 +234,8 @@ export const CountryGuidePage: React.FC<{ defaultSection?: GuideSectionId }> = (
     });
     toast(
       tr(
-        `Cost estimate saved to "${matchingProject.title}".`,
-        `Estimation des coûts enregistrée dans « ${matchingProject.title} ».`
+        `Cost estimate saved to "${project.title}".`,
+        `Estimation des coûts enregistrée dans « ${project.title} ».`
       ),
       'success'
     );
@@ -706,7 +700,7 @@ export const CountryGuidePage: React.FC<{ defaultSection?: GuideSectionId }> = (
           {(['Company Documents', 'Identity Documents', 'Business Documents', 'Foreign Company Documents'] as const).map((cat) => {
             const items = documentChecklist.filter((d) => d.category === cat);
             if (items.length === 0) return null;
-            const displayCat = lang === 'fr' ? (DOC_CATEGORY_LABELS_FR[cat] ?? cat) : cat;
+            const displayCat = lang === 'fr' ? DOC_CATEGORY_LABELS_FR[cat] : cat;
             return (
               <div key={cat} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                 <div className="px-5 py-3 bg-[#F6F8FB] border-b border-slate-200 font-display text-sm font-semibold text-[#102440]">
@@ -722,7 +716,7 @@ export const CountryGuidePage: React.FC<{ defaultSection?: GuideSectionId }> = (
                         ? 'text-amber-700'
                         : 'text-slate-600';
                     const displayLevel = lang === 'fr'
-                      ? (DOC_LEVEL_LABELS_FR[doc.computedRequirementLevel] ?? doc.computedRequirementLevel)
+                      ? DOC_LEVEL_LABELS_FR[doc.computedRequirementLevel]
                       : doc.computedRequirementLevel;
                     return (
                       <div key={doc.id} className="p-4 flex items-start justify-between gap-4 text-xs">
@@ -770,29 +764,25 @@ export const CountryGuidePage: React.FC<{ defaultSection?: GuideSectionId }> = (
               </p>
             </div>
             <div className="divide-y divide-slate-100">
-              {TAX_CATEGORY_META.map((meta) => {
-                const rule = taxRules.find((r) => r.taxCategory === meta.key);
-                if (!rule) return null;
-                return (
-                  <div key={rule.id} className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
-                    <div className="lg:col-span-4 space-y-1">
-                      <div className="font-semibold text-sm text-[#102440]">{meta.label}</div>
-                      <VerificationLabel status={rule.verificationStatus} date={rule.lastVerificationDate} />
-                      <div>
-                        <a href={rule.officialSourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#102440] font-medium hover:underline">
-                          <span>{rule.officialTaxAuthority}</span><ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                    </div>
-                    <div className="lg:col-span-8 space-y-1.5 text-slate-700">
-                      <div><strong className="text-[#102440]">{tr('Applicable Rate / Structure:', 'Taux / Barème applicable :')}</strong> {rule.applicableRateLabel}</div>
-                      <div><strong className="text-[#102440]">{tr('Taxable Base:', 'Assiette imposable :')}</strong> {rule.taxableBase}</div>
-                      <div><strong className="text-[#102440]">{tr('Conditions & Thresholds:', 'Conditions & Seuils :')}</strong> {rule.eligibilityConditions} ({rule.relevantThresholds})</div>
-                      <div className="text-slate-500"><strong>{tr('Filing & Payment:', 'Déclaration & Paiement :')}</strong> {rule.filingObligations} · {rule.paymentFrequency}</div>
+              {taxRules.map((rule) => (
+                <div key={rule.id} className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+                  <div className="lg:col-span-4 space-y-1">
+                    <div className="font-semibold text-sm text-[#102440]">{rule.taxCategoryLabel}</div>
+                    <VerificationLabel status={rule.verificationStatus} date={rule.lastVerificationDate} />
+                    <div>
+                      <a href={rule.officialSourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#102440] font-medium hover:underline">
+                        <span>{rule.officialTaxAuthority}</span><ExternalLink className="w-3 h-3" />
+                      </a>
                     </div>
                   </div>
-                );
-              })}
+                  <div className="lg:col-span-8 space-y-1.5 text-slate-700">
+                    <div><strong className="text-[#102440]">{tr('Applicable Rate / Structure:', 'Taux / Barème applicable :')}</strong> {rule.applicableRateLabel}</div>
+                    <div><strong className="text-[#102440]">{tr('Taxable Base:', 'Assiette imposable :')}</strong> {rule.taxableBase}</div>
+                    <div><strong className="text-[#102440]">{tr('Conditions & Thresholds:', 'Conditions & Seuils :')}</strong> {rule.eligibilityConditions} ({rule.relevantThresholds})</div>
+                    <div className="text-slate-500"><strong>{tr('Filing & Payment:', 'Déclaration & Paiement :')}</strong> {rule.filingObligations} · {rule.paymentFrequency}</div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -813,7 +803,9 @@ export const CountryGuidePage: React.FC<{ defaultSection?: GuideSectionId }> = (
             industryId={industry.id}
             legalStructureId={legalStructureId}
             regions={regions.map((r) => r.name)}
-            onSaveSnapshot={matchingProject ? handleSaveCostEstimate : undefined}
+            onSaveSnapshot={
+              matchingProject ? (snapshot) => handleSaveCostEstimate(matchingProject, snapshot) : undefined
+            }
           />
         </div>
       )}

@@ -368,7 +368,6 @@ export const FinancingSolutionPage: React.FC = () => {
                     <div className="space-y-2">
                       {oftenCombined.map((rel) => {
                         const target = FINANCING_TAXONOMY_BY_ID[rel.id];
-                        if (!target) return null;
                         return (
                           <Link
                             key={rel.id}
@@ -396,7 +395,6 @@ export const FinancingSolutionPage: React.FC = () => {
                     <div className="space-y-2">
                       {doNotConfuse.map((rel) => {
                         const target = FINANCING_TAXONOMY_BY_ID[rel.id];
-                        if (!target) return null;
                         return (
                           <Link
                             key={rel.id}

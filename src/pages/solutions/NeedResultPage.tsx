@@ -86,7 +86,7 @@ export const NeedResultPage: React.FC = () => {
     else next.delete(key);
     setSearchParams(next, { replace: true });
     if (key === 'country') saveSessionCountry((value || '') as CountrySelection | '');
-    if (key === 'customer') saveSessionCustomerLocation((value || '') as CustomerLocationScope | '');
+    if (key === 'customer') saveSessionCustomerLocation(value as CustomerLocationScope | '');
   };
 
   if (!canonicalGoal && !legacyNeed) {

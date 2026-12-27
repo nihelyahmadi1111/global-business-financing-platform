@@ -205,6 +205,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
   const caseIdParam = searchParams.get('caseId') || '';
 
   const advisoryCases = workspace?.advisoryCases ?? [];
+  const workspaceDocuments = workspace?.documents ?? [];
   const company = workspace?.companies[0];
   const latestCompanyFy = useMemo(() => {
     if (!workspace || !company) return null;
@@ -241,7 +242,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
       industry: company?.sector ?? 'Manufacturing',
       businessActivity: company?.businessSummary ?? '',
       companySize: company?.companySize ?? 'small',
-      currency: company?.preferredCurrency || getDefaultCurrencyForCountry(company?.jurisdictionCode || 'CH') || 'CHF',
+      currency: company?.preferredCurrency || getDefaultCurrencyForCountry(company?.jurisdictionCode || 'CH'),
     });
   });
 
@@ -282,8 +283,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
         currency:
           prev.currency ||
           company.preferredCurrency ||
-          getDefaultCurrencyForCountry(company.jurisdictionCode) ||
-          'CHF',
+          getDefaultCurrencyForCountry(company.jurisdictionCode),
         annualRevenueApprox:
           prev.annualRevenueApprox ?? company.annualTurnover ?? latestCompanyFy?.revenue ?? null,
         hasExistingCommitments: prev.hasExistingCommitments || existingAnnualDebt > 0,
@@ -517,25 +517,24 @@ export const FinancingAdvisoryPage: React.FC = () => {
     }
   };
 
-  const buildMarketplaceSubmitUrl = (taxonomyId?: string) => {
-    if (!activeCase) return '/business/financing-requests?wizard=open';
+  const buildMarketplaceSubmitUrl = (caseRecord: FinancingAdvisoryCase, taxonomyId?: string) => {
     const timing =
-      activeCase.questionnaire.desiredDurationMonths <= 18
+      caseRecord.questionnaire.desiredDurationMonths <= 18
         ? 'urgent'
-        : activeCase.questionnaire.desiredDurationMonths <= 36
+        : caseRecord.questionnaire.desiredDurationMonths <= 36
         ? '1_3_months'
         : '3_plus_months';
     const q = new URLSearchParams({
       wizard: 'open',
-      advisoryId: activeCase.id,
-      amount: String(activeCase.questionnaire.requiredAmount || ''),
-      currency: activeCase.questionnaire.currency || 'CHF',
+      advisoryId: caseRecord.id,
+      amount: String(caseRecord.questionnaire.requiredAmount || ''),
+      currency: caseRecord.questionnaire.currency || 'CHF',
       timing,
       useLatestDiagnostic: '1',
     });
     if (taxonomyId) q.set('taxonomyId', taxonomyId);
-    else if (activeCase.assessment.suggestedTaxonomyIds[0]) {
-      q.set('taxonomyId', activeCase.assessment.suggestedTaxonomyIds[0]);
+    else if (caseRecord.assessment.suggestedTaxonomyIds[0]) {
+      q.set('taxonomyId', caseRecord.assessment.suggestedTaxonomyIds[0]);
     }
     return `/business/financing-requests?${q.toString()}`;
   };
@@ -600,7 +599,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
         <div className="flex items-center gap-3">
           {canPersistWorkspace && advisoryCases.length > 1 && (
             <select
-              value={activeCase?.id || ''}
+              value={activeCase!.id}
               onChange={(e) => {
                 setSelectedCaseId(e.target.value);
                 switchMode('workspace', e.target.value);
@@ -871,7 +870,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
                           ...p,
                           jurisdictionCode: e.target.value,
                           country: chosen?.name ?? p.country,
-                          currency: getDefaultCurrencyForCountry(e.target.value) || p.currency,
+                          currency: getDefaultCurrencyForCountry(e.target.value, p.currency),
                         }));
                       }}
                       className="w-full px-3.5 py-2.5 text-sm border border-[#E4DED2] rounded-[2px] bg-[#FAF8F3]/50 focus:bg-white focus:border-[#10233F] focus:outline-none"
@@ -1282,7 +1281,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
               </button>
               {canPersistWorkspace ? (
                 <Link
-                  to={buildMarketplaceSubmitUrl()}
+                  to={buildMarketplaceSubmitUrl(activeCase)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-[#10233F] bg-[#FAF8F3] rounded-[2px] hover:bg-white"
                 >
                   <span>{tr('Submit to Marketplace', 'Soumettre sur la Marketplace')}</span>
@@ -1730,7 +1729,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
                               : tr('Requested', 'Attendue')}
                           </span>
                         </div>
-                        {canPersistWorkspace && (workspace?.documents ?? []).length > 0 && (
+                        {canPersistWorkspace && workspaceDocuments.length > 0 && (
                           <select
                             disabled={attachingDocReqId === reqItem.id}
                             value={reqItem.linkedDocumentId || ''}
@@ -1740,7 +1739,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
                             <option value="">
                               {tr('Link existing document from Document Centre...', 'Associer un document du Centre documentaire...')}
                             </option>
-                            {(workspace?.documents ?? []).map((d) => (
+                            {workspaceDocuments.map((d) => (
                               <option key={d.id} value={d.id}>
                                 {d.filename} ({d.category})
                               </option>
@@ -1838,7 +1837,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
                       </Link>
                       {canPersistWorkspace && (
                         <Link
-                          to={buildMarketplaceSubmitUrl(match.taxonomyItem.id)}
+                          to={buildMarketplaceSubmitUrl(activeCase, match.taxonomyItem.id)}
                           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#10233F] rounded-[2px] hover:bg-[#142C4B]"
                         >
                           <span>{tr('Prepare Application With This Solution', 'Préparer une demande')}</span>
@@ -2014,7 +2013,7 @@ export const FinancingAdvisoryPage: React.FC = () => {
                       <div className="space-y-3 pt-2">
                         <button
                           type="button"
-                          onClick={() => navigate(buildMarketplaceSubmitUrl())}
+                          onClick={() => navigate(buildMarketplaceSubmitUrl(activeCase))}
                           className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-semibold text-[#10233F] bg-[#FAF8F3] rounded-[2px] hover:bg-white"
                         >
                           <Landmark className="w-4 h-4 text-[#A07F4F]" />

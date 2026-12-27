@@ -66,22 +66,21 @@ export const LenderOpportunities: React.FC = () => {
     }
   };
 
-  const handleRequestAccess = async (e: React.FormEvent) => {
+  const handleRequestAccess = async (e: React.FormEvent, appId: string) => {
     e.preventDefault();
-    if (!requestTargetAppId) return;
     setSubmitting(true);
     try {
       await apiRequest('/api/access-requests', {
         method: 'POST',
         body: JSON.stringify({
-          applicationId: requestTargetAppId,
+          applicationId: appId,
           requestedCategories: selectedCats,
           purpose,
           message,
         }),
       });
       toast(
-        tr(`Access request sent for ${requestTargetAppId}.`, `Demande d’accès envoyée pour ${requestTargetAppId}.`),
+        tr(`Access request sent for ${appId}.`, `Demande d’accès envoyée pour ${appId}.`),
         'success'
       );
       setRequestTargetAppId(null);
@@ -270,7 +269,7 @@ export const LenderOpportunities: React.FC = () => {
         {/* Access Request Modal */}
         {requestTargetAppId && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true">
-            <form onSubmit={handleRequestAccess} className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <form onSubmit={(e) => handleRequestAccess(e, requestTargetAppId)} className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
               <h3 className="font-display text-lg font-semibold text-[#10233F]">
                 {tr('Request Confidential Access', 'Demander un accès confidentiel')} · {requestTargetAppId}
               </h3>

@@ -40,6 +40,7 @@ import {
 } from '../../services/expansionEngine.ts';
 import type {
   DestinationCountryCode,
+  ExpansionCountry,
   ExpansionIndustryId,
   ExpansionScoringWeights,
   InvestmentAssessmentInput,
@@ -106,7 +107,6 @@ export const FindCountryPage: React.FC = () => {
       ...prev,
       companyName: prev.companyName || company.legalName,
       currentCountry: prev.currentCountry || company.country,
-      companySize: prev.companySize || company.companySize,
       mainActivity: prev.mainActivity || company.sector,
       employeeCount: prev.employeeCount || company.employeeCount,
       annualRevenue: prev.annualRevenue ?? company.annualTurnover ?? latestFy?.revenue ?? null,
@@ -128,17 +128,18 @@ export const FindCountryPage: React.FC = () => {
   const hasCurrency = isValidCurrencyCode(input.preferredCurrency);
 
   const toggleCompareCode = (code: DestinationCountryCode) => {
-    setSelectedCompareCodes((prev) => {
-      if (prev.includes(code)) return prev.filter((c) => c !== code);
-      if (prev.length >= 4) {
-        toast(tr('You can compare up to four countries side by side.', 'Vous pouvez comparer jusqu’à quatre pays côte à côte.'), 'info');
-        return prev;
-      }
-      return [...prev, code];
-    });
+    if (selectedCompareCodes.includes(code)) {
+      setSelectedCompareCodes(selectedCompareCodes.filter((c) => c !== code));
+      return;
+    }
+    if (selectedCompareCodes.length >= 4) {
+      toast(tr('You can compare up to four countries side by side.', 'Vous pouvez comparer jusqu’à quatre pays côte à côte.'), 'info');
+      return;
+    }
+    setSelectedCompareCodes([...selectedCompareCodes, code]);
   };
 
-  const handleSaveAsProject = async (countryCode: DestinationCountryCode) => {
+  const handleSaveAsProject = async (country: ExpansionCountry) => {
     if (!session) {
       toast(
         tr(
@@ -150,31 +151,30 @@ export const FindCountryPage: React.FC = () => {
       navigate('/auth/sign-in');
       return;
     }
-    setSavingProjectCode(countryCode);
+    setSavingProjectCode(country.code);
     try {
-      const country = catalog.countries.find((c) => c.code === countryCode);
       const res = await apiRequest<{ project: { id: string } }>('/api/expansion/projects', {
         method: 'POST',
         body: JSON.stringify({
           companyId: company?.id,
-          title: `${country?.name ?? countryCode} — ${selectedIndustry.name} Expansion`,
-          destinationCountryCode: countryCode,
+          title: `${country.name} — ${selectedIndustry.name} Expansion`,
+          destinationCountryCode: country.code,
           industryId: input.industryId,
           subSector: input.subSector,
           objectiveId: input.objectiveId,
-          legalStructureId: country?.legalStructures[0]?.id,
+          legalStructureId: country.legalStructures[0]?.id,
           currency: input.preferredCurrency,
           budgetAmount: input.estimatedBudget,
           status: 'Researching destinations',
           notes: `Created from Find the Best Country assessment (${input.targetMarket}; ${input.timeline}).`,
-          comparedCountries: selectedCompareCodes.length >= 2 ? selectedCompareCodes : [countryCode],
+          comparedCountries: selectedCompareCodes.length >= 2 ? selectedCompareCodes : [country.code],
           assessmentSnapshot: input,
         }),
       });
       toast(
         tr(
-          `Saved ${country?.name ?? countryCode} to My Investment Projects.`,
-          `${country?.name ?? countryCode} enregistré dans Mes projets d’implantation.`
+          `Saved ${country.name} to My Investment Projects.`,
+          `${country.name} enregistré dans Mes projets d’implantation.`
         ),
         'success'
       );
@@ -866,7 +866,7 @@ export const FindCountryPage: React.FC = () => {
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70">
                         {res.criteriaBreakdown.map((c) => (
                           <div key={c.key} className="text-slate-600 truncate" title={c.rationale}>
-                            {c.label.split(' ')[0]}: <strong className="text-[#102440]">{c.score0to100 ?? tr('N/A', 'N/D')}</strong> ({c.weightPct}%)
+                            {c.label.split(' ')[0]}: <strong className="text-[#102440]">{c.score0to100}</strong> ({c.weightPct}%)
                           </div>
                         ))}
                       </div>
@@ -930,7 +930,7 @@ export const FindCountryPage: React.FC = () => {
                       <button
                         type="button"
                         disabled={savingProjectCode === country.code}
-                        onClick={() => handleSaveAsProject(country.code)}
+                        onClick={() => handleSaveAsProject(country)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#102440] rounded-lg hover:bg-[#142C4B] disabled:opacity-60"
                       >
                         <FolderPlus className="w-3.5 h-3.5" />

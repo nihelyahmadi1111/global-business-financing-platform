@@ -15,7 +15,7 @@ import {
 } from '../../components/guarantees/GuaranteesShell.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { useWorkspace } from '../../context/WorkspaceContext.tsx';
-import { useGuaranteesCatalogue } from '../../hooks/useGuaranteesCatalogue.ts';
+import { useGuaranteesCatalogue, type EnrichedGuaranteeProgramme } from '../../hooks/useGuaranteesCatalogue.ts';
 
 export const GuaranteeProgrammeDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -59,8 +59,7 @@ export const GuaranteeProgrammeDetailPage: React.FC = () => {
     [catalogue, programme]
   );
 
-  const handleCreateChecklist = async () => {
-    if (!programme) return;
+  const handleCreateChecklist = async (prog: EnrichedGuaranteeProgramme) => {
     if (!session) {
       navigate('/auth/sign-in');
       return;
@@ -70,10 +69,10 @@ export const GuaranteeProgrammeDetailPage: React.FC = () => {
       const res = await apiRequest<{ guaranteeApplication: { id: string } }>('/api/guarantees/applications', {
         method: 'POST',
         body: JSON.stringify({
-          programmeId: programme.id,
+          programmeId: prog.id,
           notes: tr(
-            `Checklist started from Programme Details (${programme.name}).`,
-            `Liste de contrôle démarrée depuis la fiche programme (${programme.name}).`
+            `Checklist started from Programme Details (${prog.name}).`,
+            `Liste de contrôle démarrée depuis la fiche programme (${prog.name}).`
           ),
         }),
       });
@@ -165,7 +164,7 @@ export const GuaranteeProgrammeDetailPage: React.FC = () => {
               <button
                 type="button"
                 disabled={creatingChecklist}
-                onClick={handleCreateChecklist}
+                onClick={() => handleCreateChecklist(programme)}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#102440] rounded-lg hover:bg-[#142C4B] disabled:opacity-50"
               >
                 <FolderPlus className="w-3.5 h-3.5" />

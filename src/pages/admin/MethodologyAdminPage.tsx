@@ -235,8 +235,8 @@ export const MethodologyAdminPage: React.FC = () => {
     setProdName(prod.name);
     setProdFinancingType(prod.financingType);
     setProdTaxonomyIds(prod.eligibleTaxonomyIds ?? []);
-    setProdCountries(prod.eligibleCountries ?? []);
-    setProdCurrencies(prod.currencies ?? []);
+    setProdCountries(prod.eligibleCountries);
+    setProdCurrencies(prod.currencies);
     setProdMinAmount(prod.minAmount > 0 ? String(prod.minAmount) : '');
     setProdMaxAmount(prod.maxAmount > 0 ? String(prod.maxAmount) : '');
     setProdTermRange(prod.indicativeTermRange ?? '');
@@ -432,15 +432,14 @@ export const MethodologyAdminPage: React.FC = () => {
     }
   }, [workspace?.documentRequirementRules]);
 
-  const handleSaveProfile = async () => {
-    if (!draftProfile) return;
+  const handleSaveProfile = async (profile: RiskMethodologyProfile) => {
     setSavingProfile(true);
     try {
-      await apiRequest(`/api/admin/risk-profiles/${draftProfile.id}`, {
+      await apiRequest(`/api/admin/risk-profiles/${profile.id}`, {
         method: 'PUT',
-        body: JSON.stringify(draftProfile),
+        body: JSON.stringify(profile),
       });
-      toast(tr(`Saved methodology "${draftProfile.name}".`, `Méthodologie « ${draftProfile.name} » enregistrée.`), 'success');
+      toast(tr(`Saved methodology "${profile.name}".`, `Méthodologie « ${profile.name} » enregistrée.`), 'success');
     } catch {
       // toast handled
     } finally {
@@ -448,16 +447,15 @@ export const MethodologyAdminPage: React.FC = () => {
     }
   };
 
-  const handleSaveRule = async (e: React.FormEvent) => {
+  const handleSaveRule = async (e: React.FormEvent, rule: ClassificationThresholdRule) => {
     e.preventDefault();
-    if (!draftRule) return;
     setSavingRule(true);
     try {
       await apiRequest('/api/admin/classification-rules', {
         method: 'PUT',
-        body: JSON.stringify(draftRule),
+        body: JSON.stringify(rule),
       });
-      toast(tr(`Updated SME size rules for ${draftRule.countryCode}.`, `Règles de taille PME mises à jour pour ${draftRule.countryCode}.`), 'success');
+      toast(tr(`Updated SME size rules for ${rule.countryCode}.`, `Règles de taille PME mises à jour pour ${rule.countryCode}.`), 'success');
     } catch {
       // toast handled
     } finally {
@@ -1223,7 +1221,7 @@ export const MethodologyAdminPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={!canEditMethodologies || savingProfile}
-                  onClick={handleSaveProfile}
+                  onClick={() => handleSaveProfile(draftProfile)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256] disabled:opacity-50 shrink-0"
                 >
                   <Save className="w-3.5 h-3.5" />
@@ -1580,7 +1578,7 @@ export const MethodologyAdminPage: React.FC = () => {
                 </div>
 
                 {draftRule && (
-                  <form onSubmit={handleSaveRule} className="space-y-4 text-xs">
+                  <form onSubmit={(e) => handleSaveRule(e, draftRule)} className="space-y-4 text-xs">
                     <div className="grid grid-cols-3 gap-3">
                       <div className="p-3 rounded-lg bg-[#F6F8FB] border border-slate-200 space-y-2">
                         <div className="font-semibold text-[#10233F]">{tr('Micro Max', 'Plafond Micro')}</div>

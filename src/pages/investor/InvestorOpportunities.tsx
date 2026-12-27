@@ -65,13 +65,12 @@ export const InvestorOpportunities: React.FC = () => {
 
   const currencies = Array.from(new Set((workspace?.investments ?? []).map((o) => o.currency)));
 
-  const handleRequestAccess = async (e: React.FormEvent) => {
+  const handleRequestAccess = async (e: React.FormEvent, appId: string) => {
     e.preventDefault();
-    if (!requestAppId) return;
     await apiRequest('/api/access-requests', {
       method: 'POST',
       body: JSON.stringify({
-        applicationId: requestAppId,
+        applicationId: appId,
         requestedCategories: ['Company Profile', 'Financial Statements', 'Due Diligence Pack'],
         purpose: reqPurpose,
         message: reqMessage,
@@ -259,7 +258,7 @@ export const InvestorOpportunities: React.FC = () => {
 
         {requestAppId && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true">
-            <form onSubmit={handleRequestAccess} className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <form onSubmit={(e) => handleRequestAccess(e, requestAppId)} className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
               <h3 className="font-display text-lg font-semibold text-[#10233F]">
                 {tr('Request Due Diligence Access', 'Demander l’accès due diligence')} · {requestAppId}
               </h3>

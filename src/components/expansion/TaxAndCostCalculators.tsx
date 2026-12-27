@@ -255,11 +255,13 @@ export const InvestmentCostEstimatorWidget: React.FC<{
     });
   }, [budgetAmount, country.code, currency, employees, equipmentBudget, hasCurrency, industryId, legalStructureId, monthlyOpex, premisesSqm, premisesType, regionName]);
 
-  const handleSave = async () => {
-    if (!estimate || !onSaveSnapshot) return;
+  const handleSave = async (
+    currentEstimate: CostEstimatorSnapshot,
+    saveSnapshot: (snapshot: CostEstimatorSnapshot) => Promise<void> | void
+  ) => {
     setSaving(true);
     try {
-      await onSaveSnapshot(estimate);
+      await saveSnapshot(currentEstimate);
     } finally {
       setSaving(false);
     }
@@ -471,7 +473,7 @@ export const InvestmentCostEstimatorWidget: React.FC<{
               <button
                 type="button"
                 disabled={saving}
-                onClick={handleSave}
+                onClick={() => handleSave(estimate, onSaveSnapshot)}
                 className="px-4 py-2 text-xs font-semibold text-white bg-[#102440] rounded-lg hover:bg-[#142C4B] shrink-0 disabled:opacity-60"
               >
                 {saving ? tr('Saving...', 'Enregistrement...') : tr('Save Estimate to Project', 'Enregistrer dans le projet')}

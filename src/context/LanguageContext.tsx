@@ -32,7 +32,6 @@ function readStoredLang(): AppLanguage {
 }
 
 function applyDocumentLanguage(lang: AppLanguage) {
-  if (typeof document === 'undefined') return;
   document.documentElement.lang = lang;
   document.title =
     lang === 'fr'

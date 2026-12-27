@@ -406,16 +406,6 @@ export const LenderCaseDetail: React.FC = () => {
   };
 
   const handleRunGeminiExtract = async (docId: string) => {
-    if (!extractConsent[docId]) {
-      toast(
-        tr(
-          'Please confirm consent before sending this document for AI extraction.',
-          'Veuillez confirmer le consentement avant d’envoyer ce document à l’extraction IA.'
-        ),
-        'error'
-      );
-      return;
-    }
     setExtractingDocId(docId);
     try {
       const res = await apiRequest<{ document: { extractedCandidates: ExtractedCandidate[] }; modelUsed: string }>(
@@ -1453,7 +1443,7 @@ export const LenderCaseDetail: React.FC = () => {
                               <td className="py-2 px-3 text-right">{formatMoney(s.totalAssets, fy.currency, activeUser?.preferredLocale)}</td>
                               <td className="py-2 px-3 text-right">{formatMoney(s.totalEquity, fy.currency, activeUser?.preferredLocale)}</td>
                               <td className="py-2 px-3 text-right">{formatMoney(s.totalFinancialDebt, fy.currency, activeUser?.preferredLocale)}</td>
-                              <td className="py-2 pl-3 text-right font-semibold text-[#10233F]">{dscrInd?.formatted ?? '—'}</td>
+                              <td className="py-2 pl-3 text-right font-semibold text-[#10233F]">{dscrInd!.formatted}</td>
                             </tr>
                           );
                         })}

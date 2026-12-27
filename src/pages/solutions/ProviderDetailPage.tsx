@@ -69,6 +69,30 @@ export const ProviderDetailPage: React.FC = () => {
     ].join('\n');
   }, [lang, provider, reqAmount, reqCompanyCountry, reqCounterpartyCountry, reqCurrency, reqNeed, reqTerms]);
 
+  if (!provider) {
+    return (
+      <SolutionsShell
+        kicker={lang === 'fr' ? 'Fournisseur' : 'Provider Directory'}
+        title={lang === 'fr' ? 'Fournisseur introuvable' : 'Provider not found'}
+        breadcrumbs={[
+          { label: strings.home, to: '/' },
+          { label: strings.providerDirectoryTitle, to: '/providers' },
+          { label: lang === 'fr' ? 'Introuvable' : 'Not found' },
+        ]}
+        backTo="/providers"
+        lang={lang}
+        onChangeLang={setLang}
+      >
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3 text-sm text-slate-600">
+          <p>{lang === 'fr' ? 'Ce fournisseur n’est pas dans le répertoire.' : 'The requested provider was not found.'}</p>
+          <Link to="/providers" className="text-xs font-semibold text-[#102440] underline">
+            {strings.providerDirectoryTitle}
+          </Link>
+        </div>
+      </SolutionsShell>
+    );
+  }
+
   const handleCopySummary = async () => {
     try {
       await navigator.clipboard.writeText(generatedSummary);
@@ -101,7 +125,7 @@ export const ProviderDetailPage: React.FC = () => {
         body: JSON.stringify({
           name: contactName.trim(),
           email: contactEmail.trim(),
-          subject: `Platform Orientation Interest — ${provider?.name ?? 'Provider'}`,
+          subject: `Platform Orientation Interest — ${provider.name}`,
           message: generatedSummary,
         }),
       });
@@ -118,30 +142,6 @@ export const ProviderDetailPage: React.FC = () => {
       setSendingTeamMsg(false);
     }
   };
-
-  if (!provider) {
-    return (
-      <SolutionsShell
-        kicker={lang === 'fr' ? 'Fournisseur' : 'Provider Directory'}
-        title={lang === 'fr' ? 'Fournisseur introuvable' : 'Provider not found'}
-        breadcrumbs={[
-          { label: strings.home, to: '/' },
-          { label: strings.providerDirectoryTitle, to: '/providers' },
-          { label: lang === 'fr' ? 'Introuvable' : 'Not found' },
-        ]}
-        backTo="/providers"
-        lang={lang}
-        onChangeLang={setLang}
-      >
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3 text-sm text-slate-600">
-          <p>{lang === 'fr' ? 'Ce fournisseur n’est pas dans le répertoire.' : 'The requested provider was not found.'}</p>
-          <Link to="/providers" className="text-xs font-semibold text-[#102440] underline">
-            {strings.providerDirectoryTitle}
-          </Link>
-        </div>
-      </SolutionsShell>
-    );
-  }
 
   const missing = strings.contactProviderToConfirm;
 
@@ -190,7 +190,7 @@ export const ProviderDetailPage: React.FC = () => {
       {/* Products & exact ordered fields */}
       <div className="space-y-4">
         {provider.products.map((prod) => {
-          const officialSiteUrl = prod.url || provider.website || '';
+          const officialSiteUrl = prod.url || provider.website;
           const rows: { label: string; value: React.ReactNode }[] = [
             {
               label: lang === 'fr' ? 'Pays' : 'Country',
@@ -202,11 +202,11 @@ export const ProviderDetailPage: React.FC = () => {
             },
             {
               label: lang === 'fr' ? 'Nom du produit ou programme' : 'Product or programme name',
-              value: prod.name || missing,
+              value: prod.name,
             },
             {
               label: lang === 'fr' ? 'Ce qu’il couvre ou finance' : 'What it covers or finances',
-              value: prod.covers || missing,
+              value: prod.covers,
             },
             {
               label: lang === 'fr' ? 'Qui peut demander' : 'Who can apply',
@@ -218,7 +218,7 @@ export const ProviderDetailPage: React.FC = () => {
             },
             {
               label: lang === 'fr' ? 'Site officiel' : 'Official website',
-              value: officialSiteUrl ? (
+              value: (
                 <a
                   href={officialSiteUrl}
                   target="_blank"
@@ -228,13 +228,11 @@ export const ProviderDetailPage: React.FC = () => {
                   <span>{officialSiteUrl}</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>
-              ) : (
-                missing
               ),
             },
             {
               label: lang === 'fr' ? 'Dernière vérification' : 'Last verified',
-              value: <span className="font-mono">{provider.lastVerified || missing}</span>,
+              value: <span className="font-mono">{provider.lastVerified}</span>,
             },
           ];
 

@@ -214,11 +214,10 @@ export const DocumentCentrePage: React.FC = () => {
     );
   };
 
-  const handleSaveSharing = async () => {
-    if (!sharingDoc) return;
+  const handleSaveSharing = async (doc: DocumentRecord) => {
     setSavingSharing(true);
     try {
-      await apiRequest(`/api/documents/${sharingDoc.id}/sharing`, {
+      await apiRequest(`/api/documents/${doc.id}/sharing`, {
         method: 'PATCH',
         body: JSON.stringify({
           sharedWithOrgIds: sharingSelection,
@@ -228,8 +227,8 @@ export const DocumentCentrePage: React.FC = () => {
       await refreshWorkspace();
       toast(
         tr(
-          `Updated sharing consent and linked requests for "${sharingDoc.filename}".`,
-          `Consentement de partage et dossiers liés mis à jour pour « ${sharingDoc.filename} ».`
+          `Updated sharing consent and linked requests for "${doc.filename}".`,
+          `Consentement de partage et dossiers liés mis à jour pour « ${doc.filename} ».`
         ),
         'success'
       );
@@ -752,7 +751,7 @@ export const DocumentCentrePage: React.FC = () => {
               <button
                 type="button"
                 disabled={savingSharing}
-                onClick={handleSaveSharing}
+                onClick={() => handleSaveSharing(sharingDoc)}
                 className="px-4 py-2 text-xs font-semibold text-white bg-[#10233F] rounded-lg hover:bg-[#183256] disabled:opacity-50"
               >
                 {savingSharing ? tr('Saving...', 'Enregistrement...') : tr('Save Consent & Links', 'Enregistrer le partage')}

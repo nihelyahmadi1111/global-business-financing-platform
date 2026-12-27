@@ -372,10 +372,9 @@ const ProjectWorkspaceDetail: React.FC<{
     project.destinationCountryCode,
     project.legalStructureId
   );
-  const formationPct =
-    formationSteps.length > 0
-      ? Math.round((project.completedFormationStepIds.length / formationSteps.length) * 100)
-      : 0;
+  const formationPct = Math.round(
+    (project.completedFormationStepIds.length / formationSteps.length) * 100
+  );
 
   const matchedIncentives = catalog.incentives.filter(
     (inc) =>
@@ -414,7 +413,7 @@ const ProjectWorkspaceDetail: React.FC<{
             >
               {PROJECT_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {lang === 'fr' ? (PROJECT_STATUS_LABELS_FR[s] ?? s) : s}
+                  {lang === 'fr' ? PROJECT_STATUS_LABELS_FR[s] : s}
                 </option>
               ))}
             </select>

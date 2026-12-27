@@ -122,6 +122,7 @@ export const BusinessRequests: React.FC = () => {
   } | null>(null);
 
   const jurisdictions = workspace?.jurisdictions ?? [];
+  const workspaceDocs = workspace?.documents ?? [];
   const externalOrgs = (workspace?.organizations ?? []).filter(
     (o) => o.accountType === 'lender' || o.accountType === 'investor'
   );
@@ -151,7 +152,7 @@ export const BusinessRequests: React.FC = () => {
   const [financingType, setFinancingType] = useState<FinancingType>(typeParam);
   const [amount, setAmount] = useState<string>('');
   const [currency, setCurrency] = useState<string>(
-    company?.preferredCurrency || getDefaultCurrencyForCountry(company?.jurisdictionCode) || ''
+    company?.preferredCurrency || getDefaultCurrencyForCountry(company?.jurisdictionCode)
   );
   const [pendingCurrencySwitch, setPendingCurrencySwitch] = useState<string | null>(null);
   const [purpose, setPurpose] = useState<string>('Automated machinery acquisition');
@@ -213,15 +214,11 @@ export const BusinessRequests: React.FC = () => {
 
   useEffect(() => {
     if (company) {
-      setVerifyCountryCode((prev) => prev || company.jurisdictionCode || 'CH');
       setVerifyLegalName((prev) => prev || company.legalName);
       setVerifyRegNumber((prev) => prev || company.registrationIdentifier);
-      setVerifyLegalForm((prev) => prev || company.legalForm || 'SA / AG');
       setVerifyAddress((prev) => prev || company.address || '');
       setVerifyRepName((prev) => prev || company.contactName);
-      setVerifyRepTitle((prev) => prev || company.representativePosition || 'Managing Director');
       setVerifyRepPhone((prev) => prev || company.contactPhone || '');
-      setCurrency((prev) => prev || company.preferredCurrency || getDefaultCurrencyForCountry(company.jurisdictionCode));
       if (!company.registryVerified && step !== 0) {
         setStep(0);
       }
@@ -499,27 +496,6 @@ export const BusinessRequests: React.FC = () => {
   });
 
   const handleSubmit = async (asDraft: boolean) => {
-    if (!isCompanyIdentityVerified && !asDraft) {
-      toast(
-        tr(
-          'Complete Step 1 (Company Identity & Eligibility Verification) before submitting.',
-          'Complétez l’étape 1 (Vérification d’identité de l’entreprise) avant de soumettre.'
-        ),
-        'error'
-      );
-      setStep(0);
-      return;
-    }
-    if (!isValidCurrencyCode(currency)) {
-      toast(
-        tr(
-          'Please select your currency before creating or submitting a financing request.',
-          'Sélectionnez votre devise avant de créer ou soumettre une demande de financement.'
-        ),
-        'error'
-      );
-      return;
-    }
     if (numericAmount <= 0 || !purpose.trim()) {
       toast(
         tr(
@@ -630,7 +606,7 @@ export const BusinessRequests: React.FC = () => {
       if (selectedVaultDocIds.length > 0) {
         await Promise.all(
           selectedVaultDocIds.map(async (docId) => {
-            const existingDoc = (workspace?.documents ?? []).find((d) => d.id === docId);
+            const existingDoc = workspaceDocs.find((d) => d.id === docId);
             const nextLinks = Array.from(new Set([...(existingDoc?.linkedRequestIds ?? []), res.application.id]));
             const nextShared =
               sharingMode === 'eligible_marketplace'
@@ -665,7 +641,7 @@ export const BusinessRequests: React.FC = () => {
       setWizardOpen(false);
       setEditingId(null);
       setSearchParams({});
-      setStep(isCompanyIdentityVerified ? 1 : 0);
+      setStep(1);
       setAttachFile(null);
       setSelectedVaultDocIds([]);
     } catch {

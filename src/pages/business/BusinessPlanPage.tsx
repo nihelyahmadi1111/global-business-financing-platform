@@ -21,6 +21,7 @@ import { useWorkspace } from '../../context/WorkspaceContext.tsx';
 import { computeFinancialYearSummary } from '../../services/diagnosticEngine.ts';
 import { projectFiveYearForecast } from '../../services/financialMath.ts';
 import type { BusinessPlanRecord, StrategicDiagnosticRecord } from '../../types/domain.ts';
+import type { InvestmentProject } from '../../types/expansion.ts';
 import { ALL_PLATFORM_CURRENCIES, isValidCurrencyCode } from '../../utils/currencies.ts';
 import { formatMoney, getStatusLabel } from '../../utils/localization.ts';
 
@@ -45,6 +46,59 @@ const SECTION_META: { key: keyof BusinessPlanRecord['sections']; titleEn: string
   { key: 'riskAnalysis', titleEn: '16. Risk Factors & Mitigants', titleFr: '16. Facteurs de risque & Atténuation' },
   { key: 'implementationRoadmap', titleEn: '17. Implementation Roadmap', titleFr: '17. Feuille de route de mise en œuvre' },
 ];
+
+const SECTION_META_BY_KEY = Object.fromEntries(
+  SECTION_META.map((s) => [s.key, s])
+) as Record<keyof BusinessPlanRecord['sections'], (typeof SECTION_META)[number]>;
+
+function createDefaultStrategicDiagnostic(companyId: string): StrategicDiagnosticRecord {
+  return {
+    companyId,
+    updatedAt: new Date().toISOString(),
+    strategicPositioning: {
+      marketPosition: '',
+      mainCompetitors: '',
+      customerSegments: '',
+      competitiveAdvantages: '',
+      marketChallenges: '',
+      growthOpportunities: '',
+    },
+    hrDiagnostic: {
+      managementCount: 3,
+      technicalStaffCount: 10,
+      adminStaffCount: 4,
+      annualPersonnelCost: 0,
+      trainingNeeds: '',
+      recruitmentPlans: '',
+    },
+    technicalDiagnostic: {
+      installedCapacityLabel: '',
+      actualProductionLabel: '',
+      equipmentUtilizationPct: 75,
+      productionGaps: '',
+      plannedEquipmentInvestments: '',
+    },
+    swot: [],
+    actionPlan: [],
+    profitabilityStudy: {
+      projectName: 'Expansion Investment',
+      investmentAmount: 0,
+      currency: '',
+      expectedAnnualCashFlows: [0, 0, 0, 0, 0],
+      discountRatePct: 8,
+      fixedCostsAnnual: 0,
+      variableCostRatioPct: 58,
+    },
+    valuationIndicative: {
+      methodology: 'Indicative EV / EBITDA Multiple',
+      ebitdaMultiple: 5.5,
+      goodwillEstimate: 0,
+      netDebtAdjustment: 0,
+      notes: 'Planning benchmark only.',
+    },
+    scenarios: [],
+  };
+}
 
 export const BusinessPlanPage: React.FC = () => {
   const { workspace, apiRequest, toast } = useWorkspace();
@@ -77,7 +131,9 @@ export const BusinessPlanPage: React.FC = () => {
   const loadedPlanKeyRef = useRef<string>('');
 
   // Embedded Strategic & SWOT state (unified under Business Plan)
-  const [stratForm, setStratForm] = useState<StrategicDiagnosticRecord | null>(null);
+  const [stratForm, setStratForm] = useState<StrategicDiagnosticRecord>(() =>
+    createDefaultStrategicDiagnostic('')
+  );
   const [savingStrat, setSavingStrat] = useState(false);
   const [newSwotQuad, setNewSwotQuad] = useState<'strength' | 'weakness' | 'opportunity' | 'threat'>('strength');
   const [newSwotText, setNewSwotText] = useState('');
@@ -174,52 +230,7 @@ export const BusinessPlanPage: React.FC = () => {
     if (existingStrategic) {
       setStratForm(JSON.parse(JSON.stringify(existingStrategic)) as StrategicDiagnosticRecord);
     } else {
-      setStratForm({
-        companyId: activeCompany.id,
-        updatedAt: new Date().toISOString(),
-        strategicPositioning: {
-          marketPosition: '',
-          mainCompetitors: '',
-          customerSegments: '',
-          competitiveAdvantages: '',
-          marketChallenges: '',
-          growthOpportunities: '',
-        },
-        hrDiagnostic: {
-          managementCount: 3,
-          technicalStaffCount: 10,
-          adminStaffCount: 4,
-          annualPersonnelCost: 0,
-          trainingNeeds: '',
-          recruitmentPlans: '',
-        },
-        technicalDiagnostic: {
-          installedCapacityLabel: '',
-          actualProductionLabel: '',
-          equipmentUtilizationPct: 75,
-          productionGaps: '',
-          plannedEquipmentInvestments: '',
-        },
-        swot: [],
-        actionPlan: [],
-        profitabilityStudy: {
-          projectName: 'Expansion Investment',
-          investmentAmount: 0,
-          currency: '',
-          expectedAnnualCashFlows: [0, 0, 0, 0, 0],
-          discountRatePct: 8,
-          fixedCostsAnnual: 0,
-          variableCostRatioPct: 58,
-        },
-        valuationIndicative: {
-          methodology: 'Indicative EV / EBITDA Multiple',
-          ebitdaMultiple: 5.5,
-          goodwillEstimate: 0,
-          netDebtAdjustment: 0,
-          notes: 'Planning benchmark only.',
-        },
-        scenarios: [],
-      });
+      setStratForm(createDefaultStrategicDiagnostic(activeCompany.id));
     }
   }, [activeCompany?.id, existingStrategic?.updatedAt]);
 
@@ -271,8 +282,17 @@ export const BusinessPlanPage: React.FC = () => {
     }));
   }, [plan, lang]);
 
+  if (!activeCompany || !plan) {
+    return (
+      <PortalLayout portalType={portalType}>
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-600">
+          No company record attached to this workspace.
+        </div>
+      </PortalLayout>
+    );
+  }
+
   const handleSyncFromDiagnostic = () => {
-    if (!plan || !activeCompany) return;
     const latestFy = (workspace?.financialYears ?? [])
       .filter((f) => f.companyId === activeCompany.id)
       .sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
@@ -328,31 +348,29 @@ export const BusinessPlanPage: React.FC = () => {
     }
   };
 
-  const handleApplyLinkedProject = () => {
-    if (!plan || !linkedProject) return;
-    const costNote = linkedProject.costEstimateSnapshot
-      ? ` Estimated initial establishment & 6-month operating capital: ${formatMoney(linkedProject.costEstimateSnapshot.estimatedTotalEstablishmentNeed, linkedProject.costEstimateSnapshot.currency)} (${linkedProject.costEstimateSnapshot.employeeCount} FTEs, ${linkedProject.costEstimateSnapshot.premisesType}).`
+  const handleApplyLinkedProject = (project: InvestmentProject) => {
+    const costNote = project.costEstimateSnapshot
+      ? ` Estimated initial establishment & 6-month operating capital: ${formatMoney(project.costEstimateSnapshot.estimatedTotalEstablishmentNeed, project.costEstimateSnapshot.currency)} (${project.costEstimateSnapshot.employeeCount} FTEs, ${project.costEstimateSnapshot.premisesType}).`
       : '';
     setPlan({
       ...plan,
       sections: {
         ...plan.sections,
-        executiveSummary: `${plan.sections.executiveSummary ? `${plan.sections.executiveSummary}\n\n` : ''}International Expansion Project: ${linkedProject.title} (${linkedProject.destinationCountryCode}, status: ${linkedProject.status}).${costNote}`,
-        marketAnalysis: `${plan.sections.marketAnalysis ? `${plan.sections.marketAnalysis}\n\n` : ''}Target expansion destination: ${linkedProject.destinationCountryCode}${linkedProject.destinationRegion ? ` (${linkedProject.destinationRegion})` : ''} · Sector: ${linkedProject.industryId}${linkedProject.subSector ? ` — ${linkedProject.subSector}` : ''}.${linkedProject.savedComparisonNote ? ` Comparison note: ${linkedProject.savedComparisonNote}` : ''}`,
-        investmentRequirements: `${plan.sections.investmentRequirements ? `${plan.sections.investmentRequirements}\n\n` : ''}Expansion project "${linkedProject.title}" (${linkedProject.objectiveId}).${costNote} Confirm your selected currency before entering numerical projections.`,
+        executiveSummary: `${plan.sections.executiveSummary ? `${plan.sections.executiveSummary}\n\n` : ''}International Expansion Project: ${project.title} (${project.destinationCountryCode}, status: ${project.status}).${costNote}`,
+        marketAnalysis: `${plan.sections.marketAnalysis ? `${plan.sections.marketAnalysis}\n\n` : ''}Target expansion destination: ${project.destinationCountryCode}${project.destinationRegion ? ` (${project.destinationRegion})` : ''} · Sector: ${project.industryId}${project.subSector ? ` — ${project.subSector}` : ''}.${project.savedComparisonNote ? ` Comparison note: ${project.savedComparisonNote}` : ''}`,
+        investmentRequirements: `${plan.sections.investmentRequirements ? `${plan.sections.investmentRequirements}\n\n` : ''}Expansion project "${project.title}" (${project.objectiveId}).${costNote} Confirm your selected currency before entering numerical projections.`,
       },
     });
     toast(
       tr(
-        `Added "${linkedProject.title}" expansion context into Business Plan narratives.`,
-        `Contexte d’implantation « ${linkedProject.title} » ajouté aux sections du plan d’affaires.`
+        `Added "${project.title}" expansion context into Business Plan narratives.`,
+        `Contexte d’implantation « ${project.title} » ajouté aux sections du plan d’affaires.`
       ),
       'success'
     );
   };
 
   const handleSave = async () => {
-    if (!plan) return;
     if (hasEnteredProjectionAmounts && !isValidCurrencyCode(plan.currency)) {
       toast(
         tr(
@@ -386,7 +404,6 @@ export const BusinessPlanPage: React.FC = () => {
   };
 
   const handleExportJson = () => {
-    if (!plan) return;
     const blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -399,7 +416,7 @@ export const BusinessPlanPage: React.FC = () => {
 
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !plan) return;
+    if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -425,7 +442,7 @@ export const BusinessPlanPage: React.FC = () => {
   };
 
   const handleSharePlan = async () => {
-    if (!plan || shareTargetIds.length === 0) {
+    if (shareTargetIds.length === 0) {
       toast(tr('Select at least one bank or investor to share with.', 'Sélectionnez au moins une banque ou un investisseur.'), 'error');
       return;
     }
@@ -443,7 +460,6 @@ export const BusinessPlanPage: React.FC = () => {
   };
 
   const handleRevokeShare = async (orgId: string) => {
-    if (!plan) return;
     try {
       const res = await apiRequest<{ businessPlan: BusinessPlanRecord }>(`/api/business-plans/${plan.id}/revoke`, {
         method: 'POST',
@@ -455,16 +471,6 @@ export const BusinessPlanPage: React.FC = () => {
       // handled
     }
   };
-
-  if (!activeCompany || !plan) {
-    return (
-      <PortalLayout portalType={portalType}>
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-600">
-          No company record attached to this workspace.
-        </div>
-      </PortalLayout>
-    );
-  }
 
   const filledCount = SECTION_META.filter((s) => (plan.sections[s.key] || '').trim().length > 15).length;
 
@@ -544,7 +550,7 @@ export const BusinessPlanPage: React.FC = () => {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={handleApplyLinkedProject}
+                onClick={() => handleApplyLinkedProject(linkedProject)}
                 className="px-3 py-1.5 text-xs font-semibold text-white bg-[#102440] rounded-lg hover:bg-[#183256]"
               >
                 {tr('Import Project Context', 'Importer le contexte projet')}
@@ -565,7 +571,7 @@ export const BusinessPlanPage: React.FC = () => {
             [
               ['sections', tr('17-Section Narrative Builder', 'Rédaction en 17 sections')],
               ['projections', tr('5-Year Financial Projections & DSCR', 'Prévisions financières 5 ans & DSCR')],
-              ['swot', tr(`Strategic Positioning & SWOT (${stratForm?.swot.length ?? 0})`, `Positionnement stratégique & SWOT (${stratForm?.swot.length ?? 0})`)],
+              ['swot', tr(`Strategic Positioning & SWOT (${stratForm.swot.length})`, `Positionnement stratégique & SWOT (${stratForm.swot.length})`)],
               ['export', tr('Export, Print PDF & VenturePlan', 'Export, PDF & VenturePlan')],
               ['sharing', tr(`Permissioned Sharing (${plan.sharedWith.filter((s) => s.status === 'active').length})`, `Partage contrôlé (${plan.sharedWith.filter((s) => s.status === 'active').length})`)],
             ] as const
@@ -628,8 +634,8 @@ export const BusinessPlanPage: React.FC = () => {
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-sm font-semibold text-[#10233F]">
                     {(() => {
-                      const sec = SECTION_META.find((s) => s.key === activeSectionKey);
-                      return sec ? (lang === 'fr' ? sec.titleFr : sec.titleEn) : '';
+                      const sec = SECTION_META_BY_KEY[activeSectionKey];
+                      return lang === 'fr' ? sec.titleFr : sec.titleEn;
                     })()}
                   </label>
                   <span className="text-xs font-mono text-slate-500">
@@ -822,7 +828,7 @@ export const BusinessPlanPage: React.FC = () => {
         )}
 
         {/* TAB: STRATEGIC POSITIONING & INTERACTIVE SWOT (Merged into Business Plan) */}
-        {tab === 'swot' && stratForm && (
+        {tab === 'swot' && (
           <div className="space-y-6">
             <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">

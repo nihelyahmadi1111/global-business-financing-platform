@@ -1146,14 +1146,12 @@ export function getSidebarSectionsForRole(
   const visibleEntries = ROUTE_REGISTRY.filter((entry) => {
     if (entry.showInSidebar === false) return false;
     if (entry.status === 'planned' && !showPlanned) return false;
-    if (entry.featureFlag && !isFeatureFlagEnabled(entry.featureFlag) && !showPlanned) return false;
 
     if (entry.id === 'admin_guarantees') {
       return isCurator || role === 'admin';
     }
 
-    const roleScope = entry.sidebarRoles ?? entry.rolesAllowed;
-    return roleScope.includes(role);
+    return entry.sidebarRoles!.includes(role);
   });
 
   // Override role-specific section labels where a shared entry (e.g. partner) has its own label
@@ -1250,12 +1248,11 @@ export function getSidebarSectionsForRole(
   };
 
   const order = orderByRole[role] ?? [];
-  return Array.from(sectionsMap.values()).sort((a, b) => {
-    const ia = order.indexOf(a.sectionKey);
-    const ib = order.indexOf(b.sectionKey);
-    if (ia === -1 && ib === -1) return 0;
-    if (ia === -1) return 1;
-    if (ib === -1) return -1;
-    return ia - ib;
-  });
+  const sectionRank = (sectionKey: string) => {
+    const idx = order.indexOf(sectionKey);
+    return idx === -1 ? order.length : idx;
+  };
+  return Array.from(sectionsMap.values()).sort(
+    (a, b) => sectionRank(a.sectionKey) - sectionRank(b.sectionKey)
+  );
 }
