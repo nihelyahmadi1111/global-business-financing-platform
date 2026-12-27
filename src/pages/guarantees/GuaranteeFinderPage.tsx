@@ -35,9 +35,9 @@ const SECTORS = [
   'Logistics & Supply Chain',
   'Construction & Infrastructure',
   'Professional & Business Services',
-];
+] as const;
 
-const SECTOR_LABELS_FR: Record<string, string> = {
+const SECTOR_LABELS_FR: Record<(typeof SECTORS)[number], string> = {
   'Manufacturing & Precision Engineering': 'Industrie & Mécanique de précision',
   'Software, SaaS & IT Services': 'Logiciels, SaaS & Services IT',
   'Healthcare & MedTech': 'Santé & MedTech',
@@ -55,9 +55,9 @@ const PURPOSES = [
   'innovation_r_and_d',
   'market_expansion',
   'working_capital_or_growth',
-];
+] as const;
 
-const PURPOSE_LABELS_FR: Record<string, string> = {
+const PURPOSE_LABELS_FR: Record<(typeof PURPOSES)[number], string> = {
   equipment_acquisition: 'Acquisition d’équipements',
   working_capital: 'Besoin en fonds de roulement',
   export_working_capital: 'Fonds de roulement export',
@@ -119,14 +119,13 @@ export const GuaranteeFinderPage: React.FC = () => {
     if (!company) return;
     setAnswers((prev) => ({
       ...prev,
-      countryCode: initialCountry || prev.countryCode || company.jurisdictionCode || 'CH',
+      countryCode: initialCountry || prev.countryCode,
       companyAgeYears:
         prev.companyAgeYears ??
         (company.incorporationYear ? Math.max(0, 2026 - company.incorporationYear) : null),
       employees: prev.employees ?? company.employeeCount ?? null,
       annualTurnover: prev.annualTurnover ?? company.annualTurnover ?? latestFy?.revenue ?? null,
       balanceSheetTotal: prev.balanceSheetTotal ?? company.balanceSheetTotal ?? latestFySummary?.totalAssets ?? null,
-      sector: prev.sector || company.sector,
     }));
   }, [company?.id, latestFy?.id, latestFySummary?.totalAssets, initialCountry]);
 
@@ -135,6 +134,7 @@ export const GuaranteeFinderPage: React.FC = () => {
   const [expandedRuleIds, setExpandedRuleIds] = useState<Record<string, boolean>>({});
   const [creatingForId, setCreatingForId] = useState<string | null>(null);
   const [compareBanner, setCompareBanner] = useState<string | null>(null);
+  const applications = workspace?.applications ?? [];
 
   const regionOptions = useMemo(
     () => (catalogue?.regions ?? []).filter((r) => r.countryCode === answers.countryCode),
@@ -142,7 +142,7 @@ export const GuaranteeFinderPage: React.FC = () => {
   );
 
   const prefillFromApplication = (appId: string) => {
-    const app = (workspace?.applications ?? []).find((a) => a.id === appId);
+    const app = applications.find((a) => a.id === appId);
     if (!app) {
       setAnswers((prev) => ({ ...prev, linkedFinancingApplicationId: '' }));
       return;
@@ -316,7 +316,7 @@ export const GuaranteeFinderPage: React.FC = () => {
                   )}
                 </p>
               </div>
-              {session && (workspace?.applications ?? []).length > 0 && (
+              {session && applications.length > 0 && (
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-slate-600 whitespace-nowrap">
                     {tr('Prefill from Financing Request:', 'Pré-remplir depuis une demande :')}
@@ -327,7 +327,7 @@ export const GuaranteeFinderPage: React.FC = () => {
                     className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-[#102440]"
                   >
                     <option value="">{tr('None (manual entry)', 'Aucune (saisie manuelle)')}</option>
-                    {workspace!.applications.map((a) => (
+                    {applications.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.id} — {a.currency} {a.amount.toLocaleString()}
                       </option>
@@ -486,7 +486,7 @@ export const GuaranteeFinderPage: React.FC = () => {
                 >
                   {SECTORS.map((s) => (
                     <option key={s} value={s}>
-                      {lang === 'fr' ? (SECTOR_LABELS_FR[s] ?? s) : s}
+                      {lang === 'fr' ? SECTOR_LABELS_FR[s] : s}
                     </option>
                   ))}
                 </select>
@@ -502,7 +502,7 @@ export const GuaranteeFinderPage: React.FC = () => {
                 >
                   {PURPOSES.map((p) => (
                     <option key={p} value={p}>
-                      {lang === 'fr' ? (PURPOSE_LABELS_FR[p] ?? p.replace(/_/g, ' ')) : p.replace(/_/g, ' ')}
+                      {lang === 'fr' ? PURPOSE_LABELS_FR[p] : p.replace(/_/g, ' ')}
                     </option>
                   ))}
                 </select>

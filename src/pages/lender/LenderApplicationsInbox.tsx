@@ -135,11 +135,10 @@ export const LenderApplicationsInbox: React.FC = () => {
     }
   };
 
-  const handleRequestDocuments = async (e: React.FormEvent) => {
+  const handleRequestDocuments = async (e: React.FormEvent, appId: string) => {
     e.preventDefault();
-    if (!docModalAppId) return;
     try {
-      await apiRequest(`/api/applications/${docModalAppId}/request-documents`, {
+      await apiRequest(`/api/applications/${appId}/request-documents`, {
         method: 'POST',
         body: JSON.stringify({
           documentName: docName,
@@ -148,7 +147,7 @@ export const LenderApplicationsInbox: React.FC = () => {
         }),
       });
       toast(
-        tr(`Document request sent to borrower for ${docModalAppId}.`, `Demande de pièces envoyée à l’emprunteur pour ${docModalAppId}.`),
+        tr(`Document request sent to borrower for ${appId}.`, `Demande de pièces envoyée à l’emprunteur pour ${appId}.`),
         'success'
       );
       setDocModalAppId(null);
@@ -437,7 +436,7 @@ export const LenderApplicationsInbox: React.FC = () => {
         {/* Request Documents Modal */}
         {docModalAppId && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true">
-            <form onSubmit={handleRequestDocuments} className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <form onSubmit={(e) => handleRequestDocuments(e, docModalAppId)} className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
               <h3 className="font-display text-lg font-semibold text-[#10233F]">
                 {tr('Request Documents', 'Demander des documents')} · {docModalAppId}
               </h3>

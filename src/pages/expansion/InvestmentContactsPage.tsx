@@ -48,17 +48,16 @@ export const InvestmentContactsPage: React.FC = () => {
     });
   }, [catalog.contacts, countryFilter, orgTypeFilter, search]);
 
-  const handleSubmitEnquiry = async (e: React.FormEvent) => {
+  const handleSubmitEnquiry = async (e: React.FormEvent, contact: InvestmentContact) => {
     e.preventDefault();
-    if (!enquiryContact) return;
     setSubmitting(true);
     try {
       await apiRequest('/api/expansion/enquiries', {
         method: 'POST',
         body: JSON.stringify({
-          contactId: enquiryContact.id,
-          contactName: enquiryContact.name,
-          countryCode: enquiryContact.countryCode,
+          contactId: contact.id,
+          contactName: contact.name,
+          countryCode: contact.countryCode,
           senderName,
           senderEmail,
           companyName,
@@ -67,8 +66,8 @@ export const InvestmentContactsPage: React.FC = () => {
       });
       setSubmittedNote(
         tr(
-          `Enquiry logged in your prototype workspace for ${enquiryContact.name}. Note: prototype mode does not send external emails — please also submit directly via their official portal.`,
-          `Demande enregistrée dans votre espace de démonstration pour ${enquiryContact.name}. Remarque : le mode démonstration n’envoie pas d’e-mails externes — veuillez également transmettre votre demande sur leur portail officiel.`
+          `Enquiry logged in your prototype workspace for ${contact.name}. Note: prototype mode does not send external emails — please also submit directly via their official portal.`,
+          `Demande enregistrée dans votre espace de démonstration pour ${contact.name}. Remarque : le mode démonstration n’envoie pas d’e-mails externes — veuillez également transmettre votre demande sur leur portail officiel.`
         )
       );
       toast(tr('Enquiry saved to workspace log.', 'Demande enregistrée dans le journal de l’espace.'), 'success');
@@ -219,7 +218,7 @@ export const InvestmentContactsPage: React.FC = () => {
                 </a>
               </div>
             ) : (
-              <form onSubmit={handleSubmitEnquiry} className="space-y-3 text-xs">
+              <form onSubmit={(e) => handleSubmitEnquiry(e, enquiryContact)} className="space-y-3 text-xs">
                 <p className="text-slate-600">
                   {tr(
                     'Draft and log your expansion brief for your project records. Because external IPA portals require direct submission, we also provide their official URL.',

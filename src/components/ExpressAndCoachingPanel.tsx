@@ -44,12 +44,14 @@ export const ExpressAndCoachingPanel: React.FC<ExpressAndCoachingPanelProps> = (
   const [importingFec, setImportingFec] = useState(false);
 
   // Financial Passport & Credit Memo State
-  const [memoPreview, setMemoPreview] = useState<{ title: string; summaryText: string; integrityHash: string } | null>(
-    null
-  );
+  const [passportPreview, setPassportPreview] = useState<{
+    passportId: string;
+    title: string;
+    summaryText: string;
+    integrityHash: string;
+  } | null>(null);
   const [magicDomain, setMagicDomain] = useState('cantonalbank.ch');
   const [issuedMagicToken, setIssuedMagicToken] = useState<string | null>(null);
-  const [activePassportId, setActivePassportId] = useState<string | null>(null);
 
   const hasCurrency = isValidCurrencyCode(currency);
   const toNum = (v: string): number | null => {
@@ -157,11 +159,13 @@ export const ExpressAndCoachingPanel: React.FC<ExpressAndCoachingPanelProps> = (
         method: 'POST',
         body: JSON.stringify({ companyId }),
       });
-      setActivePassportId(passRes.passport.id);
       const memoRes = await apiRequest<{ memo: { title: string; summaryText: string; integrityHash: string } }>(
         `/api/passports/${passRes.passport.id}/credit-memo?lang=${lang}`
       );
-      setMemoPreview(memoRes.memo);
+      setPassportPreview({
+        passportId: passRes.passport.id,
+        ...memoRes.memo,
+      });
       toast(
         tr('Portable Financial Passport & Credit Memorandum generated.', 'Passeport financier portable & Mémorandum générés.'),
         'success'
@@ -171,11 +175,10 @@ export const ExpressAndCoachingPanel: React.FC<ExpressAndCoachingPanelProps> = (
     }
   };
 
-  const handleIssueMagicLink = async () => {
-    if (!activePassportId) return;
+  const handleIssueMagicLink = async (passportId: string) => {
     try {
       const res = await apiRequest<{ magicLink: { token: string; allowedDomain: string } }>(
-        `/api/passports/${activePassportId}/magic-links`,
+        `/api/passports/${passportId}/magic-links`,
         {
           method: 'POST',
           body: JSON.stringify({ allowedDomain: magicDomain, expiresInDays: 7 }),
@@ -452,13 +455,13 @@ export const ExpressAndCoachingPanel: React.FC<ExpressAndCoachingPanelProps> = (
       )}
 
       {/* Portable Financial Passport & Credit Memo Panel (US-40, US-41) */}
-      {modeOpen === 'passport' && memoPreview && (
+      {modeOpen === 'passport' && passportPreview && (
         <div className="pt-3 border-t border-slate-100 space-y-3 text-xs">
           <div className="p-3.5 rounded-xl bg-[#F6F8FB] border border-slate-200 space-y-1.5">
-            <div className="font-semibold text-[#10233F]">{memoPreview.title}</div>
-            <p className="text-slate-700">{memoPreview.summaryText}</p>
+            <div className="font-semibold text-[#10233F]">{passportPreview.title}</div>
+            <p className="text-slate-700">{passportPreview.summaryText}</p>
             <div className="font-mono text-[11px] text-slate-500">
-              SHA-256: {memoPreview.integrityHash}
+              SHA-256: {passportPreview.integrityHash}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -476,7 +479,7 @@ export const ExpressAndCoachingPanel: React.FC<ExpressAndCoachingPanelProps> = (
             />
             <button
               type="button"
-              onClick={handleIssueMagicLink}
+              onClick={() => handleIssueMagicLink(passportPreview.passportId)}
               className="px-3 py-1.5 text-xs font-semibold text-white bg-[#10233F] rounded-lg"
             >
               {tr('Issue 7-Day Banker Verification Link', 'Générer lien banquier (7 jours)')}

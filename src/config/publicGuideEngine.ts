@@ -907,9 +907,8 @@ function buildTaxonomyCard(
   extraConditions_en: string[] = [],
   extraConditions_fr: string[] = [],
   overrideAction?: RecommendedSolutionCard['primaryAction']
-): RecommendedSolutionCard | null {
-  const item: FinancingTaxonomyItem | undefined = FINANCING_TAXONOMY_BY_ID[taxonomyId];
-  if (!item) return null;
+): RecommendedSolutionCard {
+  const item: FinancingTaxonomyItem = FINANCING_TAXONOMY_BY_ID[taxonomyId];
   const family = getTaxonomyFamilyById(item.familyId);
   const effectiveCountry = countryCode || profile.companyCountryCode || 'ALL';
 
@@ -1148,7 +1147,7 @@ export function evaluateGuidedAssessment(
             ['Once you deliver and issue the invoice, factoring can repay the order advance.'],
             ['Une fois la livraison effectuée et facturée, l’affacturage peut prendre le relais.']
           ),
-        ].forEach((c) => c && cards.push(c));
+        ].forEach((c) => cards.push(c));
       } else if (answers.invoicesDueStatus === 'overdue') {
         summaryLine_en =
           'Factoring and invoice discounting normally advance only against non-overdue, undisputed invoices. Explore working-capital lines now and credit insurance for upcoming sales.';
@@ -1185,9 +1184,7 @@ export function evaluateGuidedAssessment(
           ['Protège vos prochaines ventes B2B contre de nouveaux retards ou défaillances clients.'],
           effectiveCountry
         );
-        if (lineCard) cards.push(lineCard);
-        if (overdraftCard) cards.push(overdraftCard);
-        cards.push(tciCard);
+        cards.push(lineCard, overdraftCard, tciCard);
       } else {
         const pref = answers.invoiceCollectionPref;
         if (pref === 'in_house_confidential') {
@@ -1208,7 +1205,7 @@ export function evaluateGuidedAssessment(
               'Vous conservez la relation commerciale et le recouvrement en interne.',
             ]
           );
-          if (discCard) cards.push(discCard);
+          cards.push(discCard);
 
           if (effectiveCountry?.toUpperCase() === 'FR') {
             const daillyCard = buildTaxonomyCard(
@@ -1218,7 +1215,7 @@ export function evaluateGuidedAssessment(
               ['Your company is in France: Loi Dailly allows fast bank mobilization of B2B and public receivables.'],
               ['Votre entreprise est en France : la cession Dailly permet une mobilisation rapide auprès de votre banque.']
             );
-            if (daillyCard) cards.push(daillyCard);
+            cards.push(daillyCard);
           }
 
           const facCard = buildTaxonomyCard(
@@ -1228,7 +1225,7 @@ export function evaluateGuidedAssessment(
             ['Alternative if you later decide to outsource collections or bundle insolvency protection.'],
             ['Alternative à comparer si vous souhaitez finalement déléguer le recouvrement ou couvrir le risque d’impayé.']
           );
-          if (facCard) cards.push(facCard);
+          cards.push(facCard);
         } else if (pref === 'large_buyer_program') {
           summaryLine_en =
             'Supplying large corporate or public buyers allows buyer-anchored supply chain finance alongside standard factoring.';
@@ -1248,8 +1245,7 @@ export function evaluateGuidedAssessment(
             ['Available independently whenever your buyer does not operate an anchor finance programme.'],
             ['Mobilisable directement si votre client n’a pas encore mis en place un programme d’affacturage inversé.']
           );
-          if (revFacCard) cards.push(revFacCard);
-          if (facCard) cards.push(facCard);
+          cards.push(revFacCard, facCard);
         } else {
           summaryLine_en =
             'You hold issued B2B invoices awaiting payment and are open to delegating collections to unlock cash rapidly.';
@@ -1285,9 +1281,7 @@ export function evaluateGuidedAssessment(
             ['Souvent associée à l’affacturage pour couvrir le risque d’insolvabilité acheteur.'],
             effectiveCountry
           );
-          if (facCard) cards.push(facCard);
-          if (discCard) cards.push(discCard);
-          cards.push(tciCard);
+          cards.push(facCard, discCard, tciCard);
         }
       }
     } else if (use === 'daily_operating') {
@@ -1311,8 +1305,7 @@ export function evaluateGuidedAssessment(
           ['Provides a permanent negotiated buffer ceiling on your main operating account.'],
           ['Offre un plafond autorisé permanent sur votre compte courant professionnel.']
         );
-        if (cashFac) cards.push(cashFac);
-        if (odCard) cards.push(odCard);
+        cards.push(cashFac, odCard);
       } else if (dur === 'seasonal_months') {
         const seaCard = buildTaxonomyCard(
           'seasonal-credit',
@@ -1328,8 +1321,7 @@ export function evaluateGuidedAssessment(
           ['Alternative flexible line if seasonal peaks repeat across several quarters.'],
           ['Alternative souple si les pics d’activité se répartissent sur l’année.']
         );
-        if (seaCard) cards.push(seaCard);
-        if (revCard) cards.push(revCard);
+        cards.push(seaCard, revCard);
       } else {
         const bandNoteEn =
           answers.amountBand === 'under_50k'
@@ -1376,9 +1368,7 @@ export function evaluateGuidedAssessment(
           ['Si votre banque demande davantage de sûretés pour ouvrir la ligne, une garantie de crédit facilite l’accord (garantie distincte du prêt).'],
           effectiveCountry
         );
-        if (revCard) cards.push(revCard);
-        if (facCard) cards.push(facCard);
-        cards.push(guaCard);
+        cards.push(revCard, facCard, guaCard);
         distinctionNotice_en = 'A credit guarantee is not a loan: it backs a bank’s credit line when collateral is limited.';
         distinctionNotice_fr = 'Une garantie de crédit n’est pas un prêt : elle complète la ligne bancaire lorsque les sûretés sont limitées.';
       }
@@ -1405,8 +1395,7 @@ export function evaluateGuidedAssessment(
           ['Alternative if purchasing additional replacement units alongside existing assets.'],
           ['Alternative si vous financez en parallèle de nouveaux équipements complémentaires.']
         );
-        if (slb) cards.push(slb);
-        if (eqLoan) cards.push(eqLoan);
+        cards.push(slb, eqLoan);
       } else {
         const leaseFirst = pref === 'preserve_cash_lease' || pref === 'compare_both';
         const loanFirst = pref === 'own_day_one' || pref === 'compare_both';
@@ -1419,7 +1408,7 @@ export function evaluateGuidedAssessment(
             ['Designed for fast-depreciating fleets and IT assets with maintenance & regular replacement.'],
             ['Adaptée aux flottes de véhicules ou parcs IT avec entretien inclus et renouvellement régulier.']
           );
-          if (lld) cards.push(lld);
+          cards.push(lld);
         }
         if (leaseFirst) {
           const eqLease = buildTaxonomyCard(
@@ -1429,7 +1418,7 @@ export function evaluateGuidedAssessment(
             ['Covers up to 100% of equipment cost without drawing down working cash, with a final buyout option.'],
             ['Finance souvent jusqu’à 100 % du bien sans consommer votre trésorerie, avec option d’achat finale.']
           );
-          if (eqLease) cards.push(eqLease);
+          cards.push(eqLease);
         }
         if (loanFirst) {
           const eqLoan = buildTaxonomyCard(
@@ -1439,7 +1428,7 @@ export function evaluateGuidedAssessment(
             ['Gives immediate legal ownership on day one with fixed or predictable 2–7 year amortization.'],
             ['Confère la pleine propriété immédiate du matériel avec amortissement sur 2 à 7 ans.']
           );
-          if (eqLoan) cards.push(eqLoan);
+          cards.push(eqLoan);
         }
       }
     } else if (use === 'investment_expansion') {
@@ -1472,7 +1461,7 @@ export function evaluateGuidedAssessment(
             ['Useful if you are selling existing premises and need short-term bridge funding ahead of closing.'],
             ['Utile en relais si vous attendez le produit d’une cession immobilière ou d’une subvention.']
           ),
-        ].forEach((c) => c && cards.push(c));
+        ].forEach((c) => cards.push(c));
       } else if (focus === 'rd_software_hiring') {
         [
           buildTaxonomyCard(
@@ -1496,7 +1485,7 @@ export function evaluateGuidedAssessment(
             ['Non-dilutive alternative if your business already generates predictable recurring monthly revenue.'],
             ['Alternative non dilutive si vous disposez déjà de revenus mensuels récurrents prévisibles.']
           ),
-        ].forEach((c) => c && cards.push(c));
+        ].forEach((c) => cards.push(c));
       } else {
         [
           buildTaxonomyCard(
@@ -1520,7 +1509,7 @@ export function evaluateGuidedAssessment(
             ['Blends subordinated debt alongside equity or bank credit.'],
             ['S’articule en complément de fonds propres et de dette bancaire senior.']
           ),
-        ].forEach((c) => c && cards.push(c));
+        ].forEach((c) => cards.push(c));
       }
     } else if (use === 'import_export') {
       const dir = answers.tradeDirection ?? 'export_pre_shipment';
@@ -1543,7 +1532,7 @@ export function evaluateGuidedAssessment(
             ['Assures your foreign supplier they will be paid upon compliant shipping documents without 100% cash upfront.'],
             ['Sécurise votre fournisseur étranger sur le paiement contre documents d’expédition conformes.']
           );
-          if (impLc) cards.push(impLc);
+          cards.push(impLc);
         }
         const preExp = buildTaxonomyCard(
           'pre-export-import-financing',
@@ -1552,7 +1541,7 @@ export function evaluateGuidedAssessment(
           ['Bridges import purchase, customs clearance, and local resale cycle.'],
           ['Finance le cycle entre achat import, dédouanement et revente locale.']
         );
-        if (preExp) cards.push(preExp);
+        cards.push(preExp);
       } else if (dir === 'export_buyer_credit') {
         const expCredit = buildTaxonomyCard(
           'export-credit-buyer-supplier',
@@ -1561,7 +1550,7 @@ export function evaluateGuidedAssessment(
           ['Allows foreign buyers multi-year payment terms on capital goods while paying you on delivery.'],
           ['Permet à l’acheteur étranger un paiement étalé sur plusieurs années tout en vous réglant à la livraison.']
         );
-        if (expCredit) cards.push(expCredit);
+        cards.push(expCredit);
         cards.push(
           buildPublicSolutionCard(
             'export-credit-insurance',
@@ -1585,8 +1574,7 @@ export function evaluateGuidedAssessment(
           ['Protects export payment via issuing-bank undertaking (and optional discounting).'],
           ['Sécurise le règlement export par engagement bancaire et escompte éventuel.']
         );
-        if (preExp) cards.push(preExp);
-        if (expLc) cards.push(expLc);
+        cards.push(preExp, expLc);
         cards.push(
           buildPublicSolutionCard(
             'export-guarantee',
@@ -1632,7 +1620,7 @@ export function evaluateGuidedAssessment(
 
       const ordered =
         struct === 'bridge_valuation_gap' ? [subLoan, eqCard, acqLoan] : [acqLoan, subLoan, eqCard];
-      ordered.forEach((c) => c && cards.push(c));
+      cards.push(...ordered);
 
       if (ready === 'still_preparing') {
         cards.push({
@@ -1694,7 +1682,7 @@ export function evaluateGuidedAssessment(
           ['Provides actual cash working capital alongside the contract guarantee.'],
           ['Apporte les liquidités opérationnelles en complément de la caution de marché.']
         );
-        if (revLine) cards.push(revLine);
+        cards.push(revLine);
       } else {
         [
           buildTaxonomyCard(
@@ -1718,7 +1706,7 @@ export function evaluateGuidedAssessment(
             ['Refinances the issued invoice as soon as contract milestones are delivered.'],
             ['Prend le relais sur la facture dès la livraison ou l’atteinte des jalons du contrat.']
           ),
-        ].forEach((c) => c && cards.push(c));
+        ].forEach((c) => cards.push(c));
       }
     } else {
       const focus = answers.otherMechanismFocus ?? 'browse_all';
@@ -1735,14 +1723,15 @@ export function evaluateGuidedAssessment(
           ? ['equity-quasi-equity']
           : ['revolving-credit-line', 'factoring', 'equipment-leasing'];
       targetIds.forEach((id) => {
-        const card = buildTaxonomyCard(
-          id,
-          profile,
-          effectiveCountry,
-          ['Selected mechanism aligned with your non-bank or alternative financing interest.'],
-          ['Mécanisme sélectionné selon votre orientation alternative ou en fonds propres.']
+        cards.push(
+          buildTaxonomyCard(
+            id,
+            profile,
+            effectiveCountry,
+            ['Selected mechanism aligned with your non-bank or alternative financing interest.'],
+            ['Mécanisme sélectionné selon votre orientation alternative ou en fonds propres.']
+          )
         );
-        if (card) cards.push(card);
       });
     }
   } else if (obj === 'understand-financial-health') {
@@ -2203,14 +2192,15 @@ export function evaluateGuidedAssessment(
     });
 
     if (intent === 'buy_company') {
-      const acqCard = buildTaxonomyCard(
-        'business-acquisition-loan',
-        profile,
-        effectiveCountry,
-        ['If you are acquiring a target company, structure senior acquisition debt alongside equity.'],
-        ['Pour financer une reprise, associez prêt d’acquisition senior et apport en fonds propres.']
+      cards.push(
+        buildTaxonomyCard(
+          'business-acquisition-loan',
+          profile,
+          effectiveCountry,
+          ['If you are acquiring a target company, structure senior acquisition debt alongside equity.'],
+          ['Pour financer une reprise, associez prêt d’acquisition senior et apport en fonds propres.']
+        )
       );
-      if (acqCard) cards.push(acqCard);
     }
 
     cards.push({
@@ -2353,8 +2343,8 @@ export function evaluateGuidedAssessment(
     duration_fr: c.typicalDuration_fr ?? 'Selon le périmètre du projet',
     security_en: c.collateralSummary_en ?? 'Varies by institution',
     security_fr: c.collateralSummary_fr ?? 'Varie selon l’établissement',
-    keyNote_en: c.conditionsToVerify_en[0] ?? 'Confirm eligibility directly.',
-    keyNote_fr: c.conditionsToVerify_fr[0] ?? 'Éligibilité à confirmer auprès de l’établissement.',
+    keyNote_en: c.conditionsToVerify_en[0],
+    keyNote_fr: c.conditionsToVerify_fr[0],
   }));
 
   return {

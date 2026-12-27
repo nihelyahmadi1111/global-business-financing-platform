@@ -92,16 +92,18 @@ export const GuaranteeApplicationsPage: React.FC = () => {
     }
   };
 
-  const handlePatchApp = async (updates: {
-    manualStatus?: GuaranteeApplicationManualStatus;
-    notes?: string;
-    linkedFinancingApplicationId?: string;
-    consentSharedWithBanks?: boolean;
-  }) => {
-    if (!selectedApp) return;
+  const handlePatchApp = async (
+    appId: string,
+    updates: {
+      manualStatus?: GuaranteeApplicationManualStatus;
+      notes?: string;
+      linkedFinancingApplicationId?: string;
+      consentSharedWithBanks?: boolean;
+    }
+  ) => {
     setSavingPatch(true);
     try {
-      await apiRequest(`/api/guarantees/applications/${selectedApp.id}`, {
+      await apiRequest(`/api/guarantees/applications/${appId}`, {
         method: 'PATCH',
         body: JSON.stringify(updates),
       });
@@ -113,15 +115,14 @@ export const GuaranteeApplicationsPage: React.FC = () => {
     }
   };
 
-  const handleLinkVault = async (slotId: string) => {
-    if (!selectedApp) return;
+  const handleLinkVault = async (appId: string, slotId: string) => {
     const vaultDocumentId = vaultSelectBySlot[slotId];
     if (!vaultDocumentId) {
       toast(tr('Choose an existing Document Vault file first.', 'Sélectionnez d’abord un fichier existant du coffre documentaire.'), 'error');
       return;
     }
     try {
-      await apiRequest(`/api/guarantees/applications/${selectedApp.id}/documents/${slotId}/link-vault`, {
+      await apiRequest(`/api/guarantees/applications/${appId}/documents/${slotId}/link-vault`, {
         method: 'POST',
         body: JSON.stringify({ vaultDocumentId, markUploaded: false }),
       });
@@ -242,7 +243,7 @@ export const GuaranteeApplicationsPage: React.FC = () => {
                   value={selectedApp.manualStatus}
                   disabled={savingPatch}
                   onChange={(e) =>
-                    handlePatchApp({ manualStatus: e.target.value as GuaranteeApplicationManualStatus })
+                    handlePatchApp(selectedApp.id, { manualStatus: e.target.value as GuaranteeApplicationManualStatus })
                   }
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[#102440]"
                 >
@@ -261,7 +262,7 @@ export const GuaranteeApplicationsPage: React.FC = () => {
                 <select
                   value={selectedApp.linkedFinancingApplicationId || ''}
                   disabled={savingPatch}
-                  onChange={(e) => handlePatchApp({ linkedFinancingApplicationId: e.target.value })}
+                  onChange={(e) => handlePatchApp(selectedApp.id, { linkedFinancingApplicationId: e.target.value })}
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[#102440]"
                 >
                   <option value="">{tr('Standalone (Not linked)', 'Autonome (non liée)')}</option>
@@ -279,7 +280,7 @@ export const GuaranteeApplicationsPage: React.FC = () => {
                     type="checkbox"
                     checked={selectedApp.consentSharedWithBanks}
                     disabled={savingPatch}
-                    onChange={(e) => handlePatchApp({ consentSharedWithBanks: e.target.checked })}
+                    onChange={(e) => handlePatchApp(selectedApp.id, { consentSharedWithBanks: e.target.checked })}
                     className="mt-0.5 rounded border-slate-300 text-[#102440]"
                   />
                   <span>
@@ -340,7 +341,7 @@ export const GuaranteeApplicationsPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={savingPatch}
-                  onClick={() => handlePatchApp({ notes: notesDraft ?? selectedApp.notes ?? '' })}
+                  onClick={() => handlePatchApp(selectedApp.id, { notes: notesDraft ?? selectedApp.notes ?? '' })}
                   className="px-4 py-2 font-semibold text-white bg-[#102440] rounded-lg hover:bg-[#142C4B]"
                 >
                   {tr('Save Note', 'Enregistrer')}
@@ -408,7 +409,7 @@ export const GuaranteeApplicationsPage: React.FC = () => {
                     </select>
                     <button
                       type="button"
-                      onClick={() => handleLinkVault(slot.id)}
+                      onClick={() => handleLinkVault(selectedApp.id, slot.id)}
                       className="inline-flex items-center gap-1 px-3 py-1.5 font-medium text-[#102440] bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
                     >
                       <Link2 className="w-3.5 h-3.5" />

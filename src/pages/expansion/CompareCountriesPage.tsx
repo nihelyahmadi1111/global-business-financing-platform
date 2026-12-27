@@ -46,24 +46,22 @@ export const CompareCountriesPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
 
   const toggleCountry = (code: DestinationCountryCode) => {
-    setSelectedCodes((prev) => {
-      let next: DestinationCountryCode[];
-      if (prev.includes(code)) {
-        if (prev.length <= 2) {
-          toast(tr('Select at least two countries to compare.', 'Sélectionnez au moins deux pays à comparer.'), 'info');
-          return prev;
-        }
-        next = prev.filter((c) => c !== code);
-      } else {
-        if (prev.length >= 4) {
-          toast(tr('Maximum of four countries can be compared at once.', 'Vous pouvez comparer quatre pays au maximum simultanément.'), 'info');
-          return prev;
-        }
-        next = [...prev, code];
+    let next: DestinationCountryCode[];
+    if (selectedCodes.includes(code)) {
+      if (selectedCodes.length <= 2) {
+        toast(tr('Select at least two countries to compare.', 'Sélectionnez au moins deux pays à comparer.'), 'info');
+        return;
       }
-      setSearchParams({ countries: next.join(','), industry: industryId });
-      return next;
-    });
+      next = selectedCodes.filter((c) => c !== code);
+    } else {
+      if (selectedCodes.length >= 4) {
+        toast(tr('Maximum of four countries can be compared at once.', 'Vous pouvez comparer quatre pays au maximum simultanément.'), 'info');
+        return;
+      }
+      next = [...selectedCodes, code];
+    }
+    setSelectedCodes(next);
+    setSearchParams({ countries: next.join(','), industry: industryId });
   };
 
   const comparedCountries = useMemo(

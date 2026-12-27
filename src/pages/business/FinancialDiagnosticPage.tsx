@@ -167,8 +167,7 @@ const AccountingAmountInput: React.FC<AccountingAmountInputProps> = ({
         if (trimmed === '' || trimmed === '-') {
           onChange(null);
         } else {
-          const parsed = Number(trimmed);
-          onChange(Number.isNaN(parsed) ? null : parsed);
+          onChange(Number(trimmed));
         }
       }}
       className="w-40 sm:w-44 px-3 py-1.5 text-right text-sm font-mono tabular-nums border border-slate-200 rounded-lg bg-white text-[#10233F] focus:outline-none focus:border-[#10233F] disabled:bg-slate-50 disabled:text-slate-500"
@@ -335,14 +334,49 @@ export const FinancialDiagnosticPage: React.FC = () => {
     [allSummaries]
   );
 
+  const hasDraftCurrency = Boolean(draft && isValidCurrencyCode(draft.currency));
+
+  const hasDraftNumericValues = useMemo(() => {
+    if (!draft) return false;
+    return Object.entries(draft).some(
+      ([k, v]) => k !== 'fiscalYear' && k !== 'employeeHeadcount' && typeof v === 'number'
+    );
+  }, [draft]);
+
+  // Completion progress computation across the 4 steps
+  const stepStatus = useMemo(() => {
+    const hasBilan = Boolean(
+      workingSummary && (workingSummary.totalAssets !== null || workingSummary.totalEquityAndLiabilities !== null)
+    );
+    const hasIncome = Boolean(draft && (draft.revenue !== null || workingSummary?.ebitda !== null));
+    const hasCashFlow = Boolean(
+      workingSummary && (workingSummary.operatingCashFlowComputed !== null || draft?.cfads !== null)
+    );
+    const completedCount = [hasBilan, hasIncome, hasCashFlow].filter(Boolean).length;
+    return {
+      hasBilan,
+      hasIncome,
+      hasCashFlow,
+      pct: Math.round((completedCount / 3) * 100),
+    };
+  }, [draft, workingSummary]);
+
+  if (!activeCompany) {
+    return (
+      <PortalLayout portalType={portalType}>
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-600">
+          {tr('No company workspace is attached to this session yet.', 'Aucun espace entreprise n’est associé à cette session.')}
+        </div>
+      </PortalLayout>
+    );
+  }
+
   const fyLabel = (yr: number | string) => tr(`FY ${yr}`, `Ex. ${yr}`);
 
   const startManualDraftForYear = (yr: number) => {
-    if (!activeCompany) return;
     const defaultCur =
       activeCompany.preferredCurrency ||
-      getDefaultCurrencyForCountry(activeCompany.jurisdictionCode || activeCompany.country) ||
-      'EUR';
+      getDefaultCurrencyForCountry(activeCompany.jurisdictionCode || activeCompany.country);
     setDraft(
       createEmptyFinancialYear(
         activeCompany.id,
@@ -357,7 +391,6 @@ export const FinancialDiagnosticPage: React.FC = () => {
   };
 
   const handleConfirmImportYear = () => {
-    if (!activeCompany) return;
     const sourceRec = companyYears.find((y) => y.fiscalYear === importSourceYear);
     if (!sourceRec) {
       toast(tr('Selected source financial year has no data.', 'L’exercice source sélectionné ne contient aucune donnée.'), 'error');
@@ -385,7 +418,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
 
   const handleUploadStatementExtraction = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!uploadFile || !activeCompany) {
+    if (!uploadFile) {
       toast(tr('Choose a PDF, Excel, or CSV statement file first.', 'Sélectionnez d’abord un fichier PDF, Excel ou CSV.'), 'error');
       return;
     }
@@ -402,8 +435,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
     const targetCurrency =
       (draft && isValidCurrencyCode(draft.currency) ? draft.currency : '') ||
       activeCompany.preferredCurrency ||
-      getDefaultCurrencyForCountry(activeCompany.jurisdictionCode || activeCompany.country) ||
-      'EUR';
+      getDefaultCurrencyForCountry(activeCompany.jurisdictionCode || activeCompany.country);
 
     setUploadingDoc(true);
     try {
@@ -463,12 +495,10 @@ export const FinancialDiagnosticPage: React.FC = () => {
   };
 
   const handleApplyExtractedToDraft = () => {
-    if (!activeCompany) return;
     const defaultCur =
       (draft && isValidCurrencyCode(draft.currency) ? draft.currency : '') ||
       activeCompany.preferredCurrency ||
-      getDefaultCurrencyForCountry(activeCompany.jurisdictionCode || activeCompany.country) ||
-      'EUR';
+      getDefaultCurrencyForCountry(activeCompany.jurisdictionCode || activeCompany.country);
 
     const baseDraft: FinancialYearRecord =
       draft ??
@@ -544,63 +574,52 @@ export const FinancialDiagnosticPage: React.FC = () => {
     );
   };
 
-  const hasDraftCurrency = Boolean(draft && isValidCurrencyCode(draft.currency));
-
-  const hasDraftNumericValues = useMemo(() => {
-    if (!draft) return false;
-    return Object.entries(draft).some(
-      ([k, v]) => k !== 'fiscalYear' && k !== 'employeeHeadcount' && typeof v === 'number'
-    );
-  }, [draft]);
-
-  const handleRequestDraftCurrencyChange = (nextCurrency: string) => {
-    if (!draft || nextCurrency === draft.currency) return;
-    if (isValidCurrencyCode(draft.currency) && hasDraftNumericValues) {
+  const handleRequestDraftCurrencyChange = (currentDraft: FinancialYearRecord, nextCurrency: string) => {
+    if (nextCurrency === currentDraft.currency) return;
+    if (isValidCurrencyCode(currentDraft.currency) && hasDraftNumericValues) {
       setPendingCurrencySwitch(nextCurrency);
       return;
     }
-    setDraft({ ...draft, currency: nextCurrency });
+    setDraft({ ...currentDraft, currency: nextCurrency });
     setDirty(true);
     setPendingCurrencySwitch(null);
   };
 
-  const clearDraftNumericAmounts = (targetCurrency: string) => {
-    if (!draft) return;
+  const clearDraftNumericAmounts = (currentDraft: FinancialYearRecord, targetCurrency: string) => {
     const cleared = createEmptyFinancialYear(
-      draft.companyId,
-      draft.fiscalYear,
+      currentDraft.companyId,
+      currentDraft.fiscalYear,
       targetCurrency,
-      draft.employeeHeadcount ?? null
+      currentDraft.employeeHeadcount ?? null
     );
     setDraft({
       ...cleared,
-      id: draft.id,
-      source: draft.source,
-      accountingStandard: draft.accountingStandard,
+      id: currentDraft.id,
+      source: currentDraft.source,
+      accountingStandard: currentDraft.accountingStandard,
       validationStatus: 'unverified',
     });
     setDirty(true);
   };
 
-  const updateField = (key: keyof FinancialYearRecord, val: number | null) => {
-    if (!draft) return;
-    setDraft({ ...draft, [key]: val });
+  const updateField = (currentDraft: FinancialYearRecord, key: keyof FinancialYearRecord, val: number | null) => {
+    setDraft({ ...currentDraft, [key]: val });
     setDirty(true);
   };
 
   const handleSaveDraft = async (
+    currentDraft: FinancialYearRecord,
     statusOverride?: FinancialYearRecord['validationStatus'],
     nextStep?: DiagnosticStep
   ) => {
-    if (!draft) return;
-    if (!isValidCurrencyCode(draft.currency)) {
+    if (!isValidCurrencyCode(currentDraft.currency)) {
       toast(tr('Please select your statement currency before saving.', 'Veuillez sélectionner la devise de l’état avant d’enregistrer.'), 'error');
       return;
     }
     setSaving(true);
     const payload: FinancialYearRecord = {
-      ...draft,
-      validationStatus: statusOverride ?? draft.validationStatus,
+      ...currentDraft,
+      validationStatus: statusOverride ?? currentDraft.validationStatus,
     };
     try {
       await apiRequest('/api/diagnostics/financial-years', {
@@ -636,24 +655,6 @@ export const FinancialDiagnosticPage: React.FC = () => {
     }
   };
 
-  // Completion progress computation across the 4 steps
-  const stepStatus = useMemo(() => {
-    const hasBilan = Boolean(
-      workingSummary && (workingSummary.totalAssets !== null || workingSummary.totalEquityAndLiabilities !== null)
-    );
-    const hasIncome = Boolean(draft && (draft.revenue !== null || workingSummary?.ebitda !== null));
-    const hasCashFlow = Boolean(
-      workingSummary && (workingSummary.operatingCashFlowComputed !== null || draft?.cfads !== null)
-    );
-    const completedCount = [hasBilan, hasIncome, hasCashFlow].filter(Boolean).length;
-    return {
-      hasBilan,
-      hasIncome,
-      hasCashFlow,
-      pct: Math.round((completedCount / 3) * 100),
-    };
-  }, [draft, workingSummary]);
-
   const formatCellMoney = (v: number | null | undefined, cur: string) => {
     if (!isValidCurrencyCode(cur)) return tr('Select currency', 'Choisir la devise');
     if (v === null || v === undefined) return tr('Missing', 'Manquant');
@@ -667,23 +668,23 @@ export const FinancialDiagnosticPage: React.FC = () => {
     return formatMoney(v, priorYearRecord.currency, activeUser?.preferredLocale);
   };
 
-  const formatExampleDisplay = (rawExample: string, key: keyof FinancialYearRecord) => {
+  const formatExampleDisplay = (
+    currentDraft: FinancialYearRecord,
+    rawExample: string,
+    key: keyof FinancialYearRecord
+  ) => {
     if (key === 'employeeHeadcount') return rawExample;
-    if (!hasDraftCurrency || !draft) return `${rawExample} ${tr('(in selected currency)', '(dans la devise choisie)')}`;
-    const numericMatch = rawExample.match(/^(-?[\d,]+)(.*)$/);
-    if (numericMatch) {
-      const num = Number(numericMatch[1].replace(/,/g, ''));
-      const suffix = numericMatch[2] || '';
-      if (!Number.isNaN(num)) {
-        return `${formatMoney(num, draft.currency, activeUser?.preferredLocale)}${suffix}`;
-      }
+    if (!isValidCurrencyCode(currentDraft.currency)) {
+      return `${rawExample} ${tr('(in selected currency)', '(dans la devise choisie)')}`;
     }
-    return `${draft.currency} ${rawExample}`;
+    const [, numPart, suffix] = rawExample.match(/^(-?[\d,]+)(.*)$/)!;
+    const num = Number(numPart.replace(/,/g, ''));
+    return `${formatMoney(num, currentDraft.currency, activeUser?.preferredLocale)}${suffix}`;
   };
 
   const renderInputRow = (def: StatementRowDef) => {
-    if (!draft) return null;
-    const currentVal = draft[def.key] as number | null | undefined;
+    const currentDraft = draft!;
+    const currentVal = currentDraft[def.key] as number | null | undefined;
     const isHelpOpen = openHelpKey === String(def.key);
 
     return (
@@ -702,7 +703,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
               <p className="text-xs text-slate-500 mt-0.5">{def.explanation}</p>
               {isHelpOpen && def.example && (
                 <p className="text-xs text-[#10233F] bg-[#F6F8FB] border border-slate-200 rounded px-2.5 py-1.5 mt-1.5">
-                  {tr('Example:', 'Exemple :')} {formatExampleDisplay(def.example, def.key)} ·{' '}
+                  {tr('Example:', 'Exemple :')} {formatExampleDisplay(currentDraft, def.example, def.key)} ·{' '}
                   {tr(
                     'Leave blank if unknown; enter 0 only when the real figure is zero.',
                     'Laissez vide si inconnu ; saisissez 0 uniquement si le montant réel est nul.'
@@ -724,11 +725,11 @@ export const FinancialDiagnosticPage: React.FC = () => {
         </td>
         <td className="py-3 px-4 text-right align-top">
           <AccountingAmountInput
-            ariaLabel={`${def.label} (${hasDraftCurrency ? draft.currency : tr('Select currency', 'Choisir la devise')})`}
+            ariaLabel={`${def.label} (${hasDraftCurrency ? currentDraft.currency : tr('Select currency', 'Choisir la devise')})`}
             disabled={!hasDraftCurrency}
             value={currentVal}
             locale={inputLocale}
-            onChange={(val) => updateField(def.key, val)}
+            onChange={(val) => updateField(currentDraft, def.key, val)}
             placeholder={hasDraftCurrency ? tr('Blank = unknown', 'Vide = inconnu') : tr('Select currency', 'Choisir la devise')}
           />
         </td>
@@ -812,16 +813,6 @@ export const FinancialDiagnosticPage: React.FC = () => {
       </div>
     </div>
   );
-
-  if (!activeCompany) {
-    return (
-      <PortalLayout portalType={portalType}>
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-600">
-          {tr('No company workspace is attached to this session yet.', 'Aucun espace entreprise n’est associé à cette session.')}
-        </div>
-      </PortalLayout>
-    );
-  }
 
   return (
     <PortalLayout portalType={portalType}>
@@ -959,7 +950,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                   label={tr('Select your currency', 'Choisir la devise')}
                   value={draft.currency}
                   currencies={ALL_PLATFORM_CURRENCIES}
-                  onChange={handleRequestDraftCurrencyChange}
+                  onChange={(nextCurrency) => handleRequestDraftCurrencyChange(draft, nextCurrency)}
                   compact
                 />
                 <button
@@ -987,7 +978,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={saving || !hasDraftCurrency}
-                  onClick={() => handleSaveDraft('unverified')}
+                  onClick={() => handleSaveDraft(draft, 'unverified')}
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-[#10233F] bg-[#F6EFE2] border border-[#D8C29B] rounded-lg hover:bg-[#efe3cd] disabled:opacity-50 whitespace-nowrap"
                 >
                   <Save className="w-3.5 h-3.5" />
@@ -1017,7 +1008,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
               fromCurrency={draft.currency}
               toCurrency={pendingCurrencySwitch}
               onClearAndSwitch={() => {
-                clearDraftNumericAmounts(pendingCurrencySwitch);
+                clearDraftNumericAmounts(draft, pendingCurrencySwitch);
                 setPendingCurrencySwitch(null);
               }}
               onConfirmKeepNominal={() => {
@@ -1363,10 +1354,8 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 type="button"
                 disabled={companyYears.length === 0}
                 onClick={() => {
-                  if (companyYears.length > 0) {
-                    setImportSourceYear(companyYears[companyYears.length - 1].fiscalYear);
-                    setEntryModal('import');
-                  }
+                  setImportSourceYear(companyYears[companyYears.length - 1].fiscalYear);
+                  setEntryModal('import');
                 }}
                 className="text-left p-5 rounded-xl border border-slate-200 hover:border-[#10233F] bg-[#F6F8FB] hover:bg-white transition-colors space-y-2 disabled:opacity-50"
               >
@@ -1742,7 +1731,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => handleSaveDraft()}
+                  onClick={() => handleSaveDraft(draft)}
                   className="px-4 py-2.5 text-xs font-medium text-[#10233F] border border-slate-300 rounded-lg hover:bg-slate-50"
                 >
                   {tr('Save Draft', 'Enregistrer le brouillon')}
@@ -1750,7 +1739,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => handleSaveDraft(undefined, 'income')}
+                  onClick={() => handleSaveDraft(draft, undefined, 'income')}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256]"
                 >
                   <span>{tr('Save & Next: Income Statement', 'Enregistrer & Suivant : Compte de résultat')}</span>
@@ -1956,7 +1945,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => handleSaveDraft()}
+                  onClick={() => handleSaveDraft(draft)}
                   className="px-4 py-2.5 text-xs font-medium text-[#10233F] border border-slate-300 rounded-lg hover:bg-slate-50"
                 >
                   {tr('Save Draft', 'Enregistrer le brouillon')}
@@ -1964,7 +1953,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => handleSaveDraft(undefined, 'cashflow')}
+                  onClick={() => handleSaveDraft(draft, undefined, 'cashflow')}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256]"
                 >
                   <span>{tr('Save & Next: Cash Flow Statement', 'Enregistrer & Suivant : Tableau des flux')}</span>
@@ -2195,7 +2184,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => handleSaveDraft()}
+                  onClick={() => handleSaveDraft(draft)}
                   className="px-4 py-2.5 text-xs font-medium text-[#10233F] border border-slate-300 rounded-lg hover:bg-slate-50"
                 >
                   {tr('Save Draft', 'Enregistrer le brouillon')}
@@ -2203,7 +2192,7 @@ export const FinancialDiagnosticPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => handleSaveDraft('validated', 'analysis')}
+                  onClick={() => handleSaveDraft(draft, 'validated', 'analysis')}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256]"
                 >
                   <span>{tr('Save & View Financial Analysis', 'Enregistrer & Voir l’analyse financière')}</span>

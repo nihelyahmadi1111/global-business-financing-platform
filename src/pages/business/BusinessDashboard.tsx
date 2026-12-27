@@ -70,7 +70,11 @@ export const BusinessDashboard: React.FC = () => {
 
   // 4-Milestone Readiness Tracker (Part 10)
   const milestones = useMemo(() => {
-    const profileReady = Boolean(company?.legalName && company?.country && company?.sector);
+    const profileDetail =
+      company && company.legalName && company.country && company.sector
+        ? `${company.country} · ${company.sector}`
+        : null;
+    const profileReady = profileDetail !== null;
     const statementsReady = Boolean(
       latestSummary &&
         (latestSummary.totalAssets !== null || latestSummary.ebitda !== null || latestFy?.revenue !== null)
@@ -82,9 +86,7 @@ export const BusinessDashboard: React.FC = () => {
         key: 'profile',
         label: tr('1. Company Profile', '1. Profil entreprise'),
         done: profileReady,
-        detail: profileReady
-          ? `${company?.country ?? ''} · ${company?.sector ?? ''}`
-          : tr('Add sector & size details', 'Renseigner secteur et taille'),
+        detail: profileDetail ?? tr('Add sector & size details', 'Renseigner secteur et taille'),
         to: '/business/profile',
       },
       {
@@ -149,9 +151,10 @@ export const BusinessDashboard: React.FC = () => {
       };
     }
     if (latestSummary?.balanceSheetBalanced === false) {
+      const absDiff = Math.abs(latestSummary.balanceSheetDifference as number);
       const diffFormatted = isValidCurrencyCode(cur)
-        ? formatMoney(Math.abs(latestSummary.balanceSheetDifference ?? 0), cur, activeUser?.preferredLocale)
-        : Math.abs(latestSummary.balanceSheetDifference ?? 0).toLocaleString();
+        ? formatMoney(absDiff, cur, activeUser?.preferredLocale)
+        : absDiff.toLocaleString();
       return {
         title: tr(
           `Reconcile your ${latestFy.label} Balance Sheet discrepancy`,

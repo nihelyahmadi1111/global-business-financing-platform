@@ -86,7 +86,7 @@ export const ProviderDirectoryPage: React.FC = () => {
     countryFilter === 'OTHER' || (countryFilter !== 'ALL' && countryFilter !== 'GLOBAL' && !hasAnySeedForCountry);
 
   const renderProviderCard = (prov: Provider) => {
-    const firstOffer = prov.products[0]?.covers || prov.products[0]?.name || strings.contactProviderToConfirm;
+    const firstOffer = prov.products[0].covers;
     return (
       <div
         key={prov.id}

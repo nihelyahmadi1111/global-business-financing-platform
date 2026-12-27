@@ -185,13 +185,14 @@ export const AdminDashboard: React.FC = () => {
     );
   }
 
-  const users = (workspace?.users ?? []).filter((u) => {
+  const adminWorkspace = workspace!;
+  const users = adminWorkspace.users.filter((u) => {
     if (!userSearch.trim()) return true;
     const q = userSearch.toLowerCase();
     return u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.accountType.toLowerCase().includes(q);
   });
 
-  const organizations = workspace?.organizations ?? [];
+  const organizations = adminWorkspace.organizations;
   const applications = workspace?.applications ?? [];
   const inquiries = workspace?.contactInquiries ?? [];
   const expansionEnquiries = workspace?.expansionEnquiries ?? [];
@@ -333,7 +334,7 @@ export const AdminDashboard: React.FC = () => {
               <Users className="w-3.5 h-3.5 text-[#2563EB]" />
               <span>{tr('Total Users', 'Utilisateurs totaux')}</span>
             </div>
-            <div className="mt-2 font-mono text-2xl font-bold text-[#10233F]">{workspace?.users.length ?? 0}</div>
+            <div className="mt-2 font-mono text-2xl font-bold text-[#10233F]">{adminWorkspace.users.length}</div>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-5">
             <div className="text-xs text-slate-500 flex items-center gap-1.5">
@@ -368,7 +369,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="border-b border-slate-200 flex overflow-x-auto gap-6">
           {(
             [
-              ['users', `${tr('Users', 'Utilisateurs')} (${workspace?.users.length ?? 0})`],
+              ['users', `${tr('Users', 'Utilisateurs')} (${adminWorkspace.users.length})`],
               ['organizations', `${tr('Organizations', 'Organisations')} (${organizations.length})`],
               ['applications', `${tr('Applications', 'Dossiers')} (${applications.length})`],
               ['inquiries', `${tr('Inquiries', 'Contacts')} (${inquiries.length + expansionEnquiries.length})`],

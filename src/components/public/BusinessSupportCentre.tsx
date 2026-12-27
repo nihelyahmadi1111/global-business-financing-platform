@@ -381,8 +381,11 @@ export const BusinessSupportCentre: React.FC<{
     { id: 'business_trainers', label: tr('Business Trainers', 'Formateurs') },
   ];
 
-  const getCategoryLabel = (cat: ExpertCategory) =>
-    categoryLabels.find((c) => c.id === cat)?.label || cat;
+  const categoryLabelMap = Object.fromEntries(
+    categoryLabels.map((c) => [c.id, c.label])
+  ) as Record<ExpertCategory, string>;
+
+  const getCategoryLabel = (cat: ExpertCategory) => categoryLabelMap[cat];
 
   const filteredExperts = useMemo(() => {
     if (expertCategory === 'all') return DEMO_EXPERTS;
@@ -398,7 +401,7 @@ export const BusinessSupportCentre: React.FC<{
     }
   };
 
-  const handleSubmitConsult = async (e: React.FormEvent) => {
+  const handleSubmitConsult = async (e: React.FormEvent, target: DemoExpertProfile) => {
     e.preventDefault();
     if (!consultForm.name.trim() || !consultForm.email.includes('@') || !consultForm.topic.trim()) {
       toast(
@@ -412,7 +415,7 @@ export const BusinessSupportCentre: React.FC<{
     }
     setSubmitting(true);
     try {
-      const targetName = consultTarget ? (lang === 'fr' ? consultTarget.nameFr : consultTarget.name) : 'Expert Directory';
+      const targetName = lang === 'fr' ? target.nameFr : target.name;
       const res = await apiRequest<{ inquiry: { id: string } }>('/api/public/contact', {
         method: 'POST',
         body: JSON.stringify({
@@ -653,7 +656,7 @@ export const BusinessSupportCentre: React.FC<{
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmitConsult} className="space-y-3.5">
+              <form onSubmit={(e) => handleSubmitConsult(e, consultTarget)} className="space-y-3.5">
                 <p className="text-xs text-slate-600">
                   {tr(
                     'Submit a consultation inquiry. Paid professional services are scoped directly between your company and the advisor.',

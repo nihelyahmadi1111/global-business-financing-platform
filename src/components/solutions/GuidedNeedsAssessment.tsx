@@ -109,19 +109,13 @@ function sanitizeAnswersForBranch(
   changedKey: keyof PublicGuideAnswers,
   profile: PublicGuideUserProfile
 ): PublicGuideAnswers {
-  if (changedKey === 'objective') {
-    return { objective: candidate.objective };
-  }
-
   const next: PublicGuideAnswers = { objective: candidate.objective };
   const validSteps = buildQuestionSequence(candidate, profile);
   let reachedChanged = false;
 
   for (const step of validSteps) {
     if (!reachedChanged) {
-      if (candidate[step.key] !== undefined) {
-        (next as Record<string, unknown>)[step.key] = candidate[step.key];
-      }
+      (next as Record<string, unknown>)[step.key] = candidate[step.key];
       if (step.key === changedKey) {
         reachedChanged = true;
       }
@@ -189,17 +183,9 @@ export const GuidedNeedsAssessment: React.FC<{ lang: ModuleLang }> = ({ lang }) 
     };
   }, [session, workspace, currentCompany, overrideProfileCountry]);
 
-  const initialSteps = useMemo(
-    () => (validInitialObjective ? buildQuestionSequence({ objective: validInitialObjective }, profile) : []),
-    [validInitialObjective, profile]
+  const [phase, setPhase] = useState<ViewPhase>(() =>
+    validInitialObjective ? { type: 'question', index: 0 } : { type: 'root' }
   );
-
-  const [phase, setPhase] = useState<ViewPhase>(() => {
-    if (validInitialObjective) {
-      return initialSteps.length > 0 ? { type: 'question', index: 0 } : { type: 'results' };
-    }
-    return { type: 'root' };
-  });
 
   const steps = useMemo(() => buildQuestionSequence(answers, profile), [answers, profile]);
 
@@ -214,14 +200,8 @@ export const GuidedNeedsAssessment: React.FC<{ lang: ModuleLang }> = ({ lang }) 
   );
 
   const handleSelectObjective = (objectiveId: PublicObjectiveId) => {
-    const nextAnswers: PublicGuideAnswers = { objective: objectiveId };
-    const nextSteps = buildQuestionSequence(nextAnswers, profile);
-    setAnswers(nextAnswers);
-    if (nextSteps.length > 0) {
-      setPhase({ type: 'question', index: 0 });
-    } else {
-      setPhase({ type: 'results' });
-    }
+    setAnswers({ objective: objectiveId });
+    setPhase({ type: 'question', index: 0 });
   };
 
   const handleSelectAnswer = (step: GuideQuestionStep, value: string, currentIndex: number) => {
@@ -247,12 +227,8 @@ export const GuidedNeedsAssessment: React.FC<{ lang: ModuleLang }> = ({ lang }) 
       } else {
         setPhase({ type: 'root' });
       }
-    } else if (phase.type === 'results') {
-      if (steps.length > 0) {
-        setPhase({ type: 'question', index: steps.length - 1 });
-      } else {
-        setPhase({ type: 'root' });
-      }
+    } else {
+      setPhase({ type: 'question', index: steps.length - 1 });
     }
   };
 
@@ -271,14 +247,12 @@ export const GuidedNeedsAssessment: React.FC<{ lang: ModuleLang }> = ({ lang }) 
     steps.forEach((st, idx) => {
       const val = answers[st.key];
       if (!val) return;
-      const opt = st.options.find((o) => o.value === val);
-      if (opt) {
-        items.push({
-          key: st.key,
-          label: lang === 'fr' ? opt.label_fr : opt.label_en,
-          stepIndex: idx,
-        });
-      }
+      const opt = st.options.find((o) => o.value === val)!;
+      items.push({
+        key: st.key,
+        label: lang === 'fr' ? opt.label_fr : opt.label_en,
+        stepIndex: idx,
+      });
     });
     return items;
   }, [steps, answers, lang]);

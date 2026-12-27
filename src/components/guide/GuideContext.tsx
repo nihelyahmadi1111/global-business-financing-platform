@@ -185,8 +185,7 @@ export const GuideProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     () =>
       company?.preferredCurrency ||
       companyYears[0]?.currency ||
-      getDefaultCurrencyForCountry(company?.jurisdictionCode) ||
-      'EUR',
+      getDefaultCurrencyForCountry(company?.jurisdictionCode),
     [company?.preferredCurrency, company?.jurisdictionCode, companyYears]
   );
 
@@ -264,14 +263,14 @@ export const GuideProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [role, workspace, activeOrg, company, companyYears]);
 
   const currentNode = useMemo(
-    () => resolveGuideNode(currentNodeId, dynamicContext),
+    () => resolveGuideNode(currentNodeId, dynamicContext)!,
     [currentNodeId, dynamicContext]
   );
 
-  const currentOptions = useMemo(() => {
-    if (!currentNode) return [];
-    return resolveGuideOptions(currentNode, dynamicContext);
-  }, [currentNode, dynamicContext]);
+  const currentOptions = useMemo(
+    () => resolveGuideOptions(currentNode, dynamicContext),
+    [currentNode, dynamicContext]
+  );
 
   const financingMatches: RecommendedSolutionMatch[] = useMemo(() => {
     if (!financingJourney.active || !financingJourney.purpose) return [];
@@ -449,8 +448,6 @@ export const GuideProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const selectOption = useCallback(
     (option: ResolvedGuideOption) => {
-      if (!currentNode) return;
-
       if (option.startsFinancingJourney) {
         startFinancingJourneyFlow();
         return;
@@ -478,8 +475,7 @@ export const GuideProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
 
       if (option.destinationId && option.registryEntry) {
-        const url = buildGuideDestinationUrl(option, firstChoiceId);
-        if (!url) return;
+        const url = buildGuideDestinationUrl(option, firstChoiceId)!;
         setHistory((prev) => [...prev, stepRecord]);
         recordRecentPath({
           role,

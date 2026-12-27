@@ -121,12 +121,19 @@ const PRIORITY_FIRST_COUNTRIES = [
   ...SUPPORTED_12_COUNTRIES.filter((c) => c.code !== 'CH'),
 ];
 
+const COUNTRY_BY_CODE = Object.fromEntries(
+  PRIORITY_FIRST_COUNTRIES.map((c) => [c.code, c])
+) as Record<DestinationCountry, (typeof PRIORITY_FIRST_COUNTRIES)[number]>;
+
+const PIN_BY_CODE = Object.fromEntries(
+  COUNTRY_PINS.map((p) => [p.code, p])
+) as Record<DestinationCountry, CountryPin>;
+
 export const InternationalNetworkMap: React.FC<{ lang: AppLanguage }> = ({ lang }) => {
   const [activeCode, setActiveCode] = useState<DestinationCountry>('CH');
 
-  const activeCountry =
-    PRIORITY_FIRST_COUNTRIES.find((c) => c.code === activeCode) || PRIORITY_FIRST_COUNTRIES[0];
-  const activePin = COUNTRY_PINS.find((p) => p.code === activeCode) || COUNTRY_PINS[8];
+  const activeCountry = COUNTRY_BY_CODE[activeCode];
+  const activePin = PIN_BY_CODE[activeCode];
   const badge = getCountryVerificationBadge(activeCountry.code);
   const isVerified = badge === 'verified';
 

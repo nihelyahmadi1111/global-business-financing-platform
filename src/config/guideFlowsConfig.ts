@@ -1166,7 +1166,7 @@ export function resolveGuideOptions(
           destinationId: 'lender_case_detail',
           prefill: { id: app.id, tab: 'collateral' },
         });
-      } else if (node.dynamicOptionsKind === 'bank_pick_app_decision') {
+      } else {
         dynamicOptions.push({
           id: `bank_app_dec_${app.id}`,
           label_en: `Decision & offer: ${labelBase}`,
@@ -1281,8 +1281,7 @@ export function getPlannedAlternativeUrl(
         : role === 'investor'
         ? 'investor_dashboard'
         : 'partner_home'
-    );
-    if (!fallback) return null;
+    )!;
     return {
       url: buildRouteUrl(fallback, undefined, { fromGuide: true, guideChoice: firstChoiceOptionId }),
       entry: fallback,

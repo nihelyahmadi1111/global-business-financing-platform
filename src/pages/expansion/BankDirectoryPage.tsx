@@ -13,7 +13,7 @@ import type { DestinationCountryCode } from '../../types/expansion.ts';
 function getInitials(name: string): string {
   const words = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return `${words[0][0] || ''}${words[1][0] || ''}`.toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
 }
 
 export const BankDirectoryPage: React.FC = () => {
@@ -38,7 +38,7 @@ export const BankDirectoryPage: React.FC = () => {
       if (companySizeFilter !== 'ALL' && !b.supportedCompanySizes.includes(companySizeFilter as 'small' | 'medium' | 'large')) return false;
       if (financingTypeFilter !== 'ALL' && !b.financingTypesSupported.some((f) => f.toLowerCase().includes(financingTypeFilter.toLowerCase()))) {
         // Candidate institutions carry "Verify directly on official institution website" — keep visible only when ALL is chosen unless explicitly tagged
-        if (financingTypeFilter !== 'ALL') return false;
+        return false;
       }
       if (industryFilter !== 'ALL' && !b.relevantSectors.toLowerCase().includes(industryFilter.toLowerCase()) && !b.relevantSectors.includes('Cross-sector')) {
         return false;

@@ -13,12 +13,12 @@ import {
 import { PortalLayout } from '../../components/LayoutShell.tsx';
 import { StatusText } from '../../components/UiPrimitives.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
-import { useWorkspace } from '../../context/WorkspaceContext.tsx';
+import { useWorkspace, type ScopedApplication } from '../../context/WorkspaceContext.tsx';
 import { COMPANY_SIZE_LABELS_FR, INSTITUTION_TYPE_LABELS_FR } from '../../i18n/portalCopy.ts';
 import { COMPANY_SIZE_LABELS } from '../../services/companyClassification.ts';
 import { computeFinancialYearSummary } from '../../services/diagnosticEngine.ts';
 import { evaluateInstitutionSpecificRisk, INSTITUTION_TYPE_LABELS } from '../../services/riskEngine.ts';
-import type { InstitutionType, RiskEvaluationRecord } from '../../types/domain.ts';
+import type { Company, InstitutionType, RiskEvaluationRecord } from '../../types/domain.ts';
 import { computeDemoRiskHeuristic } from '../../utils/financialCalculations.ts';
 import { formatLocalizedDateTime, formatMoney, getFinancingTypeLabel } from '../../utils/localization.ts';
 
@@ -209,14 +209,13 @@ export const LenderRisk: React.FC = () => {
       .filter(Boolean) as RiskEvaluationRecord[];
   }, [company, selectedApp, profiles, fySummary, bureau, pdInput, requestedGuaranteePct]);
 
-  const handleSaveMultiEval = async () => {
-    if (!selectedApp) return;
+  const handleSaveMultiEval = async (app: ScopedApplication, comp: Company) => {
     setSubmittingMulti(true);
     try {
       await apiRequest('/api/risk/multi-evaluate', {
         method: 'POST',
         body: JSON.stringify({
-          applicationId: selectedApp.id,
+          applicationId: app.id,
           profileId: activeProfile?.id,
           qualitativeScores: qualScores,
           illustrativePdPct: pdInput,
@@ -226,8 +225,8 @@ export const LenderRisk: React.FC = () => {
       });
       toast(
         tr(
-          `Saved ${INSTITUTION_TYPE_LABELS[activeInstType]} evaluation for ${company?.legalName ?? selectedApp.id}.`,
-          `Évaluation ${instLabel(activeInstType)} enregistrée pour ${company?.legalName ?? selectedApp.id}.`
+          `Saved ${INSTITUTION_TYPE_LABELS[activeInstType]} evaluation for ${comp.legalName}.`,
+          `Évaluation ${instLabel(activeInstType)} enregistrée pour ${comp.legalName}.`
         ),
         'success'
       );
@@ -386,10 +385,10 @@ export const LenderRisk: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            {grantedApps.length > 0 && (
+            {selectedApp && (
               <select
                 aria-label={tr('Select application for risk evaluation', 'Sélectionner un dossier pour l’évaluation des risques')}
-                value={selectedApp?.id || ''}
+                value={selectedApp.id}
                 onChange={(e) => setSelectedAppId(e.target.value)}
                 className="px-3 py-2 text-xs font-medium border border-slate-300 rounded-lg bg-white text-[#10233F]"
               >
@@ -498,7 +497,7 @@ export const LenderRisk: React.FC = () => {
                 <button
                   type="button"
                   disabled={submittingMulti}
-                  onClick={handleSaveMultiEval}
+                  onClick={() => handleSaveMultiEval(selectedApp, company)}
                   className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#10233F] rounded-lg hover:bg-[#183256] disabled:opacity-50"
                 >
                   <Shield className="w-3.5 h-3.5" />
@@ -586,7 +585,7 @@ export const LenderRisk: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {(liveInstEval?.breakdown ?? []).map((b) => (
+                    {liveInstEval!.breakdown.map((b) => (
                       <tr key={b.criterionKey}>
                         <td className="py-2 px-3 font-medium text-[#10233F]">{b.label}</td>
                         <td className="py-2 px-3 text-slate-600">{b.rawInputSummary}</td>

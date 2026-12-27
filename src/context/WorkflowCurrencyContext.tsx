@@ -32,7 +32,7 @@ export const WorkflowCurrencyProvider: React.FC<{ children: React.ReactNode }> =
       ? activeCompany.preferredCurrency ||
         getDefaultCurrencyForCountry(activeCompany.jurisdictionCode || activeCompany.country)
       : 'EUR';
-    setWorkflowCurrencyState(inferred || 'EUR');
+    setWorkflowCurrencyState(inferred);
   }, [sessionKey]);
 
   useEffect(() => {

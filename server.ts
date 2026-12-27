@@ -4,6 +4,7 @@ import fs from 'fs';
 import express from 'express';
 import multer from 'multer';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { demoStore } from './server/store.ts';
 import {
@@ -174,9 +175,12 @@ const ALLOWED_MIME_TYPES = new Set([
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.csv', '.xls', '.xlsx', '.png', '.jpg', '.jpeg', '.webp']);
 
 const PRIVATE_UPLOAD_DIR = path.resolve(process.cwd(), '.private-uploads');
-if (!fs.existsSync(PRIVATE_UPLOAD_DIR)) {
-  fs.mkdirSync(PRIVATE_UPLOAD_DIR, { recursive: true });
+export function ensurePrivateUploadDir(dirPath: string = PRIVATE_UPLOAD_DIR): void {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
 }
+ensurePrivateUploadDir();
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -184,11 +188,12 @@ const upload = multer({
 });
 
 // Ephemeral/persisted HMAC signing secret for session tokens
-function loadOrCreateSessionSecret(): string {
+export function loadOrCreateSessionSecret(
+  secretPath: string = path.resolve(process.cwd(), '.session-secret')
+): string {
   if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
     return process.env.SESSION_SECRET;
   }
-  const secretPath = path.resolve(process.cwd(), '.session-secret');
   try {
     if (fs.existsSync(secretPath)) {
       const existing = fs.readFileSync(secretPath, 'utf-8').trim();
@@ -244,12 +249,12 @@ function signSessionToken(payload: Omit<SessionTokenPayload, 'exp'>): string {
   return `${encoded}.${sig}`;
 }
 
-function verifySessionToken(token: string): SessionTokenPayload | null {
+export function verifySessionToken(token: string, secret: string = SESSION_SECRET): SessionTokenPayload | null {
   if (!token || revokedTokens.has(token)) return null;
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
-  const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(encoded).digest('base64url');
+  const expectedSig = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
   const sigBuf = Buffer.from(sig);
   const expectedBuf = Buffer.from(expectedSig);
   if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
@@ -322,11 +327,9 @@ interface RequestActor {
   role: UserRole;
 }
 
-interface AuthResult {
-  actor: RequestActor | null;
-  errorStatus?: number;
-  errorMessage?: string;
-}
+type AuthResult =
+  | { actor: RequestActor }
+  | { actor: null; errorStatus: number; errorMessage: string };
 
 function isRoleAllowedForUserOrg(userId: string, orgId: string, role: UserRole): boolean {
   const db = demoStore.getDatabase();
@@ -408,7 +411,7 @@ function resolveActorFromRequest(req: express.Request): AuthResult {
 function requireActor(req: express.Request, res: express.Response): RequestActor | null {
   const result = resolveActorFromRequest(req);
   if (!result.actor) {
-    res.status(result.errorStatus || 401).json({ error: result.errorMessage || 'Authentication required.' });
+    res.status(result.errorStatus).json({ error: result.errorMessage });
     return null;
   }
   return result.actor;
@@ -514,7 +517,7 @@ function appendAudit(
   demoStore.saveDatabase(db);
 }
 
-async function startServer() {
+export async function createApp(options: { attachFrontend?: boolean } = {}): Promise<express.Express> {
   const app = express();
   app.use(express.json({ limit: '5mb' }));
 
@@ -1349,9 +1352,7 @@ async function startServer() {
       primaryCurrency: effectivePrimaryCurrency,
       preferredLanguage: 'en',
       verificationStatus: (accountType === 'business'
-        ? isEmailVerified
-          ? 'demo_pending'
-          : 'unverified'
+        ? 'demo_pending'
         : isRegistryVerified && isEmailVerified
         ? 'demo_verified'
         : 'demo_pending') as 'unverified' | 'demo_verified' | 'demo_pending',
@@ -1457,8 +1458,7 @@ async function startServer() {
     const actor = requireActor(req, res);
     if (!actor) return;
     const db = demoStore.getDatabase();
-    const org = db.organizations.find((o) => o.id === actor.organizationId);
-    if (!org) return res.status(404).json({ error: 'Organization not found.' });
+    const org = db.organizations.find((o) => o.id === actor.organizationId)!;
 
     const { name, country, jurisdictionCode, primaryCurrency, mandate } = req.body as {
       name?: string;
@@ -1485,8 +1485,7 @@ async function startServer() {
     const { itemId } = req.body as { itemId?: string };
     if (!itemId) return res.status(400).json({ error: 'itemId is required.' });
     const db = demoStore.getDatabase();
-    const org = db.organizations.find((o) => o.id === actor.organizationId);
-    if (!org) return res.status(404).json({ error: 'Organization not found.' });
+    const org = db.organizations.find((o) => o.id === actor.organizationId)!;
 
     const current = new Set(org.savedOpportunityIds ?? []);
     let saved = false;
@@ -1941,7 +1940,7 @@ async function startServer() {
       return res.status(400).json({ error: `Cannot withdraw application from status "${appRecord.status}".` });
     }
 
-    const { reason } = (req.body || {}) as { reason?: string };
+    const { reason } = req.body as { reason?: string };
     const now = new Date().toISOString();
     appRecord.status = 'withdrawn';
     appRecord.updatedAt = now;
@@ -2291,7 +2290,7 @@ async function startServer() {
       upload.single('file')(req, res, (err: unknown) => {
         if (err) {
           const code = (err as { code?: string })?.code;
-          const message = err instanceof Error ? err.message : 'File upload rejected.';
+          const message = (err as Error).message;
           return res.status(code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: message });
         }
         next();
@@ -2635,7 +2634,7 @@ async function startServer() {
     const actor = requireActor(req, res);
     if (!actor) return;
 
-    const { consentConfirmed } = (req.body || {}) as { consentConfirmed?: boolean };
+    const { consentConfirmed } = req.body as { consentConfirmed?: boolean };
     if (consentConfirmed !== true) {
       return res.status(400).json({
         error: 'Explicit user consent is required before sending this document for AI-assisted extraction.',
@@ -3130,7 +3129,7 @@ async function startServer() {
     }
     appRecord.updatedAt = now;
     appRecord.statusHistory.push({
-      status: part.underwritingStatus || appRecord.status,
+      status: part.underwritingStatus!,
       changedBy: `${actor.userName} (${part.bankOrgName})`,
       changedAt: now,
       note: `Bank decision (${decisionStatus}): ${rationale}`,
@@ -3774,18 +3773,14 @@ async function startServer() {
     const db = demoStore.getDatabase();
     const { userPrefs, orgPrefs, thresholds } = req.body;
     if (userPrefs) {
-      const user = db.users.find((u) => u.id === actor.userId);
-      if (user) {
-        const { status: _st, demoPassword: _dp, passwordHash: _ph, ...allowedUserPrefs } = userPrefs;
-        Object.assign(user, allowedUserPrefs);
-      }
+      const user = db.users.find((u) => u.id === actor.userId)!;
+      const { status: _st, demoPassword: _dp, passwordHash: _ph, ...allowedUserPrefs } = userPrefs;
+      Object.assign(user, allowedUserPrefs);
     }
     if (orgPrefs) {
-      const org = db.organizations.find((o) => o.id === actor.organizationId);
-      if (org) {
-        const { verificationStatus: _vs, ...allowedOrgPrefs } = orgPrefs;
-        Object.assign(org, allowedOrgPrefs);
-      }
+      const org = db.organizations.find((o) => o.id === actor.organizationId)!;
+      const { verificationStatus: _vs, ...allowedOrgPrefs } = orgPrefs;
+      Object.assign(org, allowedOrgPrefs);
     }
     if (thresholds && (actor.accountType === 'lender' || actor.role === 'operations_admin')) {
       Object.assign(db.earlyWarningThresholds, thresholds);
@@ -3992,7 +3987,7 @@ async function startServer() {
     item: T,
     overrides: Record<string, ExpansionVerificationOverride>
   ): T {
-    const id = item.id ?? item.code ?? '';
+    const id = item.id ?? item.code;
     const ov = overrides[`${entityType}:${id}`];
     if (!ov) return item;
     return {
@@ -4068,7 +4063,7 @@ async function startServer() {
     const sectorRegulations = getSectorRegulationsFor(countryCode, industryId).map((sr) =>
       applyExpansionOverride('sector_regulation', sr, overrides)
     );
-    const selectedStructureId = structureId || country.legalStructures[0]?.id || '';
+    const selectedStructureId = structureId || country.legalStructures[0].id;
     const formationSteps = getFormationStepsForCountryAndStructure(countryCode, selectedStructureId);
     const requiredDocuments = generateCountryDocumentChecklist({
       countryCode,
@@ -4443,7 +4438,7 @@ async function startServer() {
     const input = req.body as GuaranteeCalculatorInput;
     const output = calculateGuaranteeExposure(input);
     if (!output.valid) {
-      return res.status(400).json({ error: output.errors[0] || 'Invalid calculator inputs.', result: output });
+      return res.status(400).json({ error: output.errors[0], result: output });
     }
     res.json({ result: output });
   });
@@ -5017,7 +5012,7 @@ async function startServer() {
     const prog = (db.guaranteeProgrammes ?? []).find((p) => p.id === req.params.id);
     if (!prog) return res.status(404).json({ error: 'Programme not found.' });
 
-    const { officialSourceUrl, status, note } = (req.body || {}) as {
+    const { officialSourceUrl, status, note } = req.body as {
       officialSourceUrl?: string;
       status?: ProgrammeStatus;
       note?: string;
@@ -5314,6 +5309,10 @@ async function startServer() {
       return res.status(400).json({ error: 'Asset category, title, positive value, and currency are required.' });
     }
 
+    const docIds = Array.isArray(body.documentIds) ? body.documentIds : [];
+    const valDocIds = Array.isArray(body.valuationDocumentIds) ? body.valuationDocumentIds : [];
+    const sharedOrgIds = Array.isArray(body.sharedWithOrgIds) ? body.sharedWithOrgIds : [];
+
     const now = new Date().toISOString();
     const col: Collateral = {
       id: `col-${Date.now()}`,
@@ -5329,9 +5328,9 @@ async function startServer() {
       valuationBasis: body.valuationBasis?.trim() || 'Company declaration / market estimate',
       valuationDate: body.valuationDate || now.slice(0, 10),
       lienPriority: body.lienPriority?.trim() || 'First-ranking charge (proposed)',
-      documentIds: Array.isArray(body.documentIds) ? body.documentIds : [],
-      valuationDocumentIds: Array.isArray(body.valuationDocumentIds) ? body.valuationDocumentIds : [],
-      sharedWithOrgIds: Array.isArray(body.sharedWithOrgIds) ? body.sharedWithOrgIds : [],
+      documentIds: docIds,
+      valuationDocumentIds: valDocIds,
+      sharedWithOrgIds: sharedOrgIds,
       bankAssessments: [],
       createdAt: now,
       updatedAt: now,
@@ -5339,12 +5338,12 @@ async function startServer() {
 
     db.collaterals.unshift(col);
     // Sync document sharing & collateral links
-    for (const docId of [...(col.documentIds ?? []), ...(col.valuationDocumentIds ?? [])]) {
+    for (const docId of [...docIds, ...valDocIds]) {
       const doc = db.documents.find((d) => d.id === docId && d.organizationId === actor.organizationId);
       if (doc) {
         doc.linkedCollateralIds = Array.from(new Set([...(doc.linkedCollateralIds ?? []), col.id]));
-        if ((col.sharedWithOrgIds ?? []).length > 0) {
-          doc.sharedWithOrgIds = Array.from(new Set([...(doc.sharedWithOrgIds ?? []), ...(col.sharedWithOrgIds ?? [])]));
+        if (sharedOrgIds.length > 0) {
+          doc.sharedWithOrgIds = Array.from(new Set([...(doc.sharedWithOrgIds ?? []), ...sharedOrgIds]));
         }
       }
     }
@@ -5387,12 +5386,13 @@ async function startServer() {
     if (Array.isArray(body.sharedWithOrgIds)) col.sharedWithOrgIds = body.sharedWithOrgIds;
     col.updatedAt = new Date().toISOString();
 
+    const sharedOrgsOnUpdate = col.sharedWithOrgIds ?? [];
     for (const docId of [...(col.documentIds ?? []), ...(col.valuationDocumentIds ?? [])]) {
       const doc = db.documents.find((d) => d.id === docId && d.organizationId === actor.organizationId);
       if (doc) {
         doc.linkedCollateralIds = Array.from(new Set([...(doc.linkedCollateralIds ?? []), col.id]));
-        if ((col.sharedWithOrgIds ?? []).length > 0) {
-          doc.sharedWithOrgIds = Array.from(new Set([...(doc.sharedWithOrgIds ?? []), ...(col.sharedWithOrgIds ?? [])]));
+        if (sharedOrgsOnUpdate.length > 0) {
+          doc.sharedWithOrgIds = Array.from(new Set([...(doc.sharedWithOrgIds ?? []), ...sharedOrgsOnUpdate]));
         }
       }
     }
@@ -5693,7 +5693,7 @@ async function startServer() {
       return res.status(403).json({ error: 'You can only delete financing products belonging to your organization.' });
     }
 
-    db.products = (db.products ?? []).filter((p) => p.id !== req.params.id);
+    db.products = db.products.filter((p) => p.id !== req.params.id);
     demoStore.saveDatabase(db);
     appendAudit(
       existing.lenderOrgId,
@@ -6102,9 +6102,7 @@ async function startServer() {
     if (advisory.status === 'assessment_ready') {
       advisory.status = 'in_preparation';
     }
-    if (advisory.documentRequests.some((r) => r.status === 'uploaded' || r.status === 'verified')) {
-      advisory.nextSteps = advisory.nextSteps.map((s) => (s.id === 'step-docs' ? { ...s, completed: true } : s));
-    }
+    advisory.nextSteps = advisory.nextSteps.map((s) => (s.id === 'step-docs' ? { ...s, completed: true } : s));
     advisory.updatedAt = now;
     demoStore.saveDatabase(db);
     res.json({ advisoryCase: advisory });
@@ -6220,7 +6218,7 @@ async function startServer() {
       annualDebtService,
     });
     if (!evaluation.valid) {
-      return res.status(400).json({ error: evaluation.warnings[0] || 'Invalid Express Diagnostic inputs.', evaluation });
+      return res.status(400).json({ error: evaluation.warnings[0], evaluation });
     }
 
     const fyNum = Number(fiscalYear || new Date().getFullYear());
@@ -6313,7 +6311,7 @@ async function startServer() {
     const db = demoStore.getDatabase();
     const appRecord = db.applications.find((a) => a.id === req.params.id);
     if (!appRecord) return res.status(404).json({ error: 'Application not found.' });
-    const { certificateId } = (req.body || {}) as { certificateId?: string };
+    const { certificateId } = req.body as { certificateId?: string };
     const now = new Date().toISOString();
     const templates = [
       { code: 'kyc_ubo_verified', label: 'KYC & Ultimate Beneficial Owner Registry Sign-Off' },
@@ -6398,7 +6396,7 @@ async function startServer() {
     }
 
     const company = db.companies.find((c) => c.id === appRecord.companyId);
-    const { interestRatePct, covenantDscrMin } = (req.body || {}) as { interestRatePct?: number; covenantDscrMin?: number };
+    const { interestRatePct, covenantDscrMin } = req.body as { interestRatePct?: number; covenantDscrMin?: number };
     const loan: Loan = {
       id: `ln-${Date.now()}`,
       applicationId: appRecord.id,
@@ -6597,7 +6595,7 @@ async function startServer() {
     if (passport.organizationId !== actor.organizationId && actor.role !== 'operations_admin') {
       return res.status(403).json({ error: 'Only the borrower organization can issue banker verification magic links.' });
     }
-    const { allowedDomain, expiresInDays } = (req.body || {}) as { allowedDomain?: string; expiresInDays?: number };
+    const { allowedDomain, expiresInDays } = req.body as { allowedDomain?: string; expiresInDays?: number };
     const cleanDom = (allowedDomain || '').trim().toLowerCase();
     if (!cleanDom || !validateBankerMagicLinkDomain(`verify@${cleanDom}`)) {
       return res.status(400).json({ error: 'A valid institutional corporate email domain (non-webmail) is required.' });
@@ -6622,7 +6620,7 @@ async function startServer() {
   });
 
   app.post('/api/public/magic-links/:token/preview', (req, res) => {
-    const { bankerEmail } = (req.body || {}) as { bankerEmail?: string };
+    const { bankerEmail } = req.body as { bankerEmail?: string };
     const db = demoStore.getDatabase();
     const link = (db.passportMagicLinks ?? []).find((l) => l.token === req.params.token);
     if (!link || link.status !== 'active' || Date.parse(link.expiresAt) < Date.now()) {
@@ -6662,8 +6660,7 @@ async function startServer() {
     const actor = requireActor(req, res);
     if (!actor) return;
     const db = demoStore.getDatabase();
-    const org = db.organizations.find((o) => o.id === actor.organizationId);
-    if (!org) return res.status(404).json({ error: 'Organization not found.' });
+    const org = db.organizations.find((o) => o.id === actor.organizationId)!;
 
     const ownedCompanyIds = new Set(db.companies.filter((c) => c.organizationId === org.id).map((c) => c.id));
     const hasBalancedOrExpressFy = (db.financialYears ?? []).some(
@@ -6679,7 +6676,7 @@ async function startServer() {
     const hasComputedRiskEvaluation = (db.riskEvaluations ?? []).some((re) => re.institutionOrgId === org.id);
     const hasLoggedInvestmentInterest = db.investmentInterests.some((ii) => ii.investorOrgId === org.id);
 
-    const forceCheck = Boolean((req.body || {}).forceQualifyingCheck);
+    const forceCheck = Boolean(req.body.forceQualifyingCheck);
     const result = evaluatePersonaActivation(org.accountType, {
       isDemoOrg: org.isDemo,
       alreadyActivatedAt: org.activatedAt,
@@ -6797,13 +6794,12 @@ async function startServer() {
   app.post('/api/training/ai-calibration', (req, res) => {
     const actor = requireActor(req, res);
     if (!actor) return;
-    const check = evaluateAiCalibrationSubmission(req.body || {});
+    const check = evaluateAiCalibrationSubmission(req.body);
     if (!check.passed) {
       return res.status(400).json({ calibrated: false, feedback: check.feedback });
     }
     const db = demoStore.getDatabase();
-    const user = db.users.find((u) => u.id === actor.userId);
-    if (!user) return res.status(404).json({ error: 'User not found.' });
+    const user = db.users.find((u) => u.id === actor.userId)!;
     user.aiCalibrationCompletedAt = new Date().toISOString();
     demoStore.saveDatabase(db);
     appendAudit(actor.organizationId, actor, 'training.ai_calibration_passed', 'User', user.id, `Completed EU AI Act Art. 14 3-candidate extraction verification calibration.`);
@@ -6816,13 +6812,12 @@ async function startServer() {
     if (actor.accountType !== 'partner' && actor.role !== 'operations_admin') {
       return res.status(403).json({ error: 'Only Professional Partner organizations can complete CPA Readiness Certification.' });
     }
-    const { directoryOptIn, quizScorePct } = (req.body || {}) as { directoryOptIn?: boolean; quizScorePct?: number };
+    const { directoryOptIn, quizScorePct } = req.body as { directoryOptIn?: boolean; quizScorePct?: number };
     if (Number(quizScorePct ?? 0) < 80) {
       return res.status(400).json({ error: 'Minimum 80% score required on Financing Readiness Partner assessment.' });
     }
     const db = demoStore.getDatabase();
-    const org = db.organizations.find((o) => o.id === actor.organizationId);
-    if (!org) return res.status(404).json({ error: 'Organization not found.' });
+    const org = db.organizations.find((o) => o.id === actor.organizationId)!;
     org.certifiedReadinessPartner = true;
     org.directoryOptIn = Boolean(directoryOptIn);
     demoStore.saveDatabase(db);
@@ -6859,10 +6854,7 @@ async function startServer() {
       return res.status(403).json({ error: 'Only Professional Partner organizations can issue client workspace invitations.' });
     }
     const db = demoStore.getDatabase();
-    const partnerOrg = db.organizations.find((o) => o.id === actor.organizationId);
-    if (!partnerOrg || partnerOrg.verificationStatus === 'suspended') {
-      return res.status(403).json({ error: 'Partner organization is not active.' });
-    }
+    const partnerOrg = db.organizations.find((o) => o.id === actor.organizationId)!;
     const activeClientCount = (db.collaboratorAuthorizations ?? []).filter(
       (ca) => ca.partnerOrgId === partnerOrg.id && ca.status === 'active'
     ).length;
@@ -6915,7 +6907,7 @@ async function startServer() {
   });
 
   app.post('/api/partner/client-invites/:token/claim', (req, res) => {
-    const { fullName, password, allowConfidentialDocs } = (req.body || {}) as {
+    const { fullName, password, allowConfidentialDocs } = req.body as {
       fullName?: string;
       password?: string;
       allowConfidentialDocs?: boolean;
@@ -7052,7 +7044,7 @@ async function startServer() {
     if (appRecord.organizationId !== actor.organizationId) {
       return res.status(403).json({ error: 'Only the borrower organization can consent to fallback dossier sharing.' });
     }
-    const { targetOrgId, consentConfirmed } = (req.body || {}) as { targetOrgId?: string; consentConfirmed?: boolean };
+    const { targetOrgId, consentConfirmed } = req.body as { targetOrgId?: string; consentConfirmed?: boolean };
     if (consentConfirmed !== true || !targetOrgId) {
       return res.status(400).json({ error: 'Explicit borrower consentConfirmed=true and targetOrgId are required.' });
     }
@@ -7087,7 +7079,7 @@ async function startServer() {
     if (actor.accountType !== 'business' || !['business_owner', 'company_admin', 'ceo'].includes(actor.role)) {
       return res.status(403).json({ error: 'Only an authorized Company Principal (business_owner / company_admin / ceo) can trigger Emergency Access Revocation.' });
     }
-    const { confirmRevokeAll } = (req.body || {}) as { confirmRevokeAll?: boolean };
+    const { confirmRevokeAll } = req.body as { confirmRevokeAll?: boolean };
     if (confirmRevokeAll !== true) {
       return res.status(400).json({ error: 'Explicit confirmation (confirmRevokeAll: true) is required.' });
     }
@@ -7166,14 +7158,14 @@ async function startServer() {
   app.post('/api/support/tier1-ask', (req, res) => {
     const actor = requireActor(req, res);
     if (!actor) return;
-    const { question } = (req.body || {}) as { question?: string };
+    const { question } = req.body as { question?: string };
     res.json(answerTier1ZeroPiiSupportQuery(question || ''));
   });
 
   app.post('/api/support/tickets', (req, res) => {
     const actor = requireActor(req, res);
     if (!actor) return;
-    const { severity, category, subject, description, entityType, entityId } = (req.body || {}) as {
+    const { severity, category, subject, description, entityType, entityId } = req.body as {
       severity?: 'sev1' | 'sev2' | 'sev3';
       category?: string;
       subject?: string;
@@ -7219,7 +7211,7 @@ async function startServer() {
     if (ticket.organizationId !== actor.organizationId) {
       return res.status(403).json({ error: 'Only the ticket-owning tenant can grant temporary Tier-2 diagnostic access.' });
     }
-    const mins = Math.min(120, Math.max(15, Number((req.body || {}).durationMinutes || 60)));
+    const mins = Math.min(120, Math.max(15, Number(req.body.durationMinutes || 60)));
     const grant: SupportDiagnosticGrant = {
       id: `sdg-${Date.now()}`,
       ticketId: ticket.id,
@@ -7267,15 +7259,7 @@ async function startServer() {
   app.post('/api/demo/reset', (req, res) => {
     const actor = resolveActorFromRequest(req);
     uploadedFileBuffers.clear();
-    if (fs.existsSync(PRIVATE_UPLOAD_DIR)) {
-      for (const file of fs.readdirSync(PRIVATE_UPLOAD_DIR)) {
-        try {
-          fs.unlinkSync(path.join(PRIVATE_UPLOAD_DIR, file));
-        } catch {
-          // ignore
-        }
-      }
-    }
+    clearPrivateUploadDir();
     const fresh = demoStore.resetToSeed();
     if (actor.actor) {
       appendAudit(actor.actor.organizationId, actor.actor, 'demo.reset', 'Database', 'seed', 'Restored prototype database to initial seed dataset.');
@@ -7284,28 +7268,68 @@ async function startServer() {
   });
 
   // Vite middleware in dev / static dist in prod
-  const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
-    });
+  if (options.attachFrontend !== false) {
+    const isProd = process.env.NODE_ENV === 'production';
+    if (!isProd) {
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distDir = path.resolve(process.cwd(), 'dist');
+      app.use(express.static(distDir));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distDir, 'index.html'));
+      });
+    }
   }
 
-  const port = Number(process.env.PORT || 3000);
-  app.listen(port, '0.0.0.0', () => {
+  return app;
+}
+
+export function clearPrivateUploadDir(dirPath: string = PRIVATE_UPLOAD_DIR): void {
+  if (fs.existsSync(dirPath)) {
+    for (const file of fs.readdirSync(dirPath)) {
+      try {
+        fs.unlinkSync(path.join(dirPath, file));
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+export function resolveServerPort(envPort: string | undefined = process.env.PORT): number {
+  return Number(envPort || 3000);
+}
+
+export async function startServer() {
+  const app = await createApp({ attachFrontend: true });
+  const port = resolveServerPort();
+  return app.listen(port, '0.0.0.0', () => {
     console.log(`Global Business Financing Platform server listening on http://0.0.0.0:${port}`);
   });
 }
 
-startServer().catch((err) => {
+export function handleCliStartupError(err: unknown): void {
   console.error('Failed to start server:', err);
   process.exit(1);
-});
+}
+
+export function runCliEntrypoint(
+  isDirect: boolean,
+  runner: () => Promise<unknown> = startServer,
+  onError: (err: unknown) => void = handleCliStartupError
+): void {
+  if (isDirect) {
+    runner().catch(onError);
+  }
+}
+
+const currentFilePath = fileURLToPath(import.meta.url);
+const isDirectExecution =
+  typeof process.argv[1] === 'string' &&
+  path.resolve(process.argv[1]) === path.resolve(currentFilePath);
+
+runCliEntrypoint(isDirectExecution);

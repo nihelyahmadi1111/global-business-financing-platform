@@ -100,13 +100,12 @@ export const GuaranteeCuratorAdminPage: React.FC = () => {
     return true;
   });
 
-  const handleSaveProgrammeEdit = async (e: React.FormEvent) => {
+  const handleSaveProgrammeEdit = async (e: React.FormEvent, prog: EnrichedGuaranteeProgramme) => {
     e.preventDefault();
-    if (!editingProg) return;
     try {
-      await apiRequest(`/api/guarantees/admin/programmes/${editingProg.id}`, {
+      await apiRequest(`/api/guarantees/admin/programmes/${prog.id}`, {
         method: 'PUT',
-        body: JSON.stringify(editingProg),
+        body: JSON.stringify(prog),
       });
       toast(tr('Saved programme changes.', 'Modifications du programme enregistrées.'), 'success');
       setEditingProg(null);
@@ -157,12 +156,11 @@ export const GuaranteeCuratorAdminPage: React.FC = () => {
     }
   };
 
-  const handleSaveConfig = async () => {
-    if (!configDraft) return;
+  const handleSaveConfig = async (config: GuaranteeConfig) => {
     try {
       await apiRequest('/api/guarantees/admin/config', {
         method: 'PUT',
-        body: JSON.stringify(configDraft),
+        body: JSON.stringify(config),
       });
       toast(tr('Updated Guarantee Curator config & Swiss canton routing.', 'Configuration du curateur et routage cantonal suisse mis à jour.'), 'success');
       await refreshCatalogue();
@@ -359,7 +357,7 @@ export const GuaranteeCuratorAdminPage: React.FC = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleSaveProgrammeEdit} className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <form onSubmit={(e) => handleSaveProgrammeEdit(e, editingProg)} className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div>
                   <label className="block font-medium text-slate-700 mb-1">{tr('Status', 'Statut')}</label>
                   <select
@@ -570,7 +568,7 @@ export const GuaranteeCuratorAdminPage: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={handleSaveConfig}
+              onClick={() => handleSaveConfig(configDraft)}
               className="px-4 py-2 font-semibold text-white bg-[#102440] rounded-lg"
             >
               {tr('Save Configuration', 'Enregistrer la configuration')}

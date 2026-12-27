@@ -100,9 +100,6 @@ export const FreeFinancialToolsSuite: React.FC<{
   const handleSelectTool = (tool: CalculatorToolKey) => {
     setActiveTool(tool);
     trackEvent('free_tool_open', { tool_name: tool });
-    if (tool === 'health') {
-      trackEvent('financial_health_check_start', { source: 'free_tools' });
-    }
   };
 
   const fmt = (n: number | null | undefined, decimals = 0) =>
@@ -304,7 +301,6 @@ export const FreeFinancialToolsSuite: React.FC<{
   };
 
   const handleLoadSampleForActiveTool = () => {
-    if (!hasCurrency) return;
     if (activeTool === 'loan') {
       setLoanAmountRaw('40000');
       setLoanRateRaw('5.5');
@@ -331,7 +327,7 @@ export const FreeFinancialToolsSuite: React.FC<{
       setInvYearsCount(4);
       setInvCashFlowsRaw(['95000', '115000', '130000', '140000', '145000', '150000']);
       setInvDiscountRateRaw('6.5');
-    } else if (activeTool === 'cashflow') {
+    } else {
       setCfOpeningCashRaw('65000');
       setCfMonthsRaw(
         SAMPLE_CASHFLOW_BASE.map((m, idx) => ({
@@ -353,7 +349,6 @@ export const FreeFinancialToolsSuite: React.FC<{
   };
 
   const handleDownloadReport = () => {
-    if (!hasCurrency) return;
     const generatedAt = new Date().toISOString();
     let filename = `financial_${activeTool}_${currency.toLowerCase()}.json`;
     let content = '';
@@ -705,9 +700,7 @@ export const FreeFinancialToolsSuite: React.FC<{
                           {fmt(loanResult.totalInterest, 0)}
                         </div>
                         <div className="mt-1 text-[11px] text-slate-500">
-                          {loanAmount && loanAmount > 0
-                            ? `${((loanResult.totalInterest / loanAmount) * 100).toFixed(1)}% ${tr('of principal', 'du capital')}`
-                            : '—'}
+                          {`${((loanResult.totalInterest / loanAmount!) * 100).toFixed(1)}% ${tr('of principal', 'du capital')}`}
                         </div>
                       </div>
                     </div>
@@ -721,13 +714,13 @@ export const FreeFinancialToolsSuite: React.FC<{
                         <div
                           className="bg-[#102440] h-full"
                           style={{
-                            width: `${loanResult.totalRepayment > 0 && loanAmount ? (loanAmount / loanResult.totalRepayment) * 100 : 100}%`,
+                            width: `${(loanAmount! / loanResult.totalRepayment) * 100}%`,
                           }}
                         />
                         <div
                           className="bg-[#C6A66A] h-full"
                           style={{
-                            width: `${loanResult.totalRepayment > 0 ? (loanResult.totalInterest / loanResult.totalRepayment) * 100 : 0}%`,
+                            width: `${(loanResult.totalInterest / loanResult.totalRepayment) * 100}%`,
                           }}
                         />
                       </div>
@@ -1134,7 +1127,7 @@ export const FreeFinancialToolsSuite: React.FC<{
                         type="number"
                         disabled={!hasCurrency}
                         placeholder={hasCurrency ? `${currency}` : tr('Currency', 'Devise')}
-                        value={invCashFlowsRaw[idx] ?? ''}
+                        value={invCashFlowsRaw[idx]}
                         onChange={(e) => {
                           const next = [...invCashFlowsRaw];
                           next[idx] = e.target.value;
@@ -1170,7 +1163,7 @@ export const FreeFinancialToolsSuite: React.FC<{
                     <div className="p-4 rounded-lg bg-[#102440] text-white">
                       <div className="text-[11px] text-slate-300">{tr('Simple ROI', 'ROI simple')}</div>
                       <div className="mt-1 font-mono text-xl font-bold tabular-nums">
-                        {invResult.roiPct !== null ? `${invResult.roiPct}%` : '—'}
+                        {`${invResult.roiPct}%`}
                       </div>
                     </div>
                     <div className="p-4 rounded-lg bg-[#F2F4F7] border border-slate-200">

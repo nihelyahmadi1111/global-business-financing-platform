@@ -665,7 +665,7 @@ export const PortalLayout: React.FC<{
       id: entry.id,
       to: buildRouteUrl(entry),
       label: lang === 'fr' ? entry.label_fr : entry.label_en,
-      icon: ROUTE_ICON_MAP[entry.iconKey] ?? FileText,
+      icon: ROUTE_ICON_MAP[entry.iconKey],
       end: entry.endMatch,
     })),
   }));
@@ -698,10 +698,6 @@ export const PortalLayout: React.FC<{
     }
     if (itemPath === '/documents' && currentSp.get('status') === 'awaiting_review') {
       return false;
-    }
-    if (itemPath === '/admin/methodology' && item.id === 'admin_methodology_docs') {
-      const currentTab = currentSp.get('tab');
-      return location.pathname === itemPath && (currentTab === 'products' || currentTab === 'documents');
     }
     if (itemPath === '/admin/methodology' && ['products', 'documents'].includes(currentSp.get('tab') || '')) {
       return false;

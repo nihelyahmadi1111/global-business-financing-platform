@@ -97,21 +97,6 @@ function evaluateSingleRule(
   });
 
   switch (rule.fieldKey) {
-    case 'country': {
-      if (!answers.countryCode) return mk('UNKNOWN', 'Company country not yet entered.');
-      const c = answers.countryCode.toUpperCase();
-      if (rule.operator === 'eq') {
-        const match = c === String(rule.value).toUpperCase();
-        return mk(match ? 'PASS' : 'FAIL', match ? `Country ${c} matches.` : `Country ${c} does not match required ${String(rule.value)}.`);
-      }
-      if (rule.operator === 'in' && Array.isArray(rule.value)) {
-        const allowed = rule.value.map((v) => String(v).toUpperCase());
-        const match = allowed.includes(c);
-        return mk(match ? 'PASS' : 'FAIL', match ? `Country ${c} is within scope.` : `Country ${c} is outside (${allowed.join(', ')}).`);
-      }
-      return mk('UNKNOWN', 'Country rule requires confirmation.');
-    }
-
     case 'region': {
       if (!answers.regionCode) return mk('UNKNOWN', 'Sub-national canton/region not selected.');
       const r = normalizeText(answers.regionCode);

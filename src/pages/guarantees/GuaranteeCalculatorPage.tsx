@@ -295,14 +295,14 @@ export const GuaranteeCalculatorPage: React.FC = () => {
             {tr('Calculated Exposure Breakdown', 'Détail de l’exposition calculée')}
           </h2>
 
-          {!hasCurrency ? (
+          {!calculation ? (
             <div className="py-12 text-center text-xs text-slate-500">
               {tr(
                 'Select a working currency on the left to enable calculations.',
                 'Sélectionnez une devise de travail à gauche pour activer les calculs.'
               )}
             </div>
-          ) : calculation && !calculation.valid ? (
+          ) : !calculation.valid ? (
             <div className="p-4 rounded-lg border border-red-200 bg-red-50 text-xs text-red-800 space-y-1">
               <div className="font-semibold flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -312,7 +312,7 @@ export const GuaranteeCalculatorPage: React.FC = () => {
                 <div key={i}>{err}</div>
               ))}
             </div>
-          ) : calculation && calculation.valid ? (
+          ) : (
             <div className="space-y-6">
               {/* Covered vs Uncovered Visual Bar */}
               <div className="space-y-2">
@@ -441,7 +441,7 @@ export const GuaranteeCalculatorPage: React.FC = () => {
                 </button>
               </div>
             </div>
-          ) : null}
+          )}
         </div>
       </div>
     </GuaranteesShell>

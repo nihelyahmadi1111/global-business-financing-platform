@@ -31,6 +31,8 @@ export const BusinessRequestDetail: React.FC = () => {
   const { lang, tr } = useLanguage();
 
   const application = workspace?.applications.find((a) => a.id === id);
+  const appParticipations = (workspace?.applicationParticipations ?? []).filter((p) => p.applicationId === id);
+  const appOffers = (workspace?.offers ?? []).filter((o) => o.applicationId === id);
   const accessRequests = (workspace?.accessRequests ?? []).filter((ar) => ar.applicationId === id);
   const accessGrants = (workspace?.accessGrants ?? []).filter((ag) => ag.applicationId === id);
   const decisions = (workspace?.decisions ?? []).filter((d) => d.applicationId === id);
@@ -92,10 +94,9 @@ export const BusinessRequestDetail: React.FC = () => {
     }
   };
 
-  const handleRevoke = async () => {
-    if (!revokeGrantId) return;
+  const handleRevoke = async (grantId: string) => {
     try {
-      await apiRequest(`/api/access-grants/${revokeGrantId}/revoke`, { method: 'POST' });
+      await apiRequest(`/api/access-grants/${grantId}/revoke`, { method: 'POST' });
       toast(tr('Access grant revoked immediately.', 'Autorisation d’accès révoquée immédiatement.'), 'success');
       setRevokeGrantId(null);
     } catch {
@@ -284,11 +285,9 @@ export const BusinessRequestDetail: React.FC = () => {
             <h2 className="font-display text-base font-semibold text-[#10233F]">
               {tr('Participating Institutions Status', 'Suivi des établissements participants')}
             </h2>
-            {(workspace?.applicationParticipations ?? []).filter((p) => p.applicationId === application.id).length > 0 && (
+            {appParticipations.length > 0 && (
               <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg bg-[#F6F8FB] px-3.5">
-                {(workspace?.applicationParticipations ?? [])
-                  .filter((p) => p.applicationId === application.id)
-                  .map((p) => {
+                {appParticipations.map((p) => {
                     const effectiveStatus = p.underwritingStatus || p.reviewStatus;
                     return (
                       <div key={p.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
@@ -311,11 +310,9 @@ export const BusinessRequestDetail: React.FC = () => {
             <h3 className="font-display text-sm font-semibold text-[#10233F] pt-2">
               {tr('Bank Offers & Decisions', 'Offres bancaires & décisions')}
             </h3>
-            {(workspace?.offers ?? []).filter((o) => o.applicationId === application.id).length > 0 && (
+            {appOffers.length > 0 && (
               <div className="space-y-2.5">
-                {(workspace?.offers ?? [])
-                  .filter((o) => o.applicationId === application.id)
-                  .map((offer) => (
+                {appOffers.map((offer) => (
                     <div
                       key={offer.id}
                       className={`p-4 rounded-xl border ${
@@ -767,18 +764,20 @@ export const BusinessRequestDetail: React.FC = () => {
           </form>
         </div>
 
-        <ConfirmModal
-          open={Boolean(revokeGrantId)}
-          title={tr('Revoke institution access?', 'Révoquer l’accès de l’établissement ?')}
-          description={tr(
-            'Revoking this access grant immediately prevents the organization from viewing confidential company records, financials, and uploaded documents.',
-            'La révocation empêche immédiatement l’établissement de consulter vos données confidentielles, états financiers et documents déposés.'
-          )}
-          confirmLabel={tr('Revoke access', 'Révoquer l’accès')}
-          danger
-          onCancel={() => setRevokeGrantId(null)}
-          onConfirm={handleRevoke}
-        />
+        {revokeGrantId && (
+          <ConfirmModal
+            open
+            title={tr('Revoke institution access?', 'Révoquer l’accès de l’établissement ?')}
+            description={tr(
+              'Revoking this access grant immediately prevents the organization from viewing confidential company records, financials, and uploaded documents.',
+              'La révocation empêche immédiatement l’établissement de consulter vos données confidentielles, états financiers et documents déposés.'
+            )}
+            confirmLabel={tr('Revoke access', 'Révoquer l’accès')}
+            danger
+            onCancel={() => setRevokeGrantId(null)}
+            onConfirm={() => handleRevoke(revokeGrantId)}
+          />
+        )}
 
         <ConfirmModal
           open={withdrawConfirmOpen}

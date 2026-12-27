@@ -6,7 +6,7 @@ import { PublicLayout } from '../../components/LayoutShell.tsx';
 import { ArchitecturalImage, PLATFORM_IMAGES } from '../../components/MediaVisuals.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { DEMO_PRESET_SESSIONS, useWorkspace } from '../../context/WorkspaceContext.tsx';
-import { PRIORITY_12_CODE_SET, PRIORITY_12_COUNTRIES, getCountryCoverageNote } from '../../data/countryConfig.ts';
+import { PRIORITY_12_CODE_SET, PRIORITY_12_COUNTRIES, getCountryCoverageNote, type Priority12Code } from '../../data/countryConfig.ts';
 import { WORLD_COUNTRIES, findWorldCountry } from '../../data/worldCountries.ts';
 import { INSTITUTION_TYPE_LABELS_FR } from '../../i18n/portalCopy.ts';
 import { trackEvent } from '../../services/analytics.ts';
@@ -28,7 +28,7 @@ const SELECTABLE_INSTITUTION_TYPES: InstitutionType[] = [
   'other_fi',
 ];
 
-const PRIORITY_12_NAME_FR: Record<string, string> = {
+const PRIORITY_12_NAME_FR: Record<Priority12Code, string> = {
   CH: 'Suisse',
   FR: 'France',
   NL: 'Pays-Bas',
@@ -66,7 +66,7 @@ export const SignUpPage: React.FC = () => {
   const [jurisdictionCode, setJurisdictionCode] = useState(initialCountry);
   const [plgHandoff] = useState(() => {
     try {
-      const raw = typeof window !== 'undefined' ? window.sessionStorage.getItem('gbfp_plg_handoff_v1') : null;
+      const raw = window.sessionStorage.getItem('gbfp_plg_handoff_v1');
       return raw ? validatePlgHandoffPayload(JSON.parse(raw)) : null;
     } catch {
       return null;
@@ -205,7 +205,7 @@ export const SignUpPage: React.FC = () => {
             accountType === 'lender' || accountType === 'investor'
               ? {
                   operatingMarkets: [selectedCountry.region],
-                  financingProducts: selectedProducts.length ? selectedProducts : ['debt_loan'],
+                  financingProducts: selectedProducts,
                   minTicket,
                   maxTicket,
                   ticketCurrency: primaryCurrency,
@@ -432,7 +432,7 @@ export const SignUpPage: React.FC = () => {
                     <optgroup label={tr('12 Priority Covered Markets', '12 marchés prioritaires')}>
                       {PRIORITY_12_COUNTRIES.map((c) => (
                         <option key={c.code} value={c.code}>
-                          {lang === 'fr' ? (PRIORITY_12_NAME_FR[c.code] ?? c.name) : c.name} ({c.code}) — {tr('Priority Coverage', 'Couverture prioritaire')}
+                          {lang === 'fr' ? PRIORITY_12_NAME_FR[c.code] : c.name} ({c.code}) — {tr('Priority Coverage', 'Couverture prioritaire')}
                         </option>
                       ))}
                     </optgroup>
@@ -834,7 +834,7 @@ export const SignInPage: React.FC = () => {
                 <optgroup label={tr('12 Priority Covered Markets', '12 marchés prioritaires')}>
                   {PRIORITY_12_COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>
-                      {lang === 'fr' ? (PRIORITY_12_NAME_FR[c.code] ?? c.name) : c.name} ({c.code}) · {c.region}
+                      {lang === 'fr' ? PRIORITY_12_NAME_FR[c.code] : c.name} ({c.code}) · {c.region}
                     </option>
                   ))}
                 </optgroup>

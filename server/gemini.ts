@@ -52,7 +52,7 @@ export async function extractFinancialCandidatesWithGemini(params: {
       const formattedRows = rows
         .slice(0, 60)
         .map((row, rowIdx) => {
-          const cells = (row || [])
+          const cells = row
             .map((val, colIdx) => {
               if (val === null || val === undefined || val === '') return null;
               const colLetter = XLSX.utils.encode_col(colIdx);

@@ -1350,6 +1350,10 @@ export const FINANCING_PURPOSE_OPTIONS: Array<{
   },
 ];
 
+const FINANCING_PURPOSE_BY_ID = Object.fromEntries(
+  FINANCING_PURPOSE_OPTIONS.map((p) => [p.id, p])
+) as Record<FinancingPurposeId, (typeof FINANCING_PURPOSE_OPTIONS)[number]>;
+
 /**
  * Deterministic rule-based matcher returning up to 3 financing mechanisms
  * with explicit rationale tied strictly to the user's answers.
@@ -1373,11 +1377,9 @@ export function recommendFinancingSolutions(
     const reasons_en: string[] = [];
     const reasons_fr: string[] = [];
 
-    const purposeObj = FINANCING_PURPOSE_OPTIONS.find((p) => p.id === inputs.purpose);
-    if (purposeObj) {
-      reasons_en.push(`Matches your selected goal: "${purposeObj.label_en}".`);
-      reasons_fr.push(`Correspond à votre objectif : « ${purposeObj.label_fr} ».`);
-    }
+    const purposeObj = FINANCING_PURPOSE_BY_ID[inputs.purpose];
+    reasons_en.push(`Matches your selected goal: "${purposeObj.label_en}".`);
+    reasons_fr.push(`Correspond à votre objectif : « ${purposeObj.label_fr} ».`);
 
     if (inputs.timing === 'urgent') {
       if (item.familyId === 'A' || item.familyId === 'B') {
